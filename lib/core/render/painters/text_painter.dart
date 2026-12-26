@@ -465,7 +465,8 @@ class _Block {
     var needed = pitch;
     for (var i = 1; i < _lines.length; i++) {
       final both = _lines[i - 1].down + _lines[i].up;
-      needed = math.max(needed, (both + 1).ceil());
+      // The reach is measured in 48 steps, so it can be that much too short.
+      needed = math.max(needed, (both + 1 + size / 48).ceil());
     }
     if (needed > pitch) {
       pitch = needed;

@@ -310,10 +310,12 @@ void main() {
 }
 
 /// Compares with a drawing of the dots in `goldens/`; new ones come from
-/// `flutter test --update-goldens`. Other systems smooth letters a little
-/// differently, so a few dots along the edges may differ.
+/// `flutter test --update-goldens`. macOS draws letters with an engine of its
+/// own and differs by a dot here and there, so it has its own drawings; those
+/// in `linux/` come from the engine that Android uses too.
 void _expectDots(MonoBitmap dots, String name) {
-  final file = File('test/core/goldens/$name.txt');
+  final system = Platform.isMacOS ? 'macos' : 'linux';
+  final file = File('test/core/goldens/$system/$name.txt');
   final rows = [
     for (var y = 0; y < dots.height; y++)
       [for (var x = 0; x < dots.width; x++) dots.isInk(x, y) ? '#' : '.']
