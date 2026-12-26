@@ -133,10 +133,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: Gap.s),
         ),
-        child: Text(
-          mediaName(l10n, _controller.label.media),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        // The size never breaks: "Imprimer" leaves less room than "Print".
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            mediaName(l10n, _controller.label.media).replaceFirst(' · ', '\n'),
+          ),
         ),
       ),
       actions: [
