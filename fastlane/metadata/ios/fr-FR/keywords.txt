@@ -1,1 +1,1 @@
-autocollant,imprimante,cuisine,bocal,épices,câble,déménagement,carton,qr,bureau,ranger,prénom
+autocollant,imprimante,cuisine,bocal,épices,câble,déménagement,carton,qrcode,bureau,ranger

@@ -1,1 +1,1 @@
-aufkleber,drucker,etikett,küche,glas,gewürze,kabel,umzug,kiste,qr,barcode,büro,ordnung,namen
+aufkleber,drucker,etikett,küche,glas,gewürze,kabel,umzug,kiste,qrcode,barcode,büro,ordnung,namen

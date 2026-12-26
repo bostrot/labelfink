@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +73,17 @@ void main() {
       });
     }
   }
+
+  test('App Store keywords fit in bytes, which is how Apple counts', () {
+    for (final language in apple) {
+      final text = read('fastlane/metadata/ios/$language/keywords.txt');
+      expect(
+        utf8.encode(text).length,
+        lessThanOrEqualTo(100),
+        reason: language,
+      );
+    }
+  });
 
   test('the printer is only named as "works with", never as the name', () {
     final vendor = RegExp('nelko|p21|p22', caseSensitive: false);

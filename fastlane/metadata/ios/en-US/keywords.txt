@@ -1,1 +1,1 @@
-sticker,printer,thermal,kitchen,jar,spice,cable,moving,box,qr,barcode,office,organize,name,tag
+sticker,printer,thermal,kitchen,jar,spice,cable,moving,box,qrcode,barcode,office,organize,name,tag

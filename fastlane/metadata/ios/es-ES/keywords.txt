@@ -1,1 +1,1 @@
-etiqueta,pegatina,impresora,cocina,tarro,especias,cable,mudanza,caja,qr,oficina,ordenar,nombre
+etiqueta,pegatina,impresora,cocina,tarro,especias,cable,mudanza,caja,qrcode,oficina,ordenar,nombre

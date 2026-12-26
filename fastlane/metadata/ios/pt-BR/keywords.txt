@@ -1,1 +1,1 @@
-etiqueta,adesivo,impressora,cozinha,pote,tempero,cabo,mudança,caixa,qr,escritório,organizar,nome
+etiqueta,adesivo,impressora,cozinha,pote,tempero,cabo,mudança,caixa,qrcode,escritório,organizar

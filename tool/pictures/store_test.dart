@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -55,6 +56,8 @@ String _playTablet(String play, String apple, String name) =>
     'metadata/android/$play/images/tenInchScreenshots/$name.png';
 String _iPhone(String play, String apple, String name) =>
     'screenshots/$apple/iphone_69_$name.png';
+String _iPhoneMedium(String play, String apple, String name) =>
+    'screenshots/$apple/iphone_63_$name.png';
 String _iPad(String play, String apple, String name) =>
     'screenshots/$apple/ipad_13_$name.png';
 
@@ -62,6 +65,8 @@ const _formats = [
   _Format(_playPhone, Size(1080, 1920), 400),
   _Format(_playTablet, Size(1440, 2560), 800),
   _Format(_iPhone, Size(1320, 2868), 402),
+  // Apple asks for this one; the large one is extra.
+  _Format(_iPhoneMedium, Size(1206, 2622), 402),
   _Format(_iPad, Size(2064, 2752), 960),
 ];
 
@@ -107,9 +112,50 @@ void _save(String path, Uint8List bytes) => File('$_out/$path')
 
 Future<Uint8List> _png(ui.Picture picture, Size size) async {
   final image = await picture.toImage(size.width.round(), size.height.round());
-  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  final data = await image.toByteData();
+  final rgba = data!.buffer.asUint8List();
+  final width = image.width;
+  final height = image.height;
   image.dispose();
-  return data!.buffer.asUint8List();
+  return _rgbPng(rgba, width, height);
+}
+
+/// A PNG without an alpha channel, which both stores insist on.
+Uint8List _rgbPng(Uint8List rgba, int width, int height) {
+  // Each line starts with the number of its filter: none.
+  final lines = Uint8List(height * (1 + width * 3));
+  var out = 0;
+  var from = 0;
+  for (var y = 0; y < height; y++) {
+    out++;
+    for (var x = 0; x < width; x++, from += 4) {
+      lines.setRange(out, out += 3, rgba, from);
+    }
+  }
+  final file = BytesBuilder()..add(const [137, 80, 78, 71, 13, 10, 26, 10]);
+  List<int> four(int value) => [
+    for (var shift = 24; shift >= 0; shift -= 8) (value >> shift) & 255,
+  ];
+  void chunk(String type, List<int> content) {
+    final body = [...type.codeUnits, ...content];
+    var crc = 0xffffffff;
+    for (final byte in body) {
+      crc ^= byte;
+      for (var bit = 0; bit < 8; bit++) {
+        crc = crc.isOdd ? (crc >> 1) ^ 0xedb88320 : crc >> 1;
+      }
+    }
+    file
+      ..add(four(content.length))
+      ..add(body)
+      ..add(four(crc ^ 0xffffffff));
+  }
+
+  // 8 bits, colour type 2: red, green, blue.
+  chunk('IHDR', [...four(width), ...four(height), 8, 2, 0, 0, 0]);
+  chunk('IDAT', zlib.encode(lines));
+  chunk('IEND', const []);
+  return file.takeBytes();
 }
 
 /// [text] as large as it fits into [box], in the middle.
@@ -328,7 +374,10 @@ void main() {
       const strip = Rect.fromLTWH(0, 292, 1024, 156);
       canvas.drawRect(strip, Paint()..color = _colors.liner);
       const width = 374.0;
-      for (final (index, label) in labels.take(3).indexed) {
+      // In Arabic the other way round, so the cut edges stay off the words.
+      final three = labels.take(3).toList();
+      for (final (index, label)
+          in (_language == 'ar' ? three.reversed : three).indexed) {
         final box = Rect.fromLTWH(
           (index - 1) * (width + 18) + (size.width - width) / 2,
           strip.top + 14,

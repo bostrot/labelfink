@@ -18,7 +18,7 @@ PRINT
 • Never prints twice by itself
 
 KEEP
-• Your labels stay on the phone, with search and favorites
+• Your labels stay on your iPhone or iPad, with search and favorites
 • Share a label as a picture or a file, save all of them in one backup file
 
 PRIVATE

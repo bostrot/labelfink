@@ -18,7 +18,7 @@ IMPRIMER
 • N’imprime jamais deux fois de lui-même
 
 GARDER
-• Vos étiquettes restent sur le téléphone, avec recherche et favoris
+• Vos étiquettes restent sur votre iPhone ou iPad, avec recherche et favoris
 • Partagez une étiquette en image ou en fichier, ou sauvegardez-les toutes dans un seul fichier
 
 PRIVÉ

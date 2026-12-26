@@ -126,7 +126,8 @@ done
 | Play phone | 1080 × 1920 | `metadata/android/<language>/images/phoneScreenshots` |
 | Play tablet, 7 and 10 inch | 1440 × 2560 | `metadata/android/<language>/images/tenInchScreenshots` |
 | Play wide picture | 1024 × 500 | `metadata/android/<language>/images/featureGraphic.png` |
-| iPhone 6.9 inch | 1320 × 2868 | `screenshots/<language>` |
-| iPad 13 inch | 2064 × 2752 | `screenshots/<language>` |
+| iPhone 6.3 inch, required | 1206 × 2622 | `screenshots/<language>` |
+| iPhone 6.9 inch, optional | 1320 × 2868 | `screenshots/<language>` |
+| iPad 13 inch, required | 2064 × 2752 | `screenshots/<language>` |
 
-About 8 MB per language, so they are not kept in the repository.
+The PNGs have no alpha channel; both stores refuse one. About 10 MB per language, so they are not kept in the repository.
