@@ -1,0 +1,54 @@
+{
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Screen"
+  },
+  "settingsDarkness": "Usual darkness",
+  "@settingsDarkness": {
+    "description": "Default for new prints"
+  },
+  "settingsDarknessHint": "Lower it when letters run together.",
+  "@settingsDarknessHint": {
+    "description": "Advice"
+  },
+  "settingsLook": "Appearance",
+  "@settingsLook": {
+    "description": "Heading: light or dark"
+  },
+  "settingsSystem": "Like the phone",
+  "@settingsSystem": {
+    "description": "Same as the phone"
+  },
+  "settingsLight": "Light",
+  "@settingsLight": {
+    "description": "Theme"
+  },
+  "settingsDark": "Dark",
+  "@settingsDark": {
+    "description": "Theme"
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Heading"
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "Heading"
+  },
+  "settingsLicenses": "Licenses",
+  "@settingsLicenses": {
+    "description": "Screen"
+  },
+  "settingsLicensesHint": "Whose motifs, fonts and code are inside",
+  "@settingsLicensesHint": {
+    "description": "Below it"
+  },
+  "settingsSize": "Usual label size",
+  "@settingsSize": {
+    "description": "Row: default size of new labels"
+  },
+  "settingsSizeHint": "For new labels when the printer does not say what is loaded.",
+  "@settingsSizeHint": {
+    "description": "Below the heading of the size list"
+  }
+}

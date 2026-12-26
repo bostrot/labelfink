@@ -1,0 +1,15 @@
+{
+  "settingsTitle": "الإعدادات",
+  "settingsDarkness": "درجة السواد المعتادة",
+  "settingsDarknessHint": "خفّضها إذا تداخلت الحروف.",
+  "settingsLook": "المظهر",
+  "settingsSystem": "مثل الهاتف",
+  "settingsLight": "فاتح",
+  "settingsDark": "داكن",
+  "settingsLanguage": "اللغة",
+  "settingsAbout": "حول التطبيق",
+  "settingsLicenses": "التراخيص",
+  "settingsLicensesHint": "لمن الرسوم والخطوط والبرمجة",
+  "settingsSize": "مقاس الملصق المعتاد",
+  "settingsSizeHint": "للملصقات الجديدة عندما لا تذكر الطابعة نوع اللفة."
+}

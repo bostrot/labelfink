@@ -1,0 +1,15 @@
+{
+  "fontsTitle": "Letra",
+  "fontsSample": "Ejemplo",
+  "fontsAll": "Todas",
+  "fontsClean": "Simples",
+  "fontsCondensed": "Estrechas",
+  "fontsSerif": "Clásicas",
+  "fontsRounded": "Redondas",
+  "fontsHandwriting": "Manuscritas",
+  "fontsMono": "Máquina",
+  "fontsDisplay": "Llamativas",
+  "fontsRecent": "Recientes",
+  "fontsPartly": "Sin estos caracteres",
+  "fontsPartlyHint": "Los que faltan se imprimen con una letra simple."
+}

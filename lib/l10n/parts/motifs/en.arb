@@ -1,0 +1,122 @@
+{
+  "motifsTitle": "Motifs",
+  "@motifsTitle": {
+    "description": "Screen with all drawings"
+  },
+  "motifsSearch": "Search",
+  "@motifsSearch": {
+    "description": "Hint in the search field"
+  },
+  "motifsClear": "Clear search",
+  "@motifsClear": {
+    "description": "Empties the search field"
+  },
+  "motifsAll": "All",
+  "@motifsAll": {
+    "description": "All categories"
+  },
+  "motifsNoneTitle": "No motif found",
+  "@motifsNoneTitle": {
+    "description": "Search without result"
+  },
+  "motifsNoneText": "Try another word or all categories.",
+  "@motifsNoneText": {
+    "description": "Search without result, advice"
+  },
+  "motifsRecent": "Recent",
+  "@motifsRecent": {
+    "description": "Motifs used last"
+  },
+  "motifsFavorites": "Favorites",
+  "@motifsFavorites": {
+    "description": "Motifs the user marked"
+  },
+  "motifsNoFavoritesTitle": "No favorites yet",
+  "@motifsNoFavoritesTitle": {
+    "description": "No favorites yet"
+  },
+  "motifsNoFavoritesText": "Touch and hold a motif to add it here.",
+  "@motifsNoFavoritesText": {
+    "description": "No favorites yet, how to add one"
+  },
+  "motifsAddFavorite": "Add to favorites",
+  "@motifsAddFavorite": {
+    "description": "Button"
+  },
+  "motifsRemoveFavorite": "Remove from favorites",
+  "@motifsRemoveFavorite": {
+    "description": "Button"
+  },
+  "motifsUse": "Use motif",
+  "@motifsUse": {
+    "description": "Button: put the motif on a label"
+  },
+  "motifsEverywhere": "Search all motifs",
+  "@motifsEverywhere": {
+    "description": "Button when the chosen category has no match but others do"
+  },
+  "motifsHousehold": "Household",
+  "@motifsHousehold": {
+    "description": "Category"
+  },
+  "motifsKitchen": "Kitchen",
+  "@motifsKitchen": {
+    "description": "Category"
+  },
+  "motifsFood": "Food",
+  "@motifsFood": {
+    "description": "Category"
+  },
+  "motifsSpices": "Spices",
+  "@motifsSpices": {
+    "description": "Category"
+  },
+  "motifsOffice": "Office",
+  "@motifsOffice": {
+    "description": "Category"
+  },
+  "motifsCables": "Cables & tech",
+  "@motifsCables": {
+    "description": "Category: cables and tech"
+  },
+  "motifsTools": "Workshop",
+  "@motifsTools": {
+    "description": "Category: tools and workshop"
+  },
+  "motifsGarden": "Garden",
+  "@motifsGarden": {
+    "description": "Category"
+  },
+  "motifsMoving": "Moving",
+  "@motifsMoving": {
+    "description": "Category: moving boxes"
+  },
+  "motifsChildren": "Children",
+  "@motifsChildren": {
+    "description": "Category"
+  },
+  "motifsAnimals": "Animals",
+  "@motifsAnimals": {
+    "description": "Category"
+  },
+  "motifsSeasons": "Seasons",
+  "@motifsSeasons": {
+    "description": "Category: seasons and holidays"
+  },
+  "motifsWarnings": "Warnings",
+  "@motifsWarnings": {
+    "description": "Category"
+  },
+  "motifsArrows": "Arrows",
+  "@motifsArrows": {
+    "description": "Category"
+  },
+  "motifsLaundry": "Laundry",
+  "@motifsLaundry": {
+    "description": "Category"
+  },
+  "motifsHealth": "Health",
+  "@motifsHealth": {
+    "description": "Category"
+  }
+}

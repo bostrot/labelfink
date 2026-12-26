@@ -1,0 +1,10 @@
+[
+  {"id": "bangers", "name": "Bangers", "group": "display", "path": "ofl/bangers/Bangers-Regular.ttf", "scripts": ["Latn"], "author": "The Bangers Project Authors"},
+  {"id": "anton", "name": "Anton", "group": "display", "path": "ofl/anton/Anton-Regular.ttf", "scripts": ["Latn"], "author": "The Anton Project Authors"},
+  {"id": "luckiest-guy", "name": "Luckiest Guy", "group": "display", "path": "apache/luckiestguy/LuckiestGuy-Regular.ttf", "scripts": ["Latn"], "author": "Astigmatic", "thin": 2},
+  {"id": "archivo-black", "name": "Archivo Black", "group": "display", "path": "ofl/archivoblack/ArchivoBlack-Regular.ttf", "scripts": ["Latn"], "author": "The Archivo Black Project Authors"},
+  {"id": "chewy", "name": "Chewy", "group": "display", "path": "apache/chewy/Chewy-Regular.ttf", "scripts": ["Latn"], "author": "Sideshow"},
+  {"id": "bungee", "name": "Bungee", "group": "display", "path": "ofl/bungee/Bungee-Regular.ttf", "scripts": ["Latn"], "author": "The Bungee Project Authors"},
+  {"id": "saira-stencil", "name": "Saira Stencil One", "group": "display", "path": "ofl/sairastencilone/SairaStencilOne-Regular.ttf", "scripts": ["Latn"], "author": "The Saira Stencil Project Authors"},
+  {"id": "lalezar", "name": "Lalezar", "group": "display", "path": "ofl/lalezar/Lalezar-Regular.ttf", "scripts": ["Arab"], "author": "The Lalezar Project Authors"}
+]

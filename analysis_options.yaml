@@ -1,0 +1,23 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - lib/l10n/gen/**
+    - android/**
+    - ios/**
+  errors:
+    unused_import: error
+    unused_local_variable: error
+    unused_element: error
+
+linter:
+  rules:
+    prefer_initializing_formals: false
+    always_declare_return_types: true
+    cancel_subscriptions: true
+    close_sinks: true
+    prefer_final_locals: true
+    prefer_single_quotes: true
+    unawaited_futures: true
+    use_super_parameters: true

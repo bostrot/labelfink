@@ -1,0 +1,49 @@
+{
+  "textSpacing": "Size and spacing",
+  "@textSpacing": {
+    "description": "Button: opens size and spacing"
+  },
+  "textFill": "As large as fits",
+  "@textFill": {
+    "description": "Switch: letters as large as the box allows"
+  },
+  "textSize": "Letter height",
+  "@textSize": {
+    "description": "Height of the capital letters"
+  },
+  "textLetters": "Space between letters",
+  "@textLetters": {
+    "description": "Space between letters"
+  },
+  "textLines": "Space between lines",
+  "@textLines": {
+    "description": "Space between lines"
+  },
+  "textMm": "{value} mm",
+  "@textMm": {
+    "description": "A height in millimetres",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "textLess": "{what}: less",
+  "@textLess": {
+    "description": "Minus button, for screen readers. what: one of the settings above",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "textMore": "{what}: more",
+  "@textMore": {
+    "description": "Plus button, for screen readers. what: one of the settings above",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  }
+}

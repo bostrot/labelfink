@@ -1,0 +1,40 @@
+name: 🐞 Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: checkboxes
+    attributes:
+      label: Is it already known?
+      options:
+        - label: I have searched the existing issues
+          required: true
+  - type: textarea
+    attributes:
+      label: What happens, and what did you expect?
+      description: A picture of the screen or the label helps. Check it for names and passwords first.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How to get there
+      placeholder: |
+        1. Open …
+        2. Tap …
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Labelfink version
+      description: Settings, About Labelfink
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Phone and system version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Printer and label size
+      placeholder: P21, 14 × 40 mm

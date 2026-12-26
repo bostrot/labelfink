@@ -1,0 +1,46 @@
+{
+  "mediaTitle": "Label size",
+  "@mediaTitle": {
+    "description": "Choose the size of the label"
+  },
+  "mediaSize": "{width} × {length} mm",
+  "@mediaSize": {
+    "description": "Width and length",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaContinuous": "continuous",
+  "@mediaContinuous": {
+    "description": "Roll without gaps"
+  },
+  "mediaCable": "cable",
+  "@mediaCable": {
+    "description": "Label to wrap around a cable"
+  },
+  "mediaWhite": "white",
+  "@mediaWhite": {
+    "description": "Colour of the labels"
+  },
+  "mediaTransparent": "clear",
+  "@mediaTransparent": {
+    "description": "Colour of the labels"
+  },
+  "mediaPink": "pink",
+  "@mediaPink": {
+    "description": "Colour of the labels"
+  },
+  "mediaBlue": "blue",
+  "@mediaBlue": {
+    "description": "Colour of the labels"
+  },
+  "mediaYellow": "yellow",
+  "@mediaYellow": {
+    "description": "Colour of the labels"
+  }
+}

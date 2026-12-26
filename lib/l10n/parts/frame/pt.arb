@@ -1,0 +1,14 @@
+{
+  "frameDouble": "Moldura dupla",
+  "frameDashed": "Moldura tracejada",
+  "frameTicket": "Bilhete",
+  "frameStamp": "Selo",
+  "frameCorners": "Cantos",
+  "frameTag": "Etiqueta com furo",
+  "frameDashedLine": "Linha tracejada",
+  "frameDottedLine": "Linha pontilhada",
+  "frameDoubleLine": "Linha dupla",
+  "frameWave": "Onda",
+  "frameZigzag": "Zigue-zague",
+  "frameFilled": "Preenchido"
+}

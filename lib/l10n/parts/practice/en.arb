@@ -1,0 +1,14 @@
+{
+  "practiceName": "Practice printer",
+  "@practiceName": {
+    "description": "Name of the printer that is not there"
+  },
+  "practiceTry": "Try without a printer",
+  "@practiceTry": {
+    "description": "Row that connects the practice printer"
+  },
+  "practiceNothing": "Nothing is printed, this is practice",
+  "@practiceNothing": {
+    "description": "Said wherever the practice printer prints"
+  }
+}

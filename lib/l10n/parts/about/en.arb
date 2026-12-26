@@ -1,0 +1,95 @@
+{
+  "aboutPrivacy": "No account, no cloud, no tracking.",
+  "@aboutPrivacy": {
+    "description": "Privacy promise"
+  },
+  "aboutUnaffiliated": "Works with the NELKO P21. Not affiliated with NELKO.",
+  "@aboutUnaffiliated": {
+    "description": "Legal note"
+  },
+  "aboutApp": "About Labelfink",
+  "@aboutApp": {
+    "description": "Row and screen: about the app"
+  },
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "description": "Version of the app",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutWhat": "Type it, print it, stick it.",
+  "@aboutWhat": {
+    "description": "What the app is for"
+  },
+  "aboutFreeTitle": "Free and open source",
+  "@aboutFreeTitle": {
+    "description": "Heading"
+  },
+  "aboutFree": "You may use, share and change this app under the AGPL-3.0 license. It comes without warranty.",
+  "@aboutFree": {
+    "description": "Below it"
+  },
+  "aboutThanksTitle": "Thanks",
+  "@aboutThanksTitle": {
+    "description": "Heading"
+  },
+  "aboutThanks": "To everybody who worked out how the P21 talks and shared it.",
+  "@aboutThanks": {
+    "description": "Below it"
+  },
+  "aboutPrivacyTitle": "Privacy",
+  "@aboutPrivacyTitle": {
+    "description": "Row and screen: privacy"
+  },
+  "aboutStaysTitle": "Everything stays on your phone",
+  "@aboutStaysTitle": {
+    "description": "Privacy, heading"
+  },
+  "aboutStays": "Labels, pictures and settings are kept inside the app. We never see them.",
+  "@aboutStays": {
+    "description": "Privacy, text"
+  },
+  "aboutOfflineTitle": "No internet",
+  "@aboutOfflineTitle": {
+    "description": "Privacy, heading"
+  },
+  "aboutOffline": "The app has no permission to go online. No account, no ads, no tracking.",
+  "@aboutOffline": {
+    "description": "Privacy, text"
+  },
+  "aboutBluetoothTitle": "Bluetooth only for the printer",
+  "@aboutBluetoothTitle": {
+    "description": "Privacy, heading"
+  },
+  "aboutBluetooth": "It finds your printer and prints. It is never used to learn where you are.",
+  "@aboutBluetooth": {
+    "description": "Privacy, text"
+  },
+  "aboutPicturesTitle": "Only pictures you choose",
+  "@aboutPicturesTitle": {
+    "description": "Privacy, heading"
+  },
+  "aboutPictures": "The app cannot look through your photos or files.",
+  "@aboutPictures": {
+    "description": "Privacy, text"
+  },
+  "aboutSharingTitle": "You decide what leaves the app",
+  "@aboutSharingTitle": {
+    "description": "Privacy, heading"
+  },
+  "aboutSharing": "Labels go out only when you print or share them.",
+  "@aboutSharing": {
+    "description": "Privacy, text"
+  },
+  "aboutGoneTitle": "Gone when you remove the app",
+  "@aboutGoneTitle": {
+    "description": "Privacy, heading"
+  },
+  "aboutGone": "Android deletes the labels with it. They are not in its cloud backup.",
+  "@aboutGone": {
+    "description": "Privacy, text"
+  }
+}

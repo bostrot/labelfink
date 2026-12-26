@@ -1,0 +1,18 @@
+{
+  "connectTitle": "البحث عن طابعة",
+  "connectHint": "شغّل الطابعة ثم انقر عليها عند ظهورها.",
+  "connectSearching": "جارٍ البحث…",
+  "connectNearest": "الأقرب إليك",
+  "connectRetry": "ابحث مجددًا",
+  "connectNoneTitle": "لم يُعثر على طابعة",
+  "connectNoneText": "هل هي مشغّلة؟ تتصل بهاتف واحد فقط، فأغلق تطبيقات الملصقات الأخرى.",
+  "connectOffTitle": "البلوتوث مغلق",
+  "connectOffText": "شغّله للعثور على الطابعة.",
+  "connectPermissionTitle": "البلوتوث غير مسموح",
+  "connectPermissionText": "اسمح بـ«الأجهزة المجاورة». يُستخدم للطابعة فقط، وليس لموقعك أبدًا.",
+  "connectUnsupportedTitle": "لا يوجد بلوتوث",
+  "connectUnsupportedText": "يمكنك تصميم الملصقات هنا دون طباعتها.",
+  "connectFailedTitle": "تعذّر الاتصال",
+  "connectFailedText": "أطفئ الطابعة وشغّلها ثم حاول مجددًا.",
+  "connectKnown": "آخر طابعة استُخدمت"
+}

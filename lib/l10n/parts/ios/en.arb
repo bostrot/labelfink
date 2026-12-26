@@ -1,0 +1,22 @@
+{
+  "iosCameraRefused": "The camera is not allowed. Change it in the Settings.",
+  "@iosCameraRefused": {
+    "description": "Error: the user refused the camera earlier"
+  },
+  "iosGone": "iOS deletes the labels with it. A backup of the phone may still hold them.",
+  "@iosGone": {
+    "description": "Shown on iPhone and iPad under 'Gone when you remove the app'"
+  },
+  "iosOffline": "The app never goes online. No account, no ads, no tracking.",
+  "@iosOffline": {
+    "description": "Shown on iPhone and iPad under 'No internet'"
+  },
+  "iosPermission": "Allow Bluetooth for Labelfink in the Settings. The app uses it only for the printer.",
+  "@iosPermission": {
+    "description": "Bluetooth was refused; the key below opens the Settings"
+  },
+  "iosSettings": "Open Settings",
+  "@iosSettings": {
+    "description": "Key: opens the page of this app in the Settings of iOS"
+  }
+}

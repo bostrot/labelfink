@@ -1,0 +1,31 @@
+Tippen. Drucken. Kleben.
+
+Labelfink macht kleine Etiketten für Gläser, Kabel, Kisten und Ordner. App öffnen, tippen, drucken. Die Vorschau zeigt genau die Punkte, die auf dem Etikett landen.
+
+Funktioniert mit dem Etikettendrucker NELKO P21. Zum Drucken brauchst du ihn; gestalten und speichern kannst du auch ohne.
+
+GESTALTEN
+• Text in 40 Schriften, von schmal bis Handschrift
+• Über 1.300 Motive, auf Deutsch zu finden
+• Fotos und Zeichnungen, sauber in Schwarz-Weiß
+• QR-Codes für Text, Links, WLAN und Kontakte, dazu Strichcodes
+• Rahmen, Linien und Daten wie „Mindestens haltbar bis“
+• Rund 60 Vorlagen für Küche, Kabel, Umzug, Büro, Kinder, Garten und Medizin
+
+DRUCKEN
+• Mehrere Kopien, auch nummeriert: Kiste 1, Kiste 2, Kiste 3
+• Sagt, wenn der Deckel offen ist, die Rolle leer ist oder eine andere Größe eingelegt ist
+• Druckt nie von selbst doppelt
+
+BEHALTEN
+• Deine Etiketten bleiben auf dem Handy, mit Suche und Favoriten
+• Etikett als Bild oder Datei teilen, alle zusammen in einer Datei sichern
+
+PRIVAT
+• Kein Konto, keine Werbung, keine Käufe, kein Tracking
+• Keine Internet-Berechtigung, kein Standort
+• Open Source unter der AGPL-3.0: https://github.com/bostrot/labelfink
+
+Auf Deutsch, Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Französisch und Portugiesisch, in Hell und Dunkel.
+
+Labelfink ist ein unabhängiges Projekt, ohne Verbindung zu NELKO und nicht von NELKO unterstützt. NELKO ist ein Name seines Inhabers.

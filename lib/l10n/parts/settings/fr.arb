@@ -1,0 +1,15 @@
+{
+  "settingsTitle": "Réglages",
+  "settingsDarkness": "Noirceur habituelle",
+  "settingsDarknessHint": "Baissez si les lettres bavent.",
+  "settingsLook": "Apparence",
+  "settingsSystem": "Comme le téléphone",
+  "settingsLight": "Clair",
+  "settingsDark": "Sombre",
+  "settingsLanguage": "Langue",
+  "settingsAbout": "À propos",
+  "settingsLicenses": "Licences",
+  "settingsLicensesHint": "À qui sont les motifs, polices et codes",
+  "settingsSize": "Taille habituelle",
+  "settingsSizeHint": "Pour les nouvelles étiquettes, si l’imprimante n’indique pas le rouleau."
+}

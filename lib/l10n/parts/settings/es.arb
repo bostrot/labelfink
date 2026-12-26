@@ -1,0 +1,15 @@
+{
+  "settingsTitle": "Ajustes",
+  "settingsDarkness": "Intensidad habitual",
+  "settingsDarknessHint": "Bájala si las letras se juntan.",
+  "settingsLook": "Aspecto",
+  "settingsSystem": "Como el teléfono",
+  "settingsLight": "Claro",
+  "settingsDark": "Oscuro",
+  "settingsLanguage": "Idioma",
+  "settingsAbout": "Acerca de",
+  "settingsLicenses": "Licencias",
+  "settingsLicensesHint": "De quién son los motivos, las letras y el código",
+  "settingsSize": "Tamaño habitual",
+  "settingsSizeHint": "Para etiquetas nuevas, si la impresora no dice qué rollo tiene."
+}

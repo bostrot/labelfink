@@ -1,0 +1,398 @@
+{
+  "templatesJar": "Jar",
+  "@templatesJar": {
+    "description": "Template name"
+  },
+  "templatesJarText": "Jam",
+  "@templatesJarText": {
+    "description": "On the label, short"
+  },
+  "templatesCable": "Cable",
+  "@templatesCable": {
+    "description": "Template name"
+  },
+  "templatesCableText": "Router\nPort 1",
+  "@templatesCableText": {
+    "description": "On the label, two short lines"
+  },
+  "templatesBox": "Moving box",
+  "@templatesBox": {
+    "description": "Template name"
+  },
+  "templatesBoxText": "Kitchen",
+  "@templatesBoxText": {
+    "description": "On the label, one word"
+  },
+  "templatesLeftovers": "Leftovers",
+  "@templatesLeftovers": {
+    "description": "Template name"
+  },
+  "templatesLeftoversText": "Eat by",
+  "@templatesLeftoversText": {
+    "description": "On the label, above a date"
+  },
+  "templatesQr": "QR code",
+  "@templatesQr": {
+    "description": "Template name"
+  },
+  "templatesQrText": "Scan me",
+  "@templatesQrText": {
+    "description": "On the label, next to a code"
+  },
+  "templatesTitle": "Templates",
+  "@templatesTitle": {
+    "description": "Title of the screen with all templates"
+  },
+  "templatesSearch": "Search",
+  "@templatesSearch": {
+    "description": "Hint in the search field"
+  },
+  "templatesClear": "Clear search",
+  "@templatesClear": {
+    "description": "Button that empties the search field"
+  },
+  "templatesNoneTitle": "No template found",
+  "@templatesNoneTitle": {
+    "description": "Nothing matches the search"
+  },
+  "templatesNoneText": "Try another word or all groups.",
+  "@templatesNoneText": {
+    "description": "Nothing matches the search"
+  },
+  "templatesAll": "All",
+  "@templatesAll": {
+    "description": "Choice: templates of every group"
+  },
+  "templatesGroupKitchen": "Kitchen",
+  "@templatesGroupKitchen": {
+    "description": "Group of templates"
+  },
+  "templatesGroupCables": "Cables & tech",
+  "@templatesGroupCables": {
+    "description": "Group of templates"
+  },
+  "templatesGroupMoving": "Moving",
+  "@templatesGroupMoving": {
+    "description": "Group of templates"
+  },
+  "templatesGroupOffice": "Office",
+  "@templatesGroupOffice": {
+    "description": "Group of templates"
+  },
+  "templatesGroupChildren": "Children",
+  "@templatesGroupChildren": {
+    "description": "Group of templates"
+  },
+  "templatesGroupGarden": "Garden",
+  "@templatesGroupGarden": {
+    "description": "Group of templates"
+  },
+  "templatesGroupMedicine": "Medicine",
+  "@templatesGroupMedicine": {
+    "description": "Group of templates"
+  },
+  "templatesSpice": "Spice jar",
+  "@templatesSpice": {
+    "description": "Template name"
+  },
+  "templatesSpiceText": "Chilli",
+  "@templatesSpiceText": {
+    "description": "On the label, short"
+  },
+  "templatesFrozen": "Freezer",
+  "@templatesFrozen": {
+    "description": "Template name"
+  },
+  "templatesFrozenText": "Soup",
+  "@templatesFrozenText": {
+    "description": "On the label, short"
+  },
+  "templatesOpened": "Opened on",
+  "@templatesOpened": {
+    "description": "Template name; also on the label, above a date"
+  },
+  "templatesPantry": "Pantry",
+  "@templatesPantry": {
+    "description": "Template name"
+  },
+  "templatesPantryText": "Flour",
+  "@templatesPantryText": {
+    "description": "On the label, short"
+  },
+  "templatesCoffee": "Coffee",
+  "@templatesCoffee": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesHomemade": "Homemade",
+  "@templatesHomemade": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesLunch": "Lunch box",
+  "@templatesLunch": {
+    "description": "Template name"
+  },
+  "templatesLunchText": "My lunch",
+  "@templatesLunchText": {
+    "description": "On the label, short"
+  },
+  "templatesNuts": "Contains nuts",
+  "@templatesNuts": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesGlutenFree": "Gluten-free",
+  "@templatesGlutenFree": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesCharger": "Charger",
+  "@templatesCharger": {
+    "description": "Template name"
+  },
+  "templatesChargerText": "Laptop",
+  "@templatesChargerText": {
+    "description": "On the label, below the word charger"
+  },
+  "templatesHdmi": "HDMI cable",
+  "@templatesHdmi": {
+    "description": "Template name"
+  },
+  "templatesHdmiText": "TV\nHDMI 1",
+  "@templatesHdmiText": {
+    "description": "On the label, two short lines"
+  },
+  "templatesUnplug": "Do not unplug",
+  "@templatesUnplug": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesFuse": "Fuse",
+  "@templatesFuse": {
+    "description": "Template name"
+  },
+  "templatesRoom": "Living room",
+  "@templatesRoom": {
+    "description": "On the label: a room"
+  },
+  "templatesPort": "Network port",
+  "@templatesPort": {
+    "description": "Template name"
+  },
+  "templatesStudy": "Study",
+  "@templatesStudy": {
+    "description": "On the label: a room"
+  },
+  "templatesWifi": "Guest Wi-Fi",
+  "@templatesWifi": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesCharged": "Charged on",
+  "@templatesCharged": {
+    "description": "Template name; also on the label, above a date"
+  },
+  "templatesBackup": "Backup",
+  "@templatesBackup": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesFragile": "Fragile",
+  "@templatesFragile": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesThisWayUp": "This way up",
+  "@templatesThisWayUp": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesBedroom": "Bedroom",
+  "@templatesBedroom": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesHeavy": "Heavy",
+  "@templatesHeavy": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesBooks": "Books",
+  "@templatesBooks": {
+    "description": "On the label, above the word heavy"
+  },
+  "templatesOpenFirst": "Open first",
+  "@templatesOpenFirst": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesBoxNumber": "Box with number",
+  "@templatesBoxNumber": {
+    "description": "Template name"
+  },
+  "templatesGiveAway": "Give away",
+  "@templatesGiveAway": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesFolder": "Folder",
+  "@templatesFolder": {
+    "description": "Template name"
+  },
+  "templatesFolderText": "Invoices",
+  "@templatesFolderText": {
+    "description": "On the label, above the year"
+  },
+  "templatesTaxes": "Taxes",
+  "@templatesTaxes": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesAddress": "Address",
+  "@templatesAddress": {
+    "description": "Template name"
+  },
+  "templatesAddressText": "Your name\n1 High Street\nTown",
+  "@templatesAddressText": {
+    "description": "On the label, three short lines of a made-up address"
+  },
+  "templatesOwner": "Property of",
+  "@templatesOwner": {
+    "description": "Template name; also on the label, above a name"
+  },
+  "templatesName": "Name",
+  "@templatesName": {
+    "description": "On the label; the user puts a name here"
+  },
+  "templatesInventory": "Inventory no.",
+  "@templatesInventory": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesPaid": "Paid",
+  "@templatesPaid": {
+    "description": "Template name; also on the label, above a date"
+  },
+  "templatesTodo": "To do",
+  "@templatesTodo": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesKeepUntil": "Keep until",
+  "@templatesKeepUntil": {
+    "description": "Template name; also on the label, above a date"
+  },
+  "templatesQuiet": "Quiet please",
+  "@templatesQuiet": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesNameTag": "Name tag",
+  "@templatesNameTag": {
+    "description": "Template name"
+  },
+  "templatesSchool": "School book",
+  "@templatesSchool": {
+    "description": "Template name"
+  },
+  "templatesSchoolText": "Maths",
+  "@templatesSchoolText": {
+    "description": "On the label: a school subject"
+  },
+  "templatesToys": "Toy box",
+  "@templatesToys": {
+    "description": "Template name"
+  },
+  "templatesToysText": "Bricks",
+  "@templatesToysText": {
+    "description": "On the label, short"
+  },
+  "templatesBottle": "My bottle",
+  "@templatesBottle": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesGift": "Gift tag",
+  "@templatesGift": {
+    "description": "Template name"
+  },
+  "templatesGiftText": "For you",
+  "@templatesGiftText": {
+    "description": "On the label, short"
+  },
+  "templatesBirthday": "Happy birthday",
+  "@templatesBirthday": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesWellDone": "Well done!",
+  "@templatesWellDone": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesClothes": "Clothes box",
+  "@templatesClothes": {
+    "description": "Template name"
+  },
+  "templatesClothesText": "Winter",
+  "@templatesClothesText": {
+    "description": "On the label, short"
+  },
+  "templatesSeedling": "Seedlings",
+  "@templatesSeedling": {
+    "description": "Template name"
+  },
+  "templatesSeedlingText": "Tomatoes",
+  "@templatesSeedlingText": {
+    "description": "On the label, above the day of sowing"
+  },
+  "templatesHerb": "Herb pot",
+  "@templatesHerb": {
+    "description": "Template name"
+  },
+  "templatesHerbText": "Basil",
+  "@templatesHerbText": {
+    "description": "On the label, short"
+  },
+  "templatesBulbs": "Flower bulbs",
+  "@templatesBulbs": {
+    "description": "Template name"
+  },
+  "templatesBulbsText": "Tulips",
+  "@templatesBulbsText": {
+    "description": "On the label, short"
+  },
+  "templatesLittleWater": "Little water",
+  "@templatesLittleWater": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesSeeds": "Seeds",
+  "@templatesSeeds": {
+    "description": "Template name"
+  },
+  "templatesSeedsText": "Lettuce",
+  "@templatesSeedsText": {
+    "description": "On the label, above the year"
+  },
+  "templatesFertilised": "Fertilised on",
+  "@templatesFertilised": {
+    "description": "Template name; also on the label, above a date"
+  },
+  "templatesCompost": "Compost",
+  "@templatesCompost": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesFirstAid": "First aid",
+  "@templatesFirstAid": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesMorning": "Morning",
+  "@templatesMorning": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesEvening": "Evening",
+  "@templatesEvening": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesMedicineOpened": "Opened medicine",
+  "@templatesMedicineOpened": {
+    "description": "Template name"
+  },
+  "templatesUseBy": "Use by",
+  "@templatesUseBy": {
+    "description": "Template name; also on the label, above a date"
+  },
+  "templatesAllergy": "Allergy",
+  "@templatesAllergy": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesKeepAway": "Keep from children",
+  "@templatesKeepAway": {
+    "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesWithFood": "With food",
+  "@templatesWithFood": {
+    "description": "Template name; also printed on the label, keep it short"
+  }
+}

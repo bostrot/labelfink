@@ -1,0 +1,26 @@
+{
+  "homeTypeHint": "Type your label",
+  "@homeTypeHint": {
+    "description": "Hint in the text field for a new label"
+  },
+  "homeDesign": "Design",
+  "@homeDesign": {
+    "description": "Opens the typed text in the editor"
+  },
+  "homeNewLabel": "New label",
+  "@homeNewLabel": {
+    "description": "Button: opens an empty label"
+  },
+  "homeRecent": "Recent",
+  "@homeRecent": {
+    "description": "Heading: labels used last"
+  },
+  "homeAll": "Show all",
+  "@homeAll": {
+    "description": "Link to all saved labels"
+  },
+  "homeTemplates": "Templates",
+  "@homeTemplates": {
+    "description": "Heading: ready-made labels"
+  }
+}

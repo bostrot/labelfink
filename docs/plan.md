@@ -1,0 +1,160 @@
+# Plan
+
+What was decided and why. Change a decision here first, then in the code.
+
+## Name
+
+**Labelfink.** "Fink" is German for finch: small, quick, a bit loud. Easy to
+say in all eight languages.
+
+The texts say "Works with the NELKO P21. Not affiliated with NELKO." No logo,
+picture, text or file of the vendor app is used.
+
+| | Choice | Why |
+| --- | --- | --- |
+| Package id | `com.bostrot.labelfink` | Never changes, or phones see another app |
+| Licence | AGPL-3.0-only | Whoever passes on a changed version shares its code too. MIT, Apache-2.0, OFL and AGPL parts fit in |
+| Lowest iOS | 15.0, iPhone and iPad | The lowest that the packages for pictures and files allow |
+| Lowest Android | 8.0 (API 26) | Has the system's device picker, so no location permission before Android 12 |
+| Flutter | 3.50.1 (at least 3.47) | Material comes from the package `material_ui`; the copy in the SDK is deprecated |
+| State | `flutter_riverpod` | Easy to test, no generated code |
+| Navigation | `go_router` | One list of addresses in `lib/app/routes.dart` |
+| Storage | One JSON file per label, pictures by content hash, settings in `shared_preferences` | A few hundred labels need no database. Files are easy to save, share and repair |
+
+## Bluetooth
+
+**BLE first**, with `universal_ble` (BSD-3-Clause, maintained). No pairing, no
+PIN, some printers seem to have nothing else, and it works on iOS too.
+
+**No classic Bluetooth.** BLE did everything on a real P21 on the first try,
+some printers have only BLE, and none is known to have only classic.
+`docs/protocol.md` has the reasons.
+
+`flutter_blue_plus` is out: its licence asks companies for money, which does
+not fit an open source app.
+
+Permissions: Bluetooth only. Android 12 and later asks once for "Nearby
+devices", with the promise not to use it for location. Before that the system's
+own picker finds the printer. The release has no internet permission.
+
+## iPhone and iPad
+
+Same code, same screens. What differs is behind `onIos` in
+`lib/printer/ios_device.dart` or in `ios/Runner`.
+
+- iOS shows no Bluetooth address, only an id that this one device made up. On a
+  new phone the printer has to be found again.
+- iOS picks the packet size; the app reads it once the services are known and
+  still sends at most 180 bytes.
+- iOS asks for Bluetooth once, and only when the user looks for the printer.
+  After a no, the app leads to the Settings.
+- An app out of sight gets about 30 seconds. The app asks for them while it
+  prints and stops after a whole label at 18. No background mode: Apple wants
+  a better reason for it.
+- Reasons are given for Bluetooth, camera, photos and saving to photos. iOS
+  asks for the camera when it is used and for saving at "Save Image". Picking
+  a photo asks nothing; the App Store wants the text because of the package.
+- Android keeps labels out of its cloud backup. On iOS they are part of the
+  backup the user set up, otherwise a new phone would start empty.
+
+## From label to paper
+
+```
+LabelDocument ── LabelRenderer ── MonoBitmap ──┬── every preview on screen
+ (elements in dots)                (1 bit)     └── P21Protocol.printJob
+```
+
+One renderer for everything. What you see are the dots that get printed.
+
+- Elements are placed in printer dots (8 per mm). Nothing is scaled later.
+- A dot turns black when 45 % of it is covered: thin strokes survive, holes in
+  letters stay open.
+- Bars and QR modules are whole dots wide.
+- Photos are dithered (Atkinson or Floyd–Steinberg) with lighter mid tones,
+  since heat makes dots grow.
+- A 14 × 40 mm label is 320 × 96 dots. This is the default and the example
+  everywhere.
+
+## Quick path
+
+Open the app, type, press Print: the home screen is a text field with a live
+label. Design, copies and darkness are there when wanted, never in the way.
+`test/app/quick_path_test.dart` counts the taps.
+
+## Look
+
+The screen is the backing paper; only labels are white. Colours come from a
+goldfinch: wing yellow marks the one main action, face red means trouble, a
+dark teal does the rest. Keys have a front edge like on an old label maker.
+Font of the interface: Rubik; Arabic, Hindi and Chinese use the phone's font.
+
+Pictures: `flutter test tool/pictures --dart-define=OUT=<folder>`.
+
+## Motifs and fonts
+
+1,362 motifs and 40 fonts are in.
+
+| Source | Licence | For |
+| --- | --- | --- |
+| Noto Emoji (one colour) | OFL-1.1 | Food, animals, plants, things |
+| Tabler Icons | MIT | Household, tools, office |
+| Material Design Icons (Pictogrammers) | Apache-2.0 | Cables, plugs, devices. Not its brand logos |
+| Phosphor Icons | MIT | Gaps in the above |
+| Own drawings | AGPL-3.0-only | What nobody has |
+| Google Fonts repository | OFL-1.1, Apache-2.0 | All fonts |
+| Unicode CLDR | Unicode-3.0 | Search words in all eight languages |
+
+Left out: OpenMoji (share-alike), game-icons (names needed at every picture),
+Font Awesome (many brands, extra terms), anything with unclear rights, brand
+logos and known characters. The textile care symbols (wash tub, triangle,
+circle, dots on the iron) are out too: they are trademarks of GINETEX in many
+countries. Washing machine, dryer, iron and clothes are plain drawings.
+
+Every motif and font file names its source; the app shows the list under
+Settings, and `docs/credits.md` has it for the repository. Scripts in
+`tool/assets/` fetch pinned versions, convert and check.
+
+Size: a motif is about 1 kB of path data plus words. A Latin font cut to what
+the languages need is 20 to 60 kB. The Chinese fonts are 2.1 and 0.7 MB. Limit for the
+release APK for one processor type: **25 MB**, for motifs and fonts together
+**8 MB**.
+
+The release APK for arm64 is 24.8 MB when built like this (26.3 MB without the
+two `split` options). 11.3 MB of it are Flutter itself:
+
+```sh
+flutter build apk --release --split-per-abi --target-platform android-arm64 \
+  --split-debug-info=build/symbols
+```
+
+Keep `build/symbols` of every release: `flutter symbolize` needs it to read a
+crash report.
+
+The search words from CLDR also have names of people, characters and brands.
+`tool/assets/names.json` lists them, and the import leaves them out.
+
+## Files
+
+A `.labelfink` file holds labels with their pictures; a backup also has the
+recent and favorite motifs. Saving and opening go through the phone's own file
+windows, so no permission is needed. Other apps can open such a file with
+Labelfink. As most Android apps do not pass its name on, it is offered there for
+every "any file" and says so when it is something else.
+
+Pictures no label uses are removed when the app starts, never while it runs:
+an undo step may still need them.
+
+A picture is kept as it was cut. Cutting it again starts from there, not from
+the original; keeping originals is for a later version.
+
+## Languages
+
+English, German, Simplified Chinese, Hindi, Spanish, Arabic, French,
+Portuguese. Each feature has its own folder in `lib/l10n/parts`, so two
+changes rarely meet in one file. The translations are written by a machine and no native
+speaker has read them yet.
+
+## Kept out
+
+Accounts, cloud, tracking, ads. Firmware updates, writing roll tags, factory
+reset.

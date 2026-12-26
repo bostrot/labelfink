@@ -1,0 +1,18 @@
+{
+  "connectTitle": "प्रिंटर खोजें",
+  "connectHint": "प्रिंटर चालू करें। दिखने पर उस पर टैप करें।",
+  "connectSearching": "खोज जारी…",
+  "connectNearest": "सबसे पास",
+  "connectRetry": "फिर खोजें",
+  "connectNoneTitle": "कोई प्रिंटर नहीं मिला",
+  "connectNoneText": "क्या वह चालू है? वह एक समय में एक फ़ोन से जुड़ता है, इसलिए दूसरे लेबल ऐप बंद करें।",
+  "connectOffTitle": "ब्लूटूथ बंद है",
+  "connectOffText": "प्रिंटर खोजने के लिए उसे चालू करें।",
+  "connectPermissionTitle": "ब्लूटूथ की अनुमति नहीं है",
+  "connectPermissionText": "“आस-पास के डिवाइस” की अनुमति दें। ऐप इसे सिर्फ़ प्रिंटर के लिए इस्तेमाल करता है, लोकेशन के लिए नहीं।",
+  "connectUnsupportedTitle": "ब्लूटूथ नहीं है",
+  "connectUnsupportedText": "यहाँ लेबल बना सकते हैं, पर छाप नहीं सकते।",
+  "connectFailedTitle": "जुड़ नहीं सका",
+  "connectFailedText": "प्रिंटर बंद करके चालू करें और फिर कोशिश करें।",
+  "connectKnown": "पिछली बार इस्तेमाल"
+}

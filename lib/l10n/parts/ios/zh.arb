@@ -1,0 +1,7 @@
+{
+  "iosCameraRefused": "未允许使用相机。请在“设置”中更改。",
+  "iosGone": "iOS 会一并删除标签。设备的备份中可能仍有标签。",
+  "iosOffline": "本应用从不联网。无账号，无广告，无跟踪。",
+  "iosPermission": "请在“设置”中允许 Labelfink 使用蓝牙。应用仅用它连接打印机。",
+  "iosSettings": "打开设置"
+}

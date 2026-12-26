@@ -1,0 +1,14 @@
+{
+  "frameDouble": "双线框",
+  "frameDashed": "虚线框",
+  "frameTicket": "票券",
+  "frameStamp": "邮票",
+  "frameCorners": "四角",
+  "frameTag": "带孔吊牌",
+  "frameDashedLine": "虚线",
+  "frameDottedLine": "点线",
+  "frameDoubleLine": "双线",
+  "frameWave": "波浪线",
+  "frameZigzag": "锯齿线",
+  "frameFilled": "填充"
+}

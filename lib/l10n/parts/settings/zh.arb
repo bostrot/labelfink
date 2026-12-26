@@ -1,0 +1,15 @@
+{
+  "settingsTitle": "设置",
+  "settingsDarkness": "默认浓度",
+  "settingsDarknessHint": "字迹糊在一起时请调低。",
+  "settingsLook": "外观",
+  "settingsSystem": "跟随系统",
+  "settingsLight": "浅色",
+  "settingsDark": "深色",
+  "settingsLanguage": "语言",
+  "settingsAbout": "关于",
+  "settingsLicenses": "许可",
+  "settingsLicensesHint": "图案、字体和代码的来源",
+  "settingsSize": "默认标签尺寸",
+  "settingsSizeHint": "打印机未告知标签卷时，新标签使用此尺寸。"
+}

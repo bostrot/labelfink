@@ -1,0 +1,102 @@
+{
+  "imageSource": "Add a picture",
+  "@imageSource": {
+    "description": "Heading: where the picture comes from"
+  },
+  "imageGallery": "Photos on this phone",
+  "@imageGallery": {
+    "description": "Choose a picture on the phone"
+  },
+  "imageCamera": "Take a photo",
+  "@imageCamera": {
+    "description": "Opens the camera app"
+  },
+  "imageFile": "Open a file",
+  "@imageFile": {
+    "description": "Choose a picture file"
+  },
+  "imageCrop": "Crop and turn",
+  "@imageCrop": {
+    "description": "Button and heading: cut the picture and turn it"
+  },
+  "imageDone": "Done",
+  "@imageDone": {
+    "description": "Button: use the picture like this"
+  },
+  "imageTurnLeft": "Turn left",
+  "@imageTurnLeft": {
+    "description": "Button: a quarter turn against the clock"
+  },
+  "imageTurnRight": "Turn right",
+  "@imageTurnRight": {
+    "description": "Button: a quarter turn with the clock"
+  },
+  "imageFree": "Any shape",
+  "@imageFree": {
+    "description": "Shape of the part to keep: any"
+  },
+  "imageSquare": "Square",
+  "@imageSquare": {
+    "description": "Shape of the part to keep: square"
+  },
+  "imageWhole": "Whole label",
+  "@imageWhole": {
+    "description": "Shape of the part to keep: like the label, so that it fills it"
+  },
+  "imageClean": "Remove background",
+  "@imageClean": {
+    "description": "Switch: makes a light background white"
+  },
+  "imageCleanNone": "No light, plain background found.",
+  "@imageCleanNone": {
+    "description": "The background cannot be removed"
+  },
+  "imagePreview": "This is how it prints",
+  "@imagePreview": {
+    "description": "Above a small picture of the printed dots"
+  },
+  "imageBrightness": "Brightness",
+  "@imageBrightness": {
+    "description": "Slider"
+  },
+  "imageContrast": "Contrast",
+  "@imageContrast": {
+    "description": "Slider"
+  },
+  "imageOther": "Other picture",
+  "@imageOther": {
+    "description": "Button: replaces the picture"
+  },
+  "imageBrokenTitle": "This picture does not open",
+  "@imageBrokenTitle": {
+    "description": "Heading: the file cannot be used"
+  },
+  "imageBroken": "The file is damaged or not a picture.",
+  "@imageBroken": {
+    "description": "Why the file cannot be used"
+  },
+  "imageTooLarge": "The picture is too large for this phone. Make it smaller first.",
+  "@imageTooLarge": {
+    "description": "Why the file cannot be used"
+  },
+  "imageNoCamera": "No camera app found.",
+  "@imageNoCamera": {
+    "description": "No camera app answers"
+  },
+  "imageCutLeft": "Cut off on the left",
+  "@imageCutLeft": {
+    "description": "For screen readers: how much of the picture is cut off here; a percentage follows"
+  },
+  "imageCutRight": "Cut off on the right",
+  "@imageCutRight": {
+    "description": "For screen readers, see imageCutLeft"
+  },
+  "imageCutTop": "Cut off at the top",
+  "@imageCutTop": {
+    "description": "For screen readers, see imageCutLeft"
+  },
+  "imageCutBottom": "Cut off at the bottom",
+  "@imageCutBottom": {
+    "description": "For screen readers, see imageCutLeft"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "printerTitle": "Printer",
+  "@printerTitle": {
+    "description": "Printer screen"
+  },
+  "printerNone": "No printer yet",
+  "@printerNone": {
+    "description": "No printer chosen yet"
+  },
+  "printerConnect": "Connect printer",
+  "@printerConnect": {
+    "description": "Button: find and connect a printer"
+  },
+  "printerConnecting": "Connecting …",
+  "@printerConnecting": {
+    "description": "While connecting"
+  },
+  "printerAway": "Printer not connected",
+  "@printerAway": {
+    "description": "Known printer cannot be reached"
+  },
+  "printerAwayHint": "Turn it on and stay close.",
+  "@printerAwayHint": {
+    "description": "Advice for that"
+  },
+  "printerReady": "Ready",
+  "@printerReady": {
+    "description": "State"
+  },
+  "printerReadyHint": "Everything is fine.",
+  "@printerReadyHint": {
+    "description": "State"
+  },
+  "printerLidOpen": "The lid is open",
+  "@printerLidOpen": {
+    "description": "State"
+  },
+  "printerLidOpenHint": "Close it until it clicks.",
+  "@printerLidOpenHint": {
+    "description": "Advice"
+  },
+  "printerBusy": "Busy",
+  "@printerBusy": {
+    "description": "State"
+  },
+  "printerBusyHint": "Wait a moment.",
+  "@printerBusyHint": {
+    "description": "Advice"
+  },
+  "printerPaperError": "The labels are not in place",
+  "@printerPaperError": {
+    "description": "State"
+  },
+  "printerPaperErrorHint": "Take the roll out and put it in again.",
+  "@printerPaperErrorHint": {
+    "description": "Advice"
+  },
+  "printerNoPaper": "No labels left",
+  "@printerNoPaper": {
+    "description": "State"
+  },
+  "printerNoPaperHint": "Put in a new roll and close the lid.",
+  "@printerNoPaperHint": {
+    "description": "Advice"
+  },
+  "printerLowBattery": "The battery is low",
+  "@printerLowBattery": {
+    "description": "State"
+  },
+  "printerLowBatteryHint": "Plug the printer in.",
+  "@printerLowBatteryHint": {
+    "description": "Advice"
+  },
+  "printerHot": "The printer is too hot",
+  "@printerHot": {
+    "description": "State"
+  },
+  "printerHotHint": "Let it cool down for a few minutes.",
+  "@printerHotHint": {
+    "description": "Advice"
+  },
+  "printerUnknown": "The printer reports a problem",
+  "@printerUnknown": {
+    "description": "State nobody knows"
+  },
+  "printerUnknownHint": "Turn it off and on again.",
+  "@printerUnknownHint": {
+    "description": "Advice"
+  },
+  "printerBattery": "Battery",
+  "@printerBattery": {
+    "description": "Caption of the battery level"
+  },
+  "printerPercent": "{value}%",
+  "@printerPercent": {
+    "description": "Battery level",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "printerCharging": "Charging",
+  "@printerCharging": {
+    "description": "Battery is charging; the printer hides the level then"
+  },
+  "printerRoll": "Label roll",
+  "@printerRoll": {
+    "description": "Caption of the size of the labels inside"
+  },
+  "printerNoTag": "Unknown roll",
+  "@printerNoTag": {
+    "description": "The size of the roll is unknown"
+  },
+  "printerNoTagHint": "Printing works. Choose the size in the label.",
+  "@printerNoTagHint": {
+    "description": "Advice"
+  },
+  "printerSettings": "Printer settings",
+  "@printerSettings": {
+    "description": "Heading: settings kept in the printer"
+  },
+  "printerBeep": "Beep",
+  "@printerBeep": {
+    "description": "Switch"
+  },
+  "printerAutoOff": "Turn off after",
+  "@printerAutoOff": {
+    "description": "The printer turns itself off after"
+  },
+  "printerNever": "Never",
+  "@printerNever": {
+    "description": "Does not turn itself off"
+  },
+  "printerMinutes": "{value} min",
+  "@printerMinutes": {
+    "description": "Short for minutes",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "printerFirmware": "Firmware {version}",
+  "@printerFirmware": {
+    "description": "Version of the software in the printer",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "printerRefresh": "Refresh",
+  "@printerRefresh": {
+    "description": "Button: ask the printer again"
+  },
+  "printerForget": "Disconnect",
+  "@printerForget": {
+    "description": "Disconnects and forgets the printer"
+  },
+  "printerAwaySelf": "Turn it on and stay close. It connects by itself.",
+  "@printerAwaySelf": {
+    "description": "Advice while the app keeps trying to reach the printer"
+  },
+  "printerOther": "Find another printer",
+  "@printerOther": {
+    "description": "Button: look for a different printer"
+  },
+  "printerNotSaved": "The printer did not take the setting. Try again.",
+  "@printerNotSaved": {
+    "description": "The printer did not take a setting"
+  }
+}

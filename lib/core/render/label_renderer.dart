@@ -1,0 +1,106 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import '../catalog/font_catalog.dart';
+import '../catalog/motif_catalog.dart';
+import '../model/label_document.dart';
+import '../model/label_element.dart';
+import 'mono_bitmap.dart';
+import 'painters/code_painter.dart';
+import 'painters/frame_painter.dart';
+import 'painters/image_painter.dart';
+import 'painters/motif_painter.dart';
+import 'painters/text_painter.dart';
+
+/// Turns a label into black dots. Every preview, thumbnail and print goes
+/// through this one interface.
+abstract interface class LabelRenderer {
+  /// The result is [LabelMedia.dotsX] by [LabelMedia.dotsY] dots.
+  Future<MonoBitmap> render(LabelDocument label, {DateTime? today});
+}
+
+/// What the painters may use.
+class RenderContext {
+  const RenderContext({
+    required this.fonts,
+    required this.motifs,
+    required this.readImage,
+    required this.today,
+    required this.locale,
+  });
+
+  final FontCatalog fonts;
+  final MotifCatalog motifs;
+  final Future<Uint8List?> Function(String imageId) readImage;
+  final DateTime today;
+  final String locale;
+}
+
+const ui.Color inkColor = ui.Color(0xff000000);
+const ui.Color paperColor = ui.Color(0xffffffff);
+
+/// Draws one type of element. The canvas is already moved and turned, so the
+/// element fills (0, 0) to its box size; one unit is one printer dot. Draw
+/// only [inkColor] and [paperColor].
+abstract interface class ElementPainter<T extends LabelElement> {
+  Future<void> paint(ui.Canvas canvas, T element, RenderContext context);
+}
+
+class InkLabelRenderer implements LabelRenderer {
+  const InkLabelRenderer({
+    required this.fonts,
+    required this.motifs,
+    required this.readImage,
+    this.locale = 'en',
+  });
+
+  final FontCatalog fonts;
+  final MotifCatalog motifs;
+  final Future<Uint8List?> Function(String imageId) readImage;
+  final String locale;
+
+  /// A dot is black when at least this much of it is covered.
+  static const double inkThreshold = 0.45;
+
+  @override
+  Future<MonoBitmap> render(LabelDocument label, {DateTime? today}) async {
+    final width = label.media.dotsX;
+    final height = label.media.dotsY;
+    final context = RenderContext(
+      fonts: fonts,
+      motifs: motifs,
+      readImage: readImage,
+      today: today ?? DateTime.now(),
+      locale: locale,
+    );
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder)..drawColor(paperColor, ui.BlendMode.src);
+    for (final element in label.elements) {
+      final box = element.box;
+      canvas.save();
+      canvas.translate(box.centerX, box.centerY);
+      canvas.rotate(box.turns * 3.141592653589793 / 180);
+      canvas.translate(-box.width / 2, -box.height / 2);
+      await switch (element) {
+        TextElement() => const InkTextPainter().paint(canvas, element, context),
+        DateElement() => const InkDatePainter().paint(canvas, element, context),
+        MotifElement() => const MotifPainter().paint(canvas, element, context),
+        ImageElement() => const ImagePainter().paint(canvas, element, context),
+        CodeElement() => const CodePainter().paint(canvas, element, context),
+        FrameElement() => const FramePainter().paint(canvas, element, context),
+      };
+      canvas.restore();
+    }
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(width, height);
+    picture.dispose();
+    final data = await image.toByteData();
+    image.dispose();
+    final bitmap = MonoBitmap(width, height);
+    final limit = (1 - inkThreshold) * 255;
+    for (var i = 0; i < width * height; i++) {
+      if (data!.getUint8(i * 4) < limit) bitmap.dots[i] = 1;
+    }
+    return bitmap;
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "codeText": "Text",
+  "@codeText": {
+    "description": "Kind of content: any text"
+  },
+  "codeLink": "Link",
+  "@codeLink": {
+    "description": "Kind of content and its field: address of a web page"
+  },
+  "codeWifi": "Wi-Fi",
+  "@codeWifi": {
+    "description": "Kind of content: lets a phone join the network"
+  },
+  "codeContact": "Contact",
+  "@codeContact": {
+    "description": "Kind of content: name, phone and e-mail of a person"
+  },
+  "codeWifiName": "Network name",
+  "@codeWifiName": {
+    "description": "Field: name of the Wi-Fi network"
+  },
+  "codeWifiPassword": "Password",
+  "@codeWifiPassword": {
+    "description": "Field: password of the Wi-Fi network"
+  },
+  "codeWifiOpen": "Leave it empty if there is none.",
+  "@codeWifiOpen": {
+    "description": "Below the password field while it is empty"
+  },
+  "codeWifiShort": "It has at least 8 characters.",
+  "@codeWifiShort": {
+    "description": "Below the password field while it is too short"
+  },
+  "codeWifiHidden": "Hidden network",
+  "@codeWifiHidden": {
+    "description": "Switch: the network does not show its name"
+  },
+  "codeName": "Name",
+  "@codeName": {
+    "description": "Field: name of a person"
+  },
+  "codePhone": "Phone",
+  "@codePhone": {
+    "description": "Field: phone number"
+  },
+  "codeEmail": "E-mail",
+  "@codeEmail": {
+    "description": "Field: e-mail address"
+  },
+  "codeBelow": "Show it below",
+  "@codeBelow": {
+    "description": "Switch: prints the content below the bars"
+  },
+  "codeEanLength": "12 or 13 digits",
+  "@codeEanLength": {
+    "description": "Below the field: how many digits an EAN-13 has"
+  },
+  "codeEanCheck": "The last digit will be {digit}.",
+  "@codeEanCheck": {
+    "description": "Below the field: the 13th digit, which the app adds",
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "codeEanWrong": "The last digit should be {digit}.",
+  "@codeEanWrong": {
+    "description": "Error: the 13th digit does not match the others",
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "codePlainOnly": "Only letters without accents, digits and simple signs.",
+  "@codePlainOnly": {
+    "description": "Error: Code 128 cannot hold this text"
+  },
+  "codeTooMuch": "Too long for any code of this kind.",
+  "@codeTooMuch": {
+    "description": "Error: longer than this kind of code allows"
+  },
+  "codeEmpty": "Fill this in and the code appears.",
+  "@codeEmpty": {
+    "description": "Nothing to put into the code yet"
+  },
+  "codeTooSmall": "Too small to scan. Make it larger or shorter.",
+  "@codeTooSmall": {
+    "description": "Warning"
+  },
+  "codeAskew": "May not scan at an angle.",
+  "@codeAskew": {
+    "description": "Warning: the code is turned by an angle that is not a quarter"
+  },
+  "codeStraight": "Straighten",
+  "@codeStraight": {
+    "description": "Button: turns the code upright"
+  },
+  "codeCrowded": "Too close to other things. A code needs white around it.",
+  "@codeCrowded": {
+    "description": "Warning: something else covers the code or its white rim"
+  },
+  "codeLarger": "Make larger",
+  "@codeLarger": {
+    "description": "Button: makes the code as large as needed"
+  }
+}

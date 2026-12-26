@@ -1,0 +1,7 @@
+{
+  "iosCameraRefused": "L’appareil photo n’est pas autorisé. Changez cela dans Réglages.",
+  "iosGone": "iOS supprime aussi les étiquettes. Une sauvegarde de l’appareil peut encore les contenir.",
+  "iosOffline": "L’appli ne va jamais en ligne. Pas de compte, pas de pub, pas de pistage.",
+  "iosPermission": "Autorisez le Bluetooth pour Labelfink dans Réglages. Uniquement pour l’imprimante.",
+  "iosSettings": "Ouvrir Réglages"
+}

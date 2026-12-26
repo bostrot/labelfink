@@ -1,0 +1,14 @@
+{
+  "frameDouble": "Doppelter Rahmen",
+  "frameDashed": "Gestrichelter Rahmen",
+  "frameTicket": "Ticket",
+  "frameStamp": "Briefmarke",
+  "frameCorners": "Ecken",
+  "frameTag": "Anhänger mit Loch",
+  "frameDashedLine": "Gestrichelte Linie",
+  "frameDottedLine": "Gepunktete Linie",
+  "frameDoubleLine": "Doppelte Linie",
+  "frameWave": "Welle",
+  "frameZigzag": "Zickzack",
+  "frameFilled": "Gefüllt"
+}

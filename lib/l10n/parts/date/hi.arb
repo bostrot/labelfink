@@ -1,0 +1,19 @@
+{
+  "dateInDays": "{count, plural, one{{count} दिन बाद} other{{count} दिन बाद}}",
+  "dateInMonths": "{count, plural, one{{count} महीने बाद} other{{count} महीने बाद}}",
+  "dateOther": "दूसरा समय",
+  "dateOtherTitle": "छपाई के कितने समय बाद?",
+  "dateNumber": "संख्या",
+  "dateDays": "दिन",
+  "dateMonths": "महीने",
+  "dateFixed": "तय दिन",
+  "dateFormat": "तारीख़ कैसी दिखे",
+  "dateWords": "आगे के शब्द",
+  "dateNoWords": "सिर्फ़ तारीख़",
+  "dateBestBefore": "इससे पहले बेहतर",
+  "dateUseBy": "इस तारीख़ तक",
+  "dateOpened": "खोला गया",
+  "dateMade": "बनाया गया",
+  "dateFrozen": "फ़्रीज़ किया गया",
+  "dateDone": "हो गया"
+}

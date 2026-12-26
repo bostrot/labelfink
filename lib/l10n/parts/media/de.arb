@@ -1,0 +1,11 @@
+{
+  "mediaTitle": "Etikettengröße",
+  "mediaSize": "{width} × {length} mm",
+  "mediaContinuous": "endlos",
+  "mediaCable": "Kabel",
+  "mediaWhite": "weiß",
+  "mediaTransparent": "transparent",
+  "mediaPink": "rosa",
+  "mediaBlue": "blau",
+  "mediaYellow": "gelb"
+}

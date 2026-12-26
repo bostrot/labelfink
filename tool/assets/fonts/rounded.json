@@ -1,0 +1,7 @@
+[
+  {"id": "rubik", "name": "Rubik", "group": "rounded", "path": "ofl/rubik/Rubik[wght].ttf", "weights": [500, 800], "scripts": ["Latn"], "author": "The Rubik Project Authors"},
+  {"id": "nunito", "name": "Nunito", "group": "rounded", "path": "ofl/nunito/Nunito[wght].ttf", "weights": [600, 900], "scripts": ["Latn"], "author": "The Nunito Project Authors"},
+  {"id": "fredoka", "name": "Fredoka", "group": "rounded", "path": "ofl/fredoka/Fredoka[wdth,wght].ttf", "weights": [500, 700], "scripts": ["Latn"], "author": "The Fredoka Project Authors"},
+  {"id": "baloo-bhaijaan", "name": "Baloo Bhaijaan 2", "group": "rounded", "path": "ofl/baloobhaijaan2/BalooBhaijaan2[wght].ttf", "weights": [600], "scripts": ["Latn", "Arab"], "author": "The Baloo 2 Project Authors"},
+  {"id": "zcool-kuaile", "name": "ZCOOL KuaiLe", "group": "rounded", "path": "ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf", "scripts": ["Hans"], "author": "The ZCOOL KuaiLe Project Authors"}
+]

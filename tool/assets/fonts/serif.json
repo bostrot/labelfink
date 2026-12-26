@@ -1,0 +1,6 @@
+[
+  {"id": "noto-serif", "name": "Noto Serif", "group": "serif", "path": "ofl/notoserif/NotoSerif[wdth,wght].ttf", "weights": [600], "scripts": ["Latn"], "author": "The Noto Project Authors"},
+  {"id": "roboto-slab", "name": "Roboto Slab", "group": "serif", "path": "apache/robotoslab/RobotoSlab[wght].ttf", "weights": [500, 700], "scripts": ["Latn"], "author": "The Roboto Slab Project Authors"},
+  {"id": "eb-garamond", "name": "EB Garamond", "group": "serif", "path": "ofl/ebgaramond/EBGaramond[wght].ttf", "weights": [600], "scripts": ["Latn"], "author": "The EB Garamond Project Authors", "thin": 2},
+  {"id": "markazi", "name": "Markazi Text", "group": "serif", "path": "ofl/markazitext/MarkaziText[wght].ttf", "weights": [600], "scripts": ["Latn", "Arab"], "author": "The Markazi Text Project Authors"}
+]

@@ -1,0 +1,14 @@
+{
+  "frameDouble": "Marco doble",
+  "frameDashed": "Marco discontinuo",
+  "frameTicket": "Entrada",
+  "frameStamp": "Sello",
+  "frameCorners": "Esquinas",
+  "frameTag": "Etiqueta con agujero",
+  "frameDashedLine": "Línea discontinua",
+  "frameDottedLine": "Línea de puntos",
+  "frameDoubleLine": "Línea doble",
+  "frameWave": "Onda",
+  "frameZigzag": "Zigzag",
+  "frameFilled": "Relleno"
+}

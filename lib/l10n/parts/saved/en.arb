@@ -1,0 +1,168 @@
+{
+  "savedTitle": "Saved",
+  "@savedTitle": {
+    "description": "Screen with all saved labels"
+  },
+  "savedSearch": "Search",
+  "@savedSearch": {
+    "description": "Hint in the search field"
+  },
+  "savedEmptyTitle": "Nothing saved yet",
+  "@savedEmptyTitle": {
+    "description": "No labels yet"
+  },
+  "savedEmptyText": "Labels you make or print are kept here.",
+  "@savedEmptyText": {
+    "description": "No labels yet, explained"
+  },
+  "savedNoneTitle": "No label found",
+  "@savedNoneTitle": {
+    "description": "Search without result"
+  },
+  "savedNoneText": "Try another word.",
+  "@savedNoneText": {
+    "description": "Search without result, advice"
+  },
+  "savedMore": "More",
+  "@savedMore": {
+    "description": "Button for the menu of a label"
+  },
+  "savedDelete": "Delete",
+  "@savedDelete": {
+    "description": "Deletes a label"
+  },
+  "savedDeleted": "Label deleted",
+  "@savedDeleted": {
+    "description": "After deleting a label"
+  },
+  "savedUndo": "Undo",
+  "@savedUndo": {
+    "description": "Brings a deleted label back"
+  },
+  "savedFavorite": "Favorite",
+  "@savedFavorite": {
+    "description": "Read aloud for a favorite label"
+  },
+  "savedFavorites": "Favorites",
+  "@savedFavorites": {
+    "description": "Shows only favorite labels"
+  },
+  "savedMark": "Add to favorites",
+  "@savedMark": {
+    "description": "Menu: makes a label a favorite; favorites come first"
+  },
+  "savedUnmark": "Remove from favorites",
+  "@savedUnmark": {
+    "description": "Menu: no longer a favorite"
+  },
+  "savedNoFavoritesTitle": "No favorites yet",
+  "@savedNoFavoritesTitle": {
+    "description": "Filter: there are no favorites"
+  },
+  "savedNoFavoritesText": "Choose “Add to favorites” in the menu of a label.",
+  "@savedNoFavoritesText": {
+    "description": "How to make a favorite"
+  },
+  "savedRename": "Rename",
+  "@savedRename": {
+    "description": "Menu: gives a label a name"
+  },
+  "savedName": "Name",
+  "@savedName": {
+    "description": "Field for the name of a label"
+  },
+  "savedNameHint": "Leave empty to use the text on the label.",
+  "@savedNameHint": {
+    "description": "Below that field"
+  },
+  "savedKeep": "Save",
+  "@savedKeep": {
+    "description": "Button: keeps the new name"
+  },
+  "savedCancel": "Cancel",
+  "@savedCancel": {
+    "description": "Button: changes nothing"
+  },
+  "savedCopy": "Duplicate",
+  "@savedCopy": {
+    "description": "Menu: makes a second, equal label"
+  },
+  "savedCopied": "Label duplicated",
+  "@savedCopied": {
+    "description": "After that"
+  },
+  "savedOpen": "Open",
+  "@savedOpen": {
+    "description": "Opens the label just added"
+  },
+  "savedSharePicture": "Share as picture",
+  "@savedSharePicture": {
+    "description": "Menu: sends the label as a picture"
+  },
+  "savedShareFile": "Share as file",
+  "@savedShareFile": {
+    "description": "Menu: sends the label as a file for this app"
+  },
+  "savedSort": "Sort",
+  "@savedSort": {
+    "description": "Button and menu: order of the list"
+  },
+  "savedSortChanged": "Last changed",
+  "@savedSortChanged": {
+    "description": "Order: newest change first"
+  },
+  "savedSortName": "Name",
+  "@savedSortName": {
+    "description": "Order: by name, A to Z"
+  },
+  "savedSortPrinted": "Last printed",
+  "@savedSortPrinted": {
+    "description": "Order: last printed first"
+  },
+  "savedFileOpen": "Open file",
+  "@savedFileOpen": {
+    "description": "Menu: adds labels from a file"
+  },
+  "savedFileAll": "Save all to a file",
+  "@savedFileAll": {
+    "description": "Menu: puts all labels into one file"
+  },
+  "savedFileShare": "Share all as a file",
+  "@savedFileShare": {
+    "description": "Menu: hands one file with all labels to another app"
+  },
+  "savedFileSaved": "File saved",
+  "@savedFileSaved": {
+    "description": "After all labels were saved to a file on this phone"
+  },
+  "savedFileAdded": "{count, plural, one{1 label added} other{{count} labels added}}",
+  "@savedFileAdded": {
+    "description": "After opening a file",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedFileKnown": "All of these labels are here already.",
+  "@savedFileKnown": {
+    "description": "After opening a file: nothing new in it"
+  },
+  "savedFileDamaged": "{count, plural, one{1 label is damaged.} other{{count} labels are damaged.}}",
+  "@savedFileDamaged": {
+    "description": "After opening a file: labels that are missing or lack a picture",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedFileWrong": "This is not a Labelfink file.",
+  "@savedFileWrong": {
+    "description": "The chosen file is not from this app"
+  },
+  "savedFailed": "That did not work. Please try again.",
+  "@savedFailed": {
+    "description": "Sharing, opening or saving did not work"
+  }
+}

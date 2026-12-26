@@ -1,0 +1,296 @@
+{
+  "editorText": "Text",
+  "@editorText": {
+    "description": "Tool and first text"
+  },
+  "editorMotif": "Motif",
+  "@editorMotif": {
+    "description": "Tool: drawing"
+  },
+  "editorPicture": "Picture",
+  "@editorPicture": {
+    "description": "Tool: photo from the phone"
+  },
+  "editorCode": "Code",
+  "@editorCode": {
+    "description": "Tool: QR code or barcode"
+  },
+  "editorFrame": "Frame",
+  "@editorFrame": {
+    "description": "Tool: frame or line"
+  },
+  "editorDate": "Date",
+  "@editorDate": {
+    "description": "Tool: date"
+  },
+  "editorEmpty": "Pick something below to start.",
+  "@editorEmpty": {
+    "description": "Label without anything on it"
+  },
+  "editorNothingSelected": "Tap something on the label to change it.",
+  "@editorNothingSelected": {
+    "description": "Nothing is selected"
+  },
+  "editorUndo": "Undo",
+  "@editorUndo": {
+    "description": "Button"
+  },
+  "editorRedo": "Redo",
+  "@editorRedo": {
+    "description": "Button"
+  },
+  "editorBold": "Bold",
+  "@editorBold": {
+    "description": "Button"
+  },
+  "editorInvert": "Inverted",
+  "@editorInvert": {
+    "description": "White on black"
+  },
+  "editorStart": "Align to start",
+  "@editorStart": {
+    "description": "Text alignment: where reading starts"
+  },
+  "editorCenter": "Center text",
+  "@editorCenter": {
+    "description": "Text alignment"
+  },
+  "editorEnd": "Align to end",
+  "@editorEnd": {
+    "description": "Text alignment: where reading ends"
+  },
+  "editorAlignLeft": "Move to the left",
+  "@editorAlignLeft": {
+    "description": "Moves the element"
+  },
+  "editorAlignMiddle": "Center left to right",
+  "@editorAlignMiddle": {
+    "description": "Moves the element to the middle, left to right"
+  },
+  "editorAlignRight": "Move to the right",
+  "@editorAlignRight": {
+    "description": "Moves the element"
+  },
+  "editorAlignCenter": "Center top to bottom",
+  "@editorAlignCenter": {
+    "description": "Moves the element to the middle, top to bottom"
+  },
+  "editorFill": "Fill the label",
+  "@editorFill": {
+    "description": "Makes the element as large as the label"
+  },
+  "editorToFront": "Bring to front",
+  "@editorToFront": {
+    "description": "Stacking"
+  },
+  "editorToBack": "Send to back",
+  "@editorToBack": {
+    "description": "Stacking"
+  },
+  "editorDuplicate": "Duplicate",
+  "@editorDuplicate": {
+    "description": "Copies the element"
+  },
+  "editorDelete": "Remove",
+  "@editorDelete": {
+    "description": "Removes the element"
+  },
+  "editorOtherMotif": "Choose another",
+  "@editorOtherMotif": {
+    "description": "Button: replaces the drawing"
+  },
+  "editorPhoto": "Photo",
+  "@editorPhoto": {
+    "description": "Kind of picture: with greys"
+  },
+  "editorDrawing": "Drawing",
+  "@editorDrawing": {
+    "description": "Kind of picture: only black and white"
+  },
+  "editorCodeContent": "Content",
+  "@editorCodeContent": {
+    "description": "What the code says"
+  },
+  "editorCodeTooLong": "Too long for this size. Make it bigger or shorter.",
+  "@editorCodeTooLong": {
+    "description": "The code does not fit"
+  },
+  "editorRounded": "Rounded frame",
+  "@editorRounded": {
+    "description": "Frame"
+  },
+  "editorRectangle": "Square frame",
+  "@editorRectangle": {
+    "description": "Frame"
+  },
+  "editorEllipse": "Oval",
+  "@editorEllipse": {
+    "description": "Frame"
+  },
+  "editorLine": "Line",
+  "@editorLine": {
+    "description": "A straight line"
+  },
+  "editorDots": "{count, plural, one{1 dot} other{{count} dots}}",
+  "@editorDots": {
+    "description": "Line width in printer dots",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorToday": "Today",
+  "@editorToday": {
+    "description": "Date: the day of printing"
+  },
+  "editorArrange": "Arrange",
+  "@editorArrange": {
+    "description": "Button: opens the ways to move, turn and size the element"
+  },
+  "editorNudgeLeft": "One dot to the left",
+  "@editorNudgeLeft": {
+    "description": "Moves the element by one printer dot"
+  },
+  "editorNudgeRight": "One dot to the right",
+  "@editorNudgeRight": {
+    "description": "Moves the element by one printer dot"
+  },
+  "editorNudgeUp": "One dot up",
+  "@editorNudgeUp": {
+    "description": "Moves the element by one printer dot"
+  },
+  "editorNudgeDown": "One dot down",
+  "@editorNudgeDown": {
+    "description": "Moves the element by one printer dot"
+  },
+  "editorTurnLeft": "Turn left by {degrees}°",
+  "@editorTurnLeft": {
+    "description": "Turns the element against the clock",
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "editorTurnRight": "Turn right by {degrees}°",
+  "@editorTurnRight": {
+    "description": "Turns the element with the clock",
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "editorSmaller": "Smaller",
+  "@editorSmaller": {
+    "description": "Makes the element smaller"
+  },
+  "editorLarger": "Larger",
+  "@editorLarger": {
+    "description": "Makes the element larger"
+  },
+  "editorNarrower": "Narrower",
+  "@editorNarrower": {
+    "description": "Makes the element less wide"
+  },
+  "editorWider": "Wider",
+  "@editorWider": {
+    "description": "Makes the element wider"
+  },
+  "editorLower": "Less high",
+  "@editorLower": {
+    "description": "Makes the element less high; not about its place"
+  },
+  "editorHigher": "Higher",
+  "@editorHigher": {
+    "description": "Makes the element higher; not about its place"
+  },
+  "editorAlignTop": "Move to the top",
+  "@editorAlignTop": {
+    "description": "Moves the element"
+  },
+  "editorAlignBottom": "Move to the bottom",
+  "@editorAlignBottom": {
+    "description": "Moves the element"
+  },
+  "editorNext": "Select the next one",
+  "@editorNext": {
+    "description": "Selects the next thing on the label"
+  },
+  "editorPrevious": "Select the one before",
+  "@editorPrevious": {
+    "description": "Selects the thing before on the label"
+  },
+  "editorZoomIn": "Zoom in",
+  "@editorZoomIn": {
+    "description": "Shows the label larger; does not change it"
+  },
+  "editorZoomOut": "Zoom out",
+  "@editorZoomOut": {
+    "description": "Shows the label smaller; does not change it"
+  },
+  "editorZoomFit": "Show the whole label",
+  "@editorZoomFit": {
+    "description": "Shows the whole label"
+  },
+  "editorPlace": "{left} mm from the left, {top} mm from the top, {width} × {height} mm",
+  "@editorPlace": {
+    "description": "Where the element is and how large, in millimetres",
+    "placeholders": {
+      "left": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "top": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "width": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "height": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "editorTurned": "turned by {degrees}°",
+  "@editorTurned": {
+    "description": "Follows the place of the element",
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "editorOutside": "Something is partly off the label and will not be printed whole.",
+  "@editorOutside": {
+    "description": "Warning"
+  },
+  "editorNearEnd": "Very close to the end. It may be cut off.",
+  "@editorNearEnd": {
+    "description": "Hint for the selected element"
+  },
+  "editorBringInside": "Bring back",
+  "@editorBringInside": {
+    "description": "Button next to the warning: moves it back onto the label"
+  },
+  "editorSaveFailed": "Could not save. Is the phone full?",
+  "@editorSaveFailed": {
+    "description": "The label could not be written to the phone"
+  }
+}

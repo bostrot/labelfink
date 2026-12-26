@@ -1,0 +1,14 @@
+{
+  "frameDouble": "Cadre double",
+  "frameDashed": "Cadre en tirets",
+  "frameTicket": "Ticket",
+  "frameStamp": "Timbre",
+  "frameCorners": "Coins",
+  "frameTag": "Étiquette à trou",
+  "frameDashedLine": "Ligne en tirets",
+  "frameDottedLine": "Ligne pointillée",
+  "frameDoubleLine": "Ligne double",
+  "frameWave": "Vague",
+  "frameZigzag": "Zigzag",
+  "frameFilled": "Rempli"
+}

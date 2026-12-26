@@ -1,0 +1,6 @@
+[
+  {"id": "noto-sans", "name": "Noto Sans", "group": "clean", "path": "ofl/notosans/NotoSans[wdth,wght].ttf", "weights": [600], "scripts": ["Latn", "Grek", "Cyrl"], "author": "The Noto Project Authors", "fallback": true},
+  {"id": "noto-arabic", "name": "Noto Sans Arabic", "group": "clean", "fallback": true, "path": "ofl/notosansarabic/NotoSansArabic[wdth,wght].ttf", "weights": [600], "scripts": ["Arab"], "author": "The Noto Project Authors"},
+  {"id": "noto-devanagari", "name": "Noto Sans Devanagari", "group": "clean", "fallback": true, "path": "ofl/notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf", "weights": [600], "scripts": ["Deva"], "author": "The Noto Project Authors"},
+  {"id": "noto-sc", "name": "Noto Sans SC", "group": "clean", "fallback": true, "path": "ofl/notosanssc/NotoSansSC[wght].ttf", "weights": [600], "scripts": ["Hans"], "author": "Adobe and the Noto Project Authors"}
+]

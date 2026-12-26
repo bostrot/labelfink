@@ -1,0 +1,10 @@
+{
+  "textSpacing": "الحجم والمسافات",
+  "textFill": "أكبر حجم ممكن",
+  "textSize": "ارتفاع الحروف",
+  "textLetters": "المسافة بين الحروف",
+  "textLines": "المسافة بين السطور",
+  "textMm": "{value} مم",
+  "textLess": "{what}: أقل",
+  "textMore": "{what}: أكثر"
+}

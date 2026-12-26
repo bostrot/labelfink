@@ -1,0 +1,50 @@
+{
+  "frameDouble": "Double frame",
+  "@frameDouble": {
+    "description": "Frame of two lines"
+  },
+  "frameDashed": "Dashed frame",
+  "@frameDashed": {
+    "description": "Frame of short strokes"
+  },
+  "frameTicket": "Ticket",
+  "@frameTicket": {
+    "description": "Frame with corners cut out in a curve, like an admission ticket"
+  },
+  "frameStamp": "Stamp",
+  "@frameStamp": {
+    "description": "Frame with a wavy edge, like a postage stamp"
+  },
+  "frameCorners": "Corners",
+  "@frameCorners": {
+    "description": "Frame of only the four corners"
+  },
+  "frameTag": "Tag with hole",
+  "@frameTag": {
+    "description": "Frame shaped like a hang tag"
+  },
+  "frameDashedLine": "Dashed line",
+  "@frameDashedLine": {
+    "description": "Divider"
+  },
+  "frameDottedLine": "Dotted line",
+  "@frameDottedLine": {
+    "description": "Divider"
+  },
+  "frameDoubleLine": "Double line",
+  "@frameDoubleLine": {
+    "description": "Divider"
+  },
+  "frameWave": "Wave",
+  "@frameWave": {
+    "description": "Divider: wavy line"
+  },
+  "frameZigzag": "Zigzag",
+  "@frameZigzag": {
+    "description": "Divider: line that goes up and down in sharp turns"
+  },
+  "frameFilled": "Filled",
+  "@frameFilled": {
+    "description": "Switch: the frame is black inside"
+  }
+}

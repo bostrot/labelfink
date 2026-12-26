@@ -1,0 +1,19 @@
+{
+  "dateInDays": "{count, plural, other{{count} 天后}}",
+  "dateInMonths": "{count, plural, other{{count} 个月后}}",
+  "dateOther": "其他时间",
+  "dateOtherTitle": "打印后多久？",
+  "dateNumber": "数量",
+  "dateDays": "天",
+  "dateMonths": "个月",
+  "dateFixed": "固定日期",
+  "dateFormat": "日期样式",
+  "dateWords": "前面的文字",
+  "dateNoWords": "仅日期",
+  "dateBestBefore": "最佳食用日期",
+  "dateUseBy": "保质期至",
+  "dateOpened": "开封于",
+  "dateMade": "制作于",
+  "dateFrozen": "冷冻于",
+  "dateDone": "完成"
+}

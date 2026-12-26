@@ -1,0 +1,19 @@
+{
+  "dateInDays": "{count, plural, zero{اليوم} one{بعد يوم} two{بعد يومين} few{بعد {count} أيام} many{بعد {count} يومًا} other{بعد {count} يوم}}",
+  "dateInMonths": "{count, plural, zero{هذا الشهر} one{بعد شهر} two{بعد شهرين} few{بعد {count} أشهر} many{بعد {count} شهرًا} other{بعد {count} شهر}}",
+  "dateOther": "مدة أخرى",
+  "dateOtherTitle": "كم بعد الطباعة؟",
+  "dateNumber": "العدد",
+  "dateDays": "أيام",
+  "dateMonths": "أشهر",
+  "dateFixed": "يوم محدد",
+  "dateFormat": "شكل التاريخ",
+  "dateWords": "نص قبل التاريخ",
+  "dateNoWords": "التاريخ فقط",
+  "dateBestBefore": "يفضل قبل",
+  "dateUseBy": "يستخدم قبل",
+  "dateOpened": "فُتح في",
+  "dateMade": "صُنع في",
+  "dateFrozen": "جُمّد في",
+  "dateDone": "تم"
+}

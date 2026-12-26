@@ -1,0 +1,19 @@
+name: 💡 Idea
+description: Something Labelfink should do, or a motif, template or label size it lacks
+labels: [enhancement]
+body:
+  - type: checkboxes
+    attributes:
+      label: Is it already there?
+      options:
+        - label: I have searched the existing issues
+          required: true
+  - type: textarea
+    attributes:
+      label: What would you like to do?
+      placeholder: I want to label … and today I have to …
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How could it work?

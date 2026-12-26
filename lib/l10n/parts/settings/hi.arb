@@ -1,0 +1,15 @@
+{
+  "settingsTitle": "सेटिंग",
+  "settingsDarkness": "सामान्य गहराई",
+  "settingsDarknessHint": "अक्षर आपस में मिलें तो कम करें।",
+  "settingsLook": "रूप",
+  "settingsSystem": "फ़ोन जैसा",
+  "settingsLight": "हल्का",
+  "settingsDark": "गहरा",
+  "settingsLanguage": "भाषा",
+  "settingsAbout": "ऐप के बारे में",
+  "settingsLicenses": "लाइसेंस",
+  "settingsLicensesHint": "चित्र, फ़ॉन्ट और कोड किसके हैं",
+  "settingsSize": "सामान्य लेबल आकार",
+  "settingsSizeHint": "नए लेबल के लिए, जब प्रिंटर रोल न बताए।"
+}

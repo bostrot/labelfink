@@ -1,0 +1,10 @@
+{
+  "textSpacing": "Größe und Abstand",
+  "textFill": "So groß wie möglich",
+  "textSize": "Buchstabenhöhe",
+  "textLetters": "Abstand der Buchstaben",
+  "textLines": "Abstand der Zeilen",
+  "textMm": "{value} mm",
+  "textLess": "{what}: weniger",
+  "textMore": "{what}: mehr"
+}

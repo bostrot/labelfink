@@ -1,0 +1,15 @@
+{
+  "fontsTitle": "Police",
+  "fontsSample": "Exemple",
+  "fontsAll": "Toutes",
+  "fontsClean": "Sobres",
+  "fontsCondensed": "Étroites",
+  "fontsSerif": "Classiques",
+  "fontsRounded": "Arrondies",
+  "fontsHandwriting": "Manuscrites",
+  "fontsMono": "Machine",
+  "fontsDisplay": "Originales",
+  "fontsRecent": "Récentes",
+  "fontsPartly": "Sans ces caractères",
+  "fontsPartlyHint": "Ceux qui manquent sont imprimés avec une police sobre."
+}

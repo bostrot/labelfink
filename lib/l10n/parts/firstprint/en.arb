@@ -1,0 +1,188 @@
+{
+  "firstprintTitle": "Test print",
+  "@firstprintTitle": {
+    "description": "Screen and row in the settings"
+  },
+  "firstprintHint": "Helps to make the app fit your printer",
+  "@firstprintHint": {
+    "description": "Below the row in the settings"
+  },
+  "firstprintIntro": "Put in a roll of 14 × 40 mm labels. Each print button prints exactly one label.",
+  "@firstprintIntro": {
+    "description": "Top of the screen"
+  },
+  "firstprintConnect": "1. Connect and ask",
+  "@firstprintConnect": {
+    "description": "First step"
+  },
+  "firstprintConnectHint": "Reads status, roll and battery. Prints nothing.",
+  "@firstprintConnectHint": {
+    "description": "Below the first step"
+  },
+  "firstprintAskAgain": "Ask again",
+  "@firstprintAskAgain": {
+    "description": "Button: read status, roll and battery again"
+  },
+  "firstprintText": "2. One text label",
+  "@firstprintText": {
+    "description": "Second step"
+  },
+  "firstprintPattern": "3. One test pattern",
+  "@firstprintPattern": {
+    "description": "Third step"
+  },
+  "firstprintPatternName": "Test pattern with ruler, arrow, code and lines",
+  "@firstprintPatternName": {
+    "description": "For screen readers: the picture of the pattern"
+  },
+  "firstprintMore": "More tests",
+  "@firstprintMore": {
+    "description": "Switch that shows three more print buttons"
+  },
+  "firstprintMoreHint": "The same pattern in other ways. One label each.",
+  "@firstprintMoreHint": {
+    "description": "Below the switch"
+  },
+  "firstprintDark": "Print 1 label, darkness {value}",
+  "@firstprintDark": {
+    "description": "Button: the pattern with another darkness",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "firstprintSmall": "Print 1 label, small packets",
+  "@firstprintSmall": {
+    "description": "Button: the pattern, sent in smaller pieces"
+  },
+  "firstprintQuestions": "4. How does it look?",
+  "@firstprintQuestions": {
+    "description": "Fourth step"
+  },
+  "firstprintCameOut": "Did both labels come out?",
+  "@firstprintCameOut": {
+    "description": "Question"
+  },
+  "firstprintBoth": "Yes, both",
+  "@firstprintBoth": {
+    "description": "Answer: both labels came out"
+  },
+  "firstprintOnlyOne": "Only one",
+  "@firstprintOnlyOne": {
+    "description": "Answer: one label came out"
+  },
+  "firstprintNo": "None",
+  "@firstprintNo": {
+    "description": "Answer: no label came out"
+  },
+  "firstprintFirst": "First number you can read on the ruler",
+  "@firstprintFirst": {
+    "description": "Question"
+  },
+  "firstprintLast": "Last number you can read on the ruler",
+  "@firstprintLast": {
+    "description": "Question"
+  },
+  "firstprintUnreadable": "Another or none",
+  "@firstprintUnreadable": {
+    "description": "Answer: another number or none can be read"
+  },
+  "firstprintWay": "Hold the label so that the arrow points up. Can you read TOP?",
+  "@firstprintWay": {
+    "description": "Question; TOP is printed on the label"
+  },
+  "firstprintRight": "Yes",
+  "@firstprintRight": {
+    "description": "Answer: TOP can be read"
+  },
+  "firstprintMirrored": "Mirrored",
+  "@firstprintMirrored": {
+    "description": "Answer: the letters are mirrored"
+  },
+  "firstprintUnclear": "Cannot tell",
+  "@firstprintUnclear": {
+    "description": "Answer: neither"
+  },
+  "firstprintDarkness": "Is the darkness fine?",
+  "@firstprintDarkness": {
+    "description": "Question"
+  },
+  "firstprintLight": "Too light",
+  "@firstprintLight": {
+    "description": "Answer"
+  },
+  "firstprintGood": "Good",
+  "@firstprintGood": {
+    "description": "Answer"
+  },
+  "firstprintTooDark": "Too dark",
+  "@firstprintTooDark": {
+    "description": "Answer"
+  },
+  "firstprintReport": "Show report",
+  "@firstprintReport": {
+    "description": "Button: opens the report"
+  },
+  "firstprintReportTitle": "Report",
+  "@firstprintReportTitle": {
+    "description": "Screen with the report"
+  },
+  "firstprintReportHint": "This is all of it. It holds no Bluetooth address, no account and none of your labels. Nothing is sent until you share it.",
+  "@firstprintReportHint": {
+    "description": "Above the report"
+  },
+  "firstprintCopy": "Copy",
+  "@firstprintCopy": {
+    "description": "Button: copy the report"
+  },
+  "firstprintCopied": "Copied",
+  "@firstprintCopied": {
+    "description": "After copying"
+  },
+  "firstprintShare": "Share",
+  "@firstprintShare": {
+    "description": "Button: share the report"
+  },
+  "firstprintAsking": "Asking the printer …",
+  "@firstprintAsking": {
+    "description": "While reading"
+  },
+  "firstprintSending": "Sending 1 label …",
+  "@firstprintSending": {
+    "description": "While sending"
+  },
+  "firstprintWatching": "Listening to the printer, {seconds} s left",
+  "@firstprintWatching": {
+    "description": "After printing, counts down",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "firstprintLost": "The connection broke",
+  "@firstprintLost": {
+    "description": "Problem"
+  },
+  "firstprintLostHint": "Connect again in step 1.",
+  "@firstprintLostHint": {
+    "description": "Advice"
+  },
+  "firstprintLostPrintHint": "The label may still have come out. It is not sent again.",
+  "@firstprintLostPrintHint": {
+    "description": "Advice when it broke during a print"
+  },
+  "firstprintRoll": "Another roll is in the printer",
+  "@firstprintRoll": {
+    "description": "Problem"
+  },
+  "firstprintRollHint": "Put in 14 × 40 mm labels and ask again in step 1.",
+  "@firstprintRollHint": {
+    "description": "Advice"
+  },
+  "firstprintNoAnswer": "No answer",
+  "@firstprintNoAnswer": {
+    "description": "Status row when the printer did not answer"
+  }
+}

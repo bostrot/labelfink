@@ -1,0 +1,10 @@
+{
+  "textSpacing": "大小和间距",
+  "textFill": "尽量放大",
+  "textSize": "字高",
+  "textLetters": "字间距",
+  "textLines": "行间距",
+  "textMm": "{value} 毫米",
+  "textLess": "{what}：减小",
+  "textMore": "{what}：增大"
+}

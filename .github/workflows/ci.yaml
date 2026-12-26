@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch makes the running one pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Nothing here writes to the repository.
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+# GitHub's own machines: free for a public repository, thrown away afterwards,
+# so a pull request from a stranger can do no harm.
+
+jobs:
+  check:
+    name: Analyze & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Put the translations together
+        run: dart run tool/l10n.dart
+      - name: Check formatting
+        run: git ls-files '*.dart' -z | xargs -0 dart format --output=none --set-exit-if-changed
+      - name: Check the credits
+        run: dart run tool/credits.dart --check
+      - run: flutter analyze
+      - run: flutter test
+      - name: Check the icons
+        run: flutter test tool/brand
+
+  assets:
+    name: Motif lists
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh tool/assets/setup.sh
+      - run: tool/assets/.cache/venv/bin/python tool/assets/import_motifs.py --check
+
+  android:
+    name: Android build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run tool/l10n.dart
+      - run: flutter build apk --debug --target-platform android-arm64
+      - name: Check the permissions of a release
+        run: |
+          cd android && ./gradlew --quiet :app:processReleaseMainManifest
+          cd .. && dart run tool/permissions.dart
+
+  ios:
+    name: iOS build
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run tool/l10n.dart
+      - run: flutter build ios --release --no-codesign

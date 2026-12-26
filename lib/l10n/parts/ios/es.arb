@@ -1,0 +1,7 @@
+{
+  "iosCameraRefused": "La cámara no está permitida. Cámbialo en Ajustes.",
+  "iosGone": "iOS borra también las etiquetas. Una copia del dispositivo puede conservarlas.",
+  "iosOffline": "La app nunca se conecta. Sin cuenta, sin anuncios, sin rastreo.",
+  "iosPermission": "Permite el Bluetooth para Labelfink en Ajustes. Solo se usa para la impresora.",
+  "iosSettings": "Abrir Ajustes"
+}

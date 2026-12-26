@@ -1,0 +1,15 @@
+{
+  "fontsTitle": "Schrift",
+  "fontsSample": "Beispiel",
+  "fontsAll": "Alle",
+  "fontsClean": "Schlicht",
+  "fontsCondensed": "Schmal",
+  "fontsSerif": "Klassisch",
+  "fontsRounded": "Rund",
+  "fontsHandwriting": "Handschrift",
+  "fontsMono": "Schreibmaschine",
+  "fontsDisplay": "Auffällig",
+  "fontsRecent": "Zuletzt",
+  "fontsPartly": "Ohne diese Zeichen",
+  "fontsPartlyHint": "Fehlende Zeichen kommen aus einer schlichten Schrift."
+}

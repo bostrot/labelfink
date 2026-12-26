@@ -1,0 +1,132 @@
+{
+  "printTitle": "Print",
+  "@printTitle": {
+    "description": "Screen before printing"
+  },
+  "printAction": "Print",
+  "@printAction": {
+    "description": "Button: print"
+  },
+  "printCount": "{count, plural, one{Print 1 label} other{Print {count} labels}}",
+  "@printCount": {
+    "description": "Button: print this many labels",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "printRunning": "Printing …",
+  "@printRunning": {
+    "description": "While printing"
+  },
+  "printCopies": "Copies",
+  "@printCopies": {
+    "description": "How many labels"
+  },
+  "printFewer": "Fewer copies",
+  "@printFewer": {
+    "description": "Button: one copy less"
+  },
+  "printMore": "More copies",
+  "@printMore": {
+    "description": "Button: one copy more"
+  },
+  "printDarkness": "Darkness",
+  "@printDarkness": {
+    "description": "How dark to print"
+  },
+  "printDone": "Printed",
+  "@printDone": {
+    "description": "After printing"
+  },
+  "printDoneHint": "Tear it off and stick it on.",
+  "@printDoneHint": {
+    "description": "After printing, advice"
+  },
+  "printUncertain": "The printer stopped answering",
+  "@printUncertain": {
+    "description": "The connection broke while printing"
+  },
+  "printUncertainHint": "Check what came out before you print again.",
+  "@printUncertainHint": {
+    "description": "Advice after that"
+  },
+  "printWrongRoll": "Another roll is in the printer",
+  "@printWrongRoll": {
+    "description": "The roll in the printer has another size"
+  },
+  "printWrongRollHint": "It holds {size}. The label may not fit.",
+  "@printWrongRollHint": {
+    "description": "Which roll; size is like 14 × 40 mm",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "printProgress": "Label {current} of {total}",
+  "@printProgress": {
+    "description": "While printing several labels",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "printStop": "Stop after this label",
+  "@printStop": {
+    "description": "Button: print no more labels after the one at work"
+  },
+  "printStopping": "Stopping after this label …",
+  "@printStopping": {
+    "description": "After pressing that button"
+  },
+  "printStopped": "Stopped",
+  "@printStopped": {
+    "description": "The user stopped the job"
+  },
+  "printPartly": "{done} of {total} labels printed",
+  "@printPartly": {
+    "description": "How many labels came out before it stopped",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "printPartlyHint": "One more may have come out. Check before you print the rest.",
+  "@printPartlyHint": {
+    "description": "Advice after an error in the middle of several labels"
+  },
+  "printAnyway": "Print anyway",
+  "@printAnyway": {
+    "description": "Button: print although the roll has another size"
+  },
+  "printNumber": "Number the labels",
+  "@printNumber": {
+    "description": "Switch: every copy gets the next number"
+  },
+  "printNumberFrom": "First number",
+  "@printNumberFrom": {
+    "description": "Field: number on the first label"
+  },
+  "printNumberRange": "From “{first}” to “{last}”",
+  "@printNumberRange": {
+    "description": "Texts on the first and on the last label",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  }
+}

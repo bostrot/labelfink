@@ -1,0 +1,43 @@
+{
+  "sources": {
+    "noto": "Copyright 2013 Google LLC"
+  },
+  "android": [
+    {
+      "name": "AndroidX",
+      "author": "The Android Open Source Project",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "Guava",
+      "author": "Google",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "JSpecify",
+      "author": "The JSpecify Authors",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "Kotlin",
+      "author": "JetBrains",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "Okio",
+      "author": "Square",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "Protocol Buffers",
+      "author": "Google",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright 2008 Google Inc. All rights reserved."
+    },
+    {
+      "name": "ReLinker",
+      "author": "KeepSafe Software",
+      "license": "Apache-2.0"
+    }
+  ]
+}

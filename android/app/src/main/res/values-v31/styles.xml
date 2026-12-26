@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later have their own start screen. It shows the middle
+         two thirds of the icon in a circle, like a round app icon. -->
+    <style name="LaunchTheme" parent="BaseTheme">
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_finch</item>
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">@bool/splash_dark_icons</item>
+        <item name="android:windowLightNavigationBar">@bool/splash_dark_icons</item>
+    </style>
+</resources>

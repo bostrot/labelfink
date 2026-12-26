@@ -1,0 +1,19 @@
+{
+  "dateInDays": "{count, plural, one{In {count} Tag} other{In {count} Tagen}}",
+  "dateInMonths": "{count, plural, one{In {count} Monat} other{In {count} Monaten}}",
+  "dateOther": "Andere Zeit",
+  "dateOtherTitle": "Wie lange nach dem Druck?",
+  "dateNumber": "Anzahl",
+  "dateDays": "Tage",
+  "dateMonths": "Monate",
+  "dateFixed": "Fester Tag",
+  "dateFormat": "So sieht das Datum aus",
+  "dateWords": "Text davor",
+  "dateNoWords": "Nur das Datum",
+  "dateBestBefore": "Mindestens haltbar bis",
+  "dateUseBy": "Zu verbrauchen bis",
+  "dateOpened": "Geöffnet am",
+  "dateMade": "Hergestellt am",
+  "dateFrozen": "Eingefroren am",
+  "dateDone": "Fertig"
+}

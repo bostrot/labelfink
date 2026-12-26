@@ -1,0 +1,14 @@
+{
+  "frameDouble": "إطار مزدوج",
+  "frameDashed": "إطار متقطع",
+  "frameTicket": "تذكرة",
+  "frameStamp": "طابع بريد",
+  "frameCorners": "زوايا",
+  "frameTag": "بطاقة بثقب",
+  "frameDashedLine": "خط متقطع",
+  "frameDottedLine": "خط منقط",
+  "frameDoubleLine": "خط مزدوج",
+  "frameWave": "موجة",
+  "frameZigzag": "خط متعرج",
+  "frameFilled": "ممتلئ"
+}

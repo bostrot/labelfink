@@ -1,0 +1,15 @@
+{
+  "fontsTitle": "फ़ॉन्ट",
+  "fontsSample": "नमूना",
+  "fontsAll": "सभी",
+  "fontsClean": "सादा",
+  "fontsCondensed": "सँकरा",
+  "fontsSerif": "पारंपरिक",
+  "fontsRounded": "गोल",
+  "fontsHandwriting": "हस्तलिपि",
+  "fontsMono": "टाइपराइटर",
+  "fontsDisplay": "आकर्षक",
+  "fontsRecent": "हाल के",
+  "fontsPartly": "इन अक्षरों के बिना",
+  "fontsPartlyHint": "छूटे अक्षर सादे फ़ॉन्ट में छपते हैं।"
+}

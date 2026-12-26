@@ -1,0 +1,18 @@
+{
+  "connectTitle": "Buscar impressora",
+  "connectHint": "Ligue a impressora e toque nela quando aparecer.",
+  "connectSearching": "Buscando…",
+  "connectNearest": "A mais próxima",
+  "connectRetry": "Buscar de novo",
+  "connectNoneTitle": "Nenhuma impressora",
+  "connectNoneText": "Está ligada? Ela fala com um telefone por vez: feche outros apps de etiquetas.",
+  "connectOffTitle": "Bluetooth desligado",
+  "connectOffText": "Ligue para encontrar a impressora.",
+  "connectPermissionTitle": "Bluetooth sem permissão",
+  "connectPermissionText": "Permita “Dispositivos por perto”. Só para a impressora, nunca para sua localização.",
+  "connectUnsupportedTitle": "Sem Bluetooth",
+  "connectUnsupportedText": "Dá para criar etiquetas, mas não imprimir.",
+  "connectFailedTitle": "Não foi possível conectar",
+  "connectFailedText": "Desligue e ligue a impressora e tente de novo.",
+  "connectKnown": "A última usada"
+}

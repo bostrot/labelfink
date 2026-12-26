@@ -1,0 +1,15 @@
+{
+  "settingsTitle": "Ajustes",
+  "settingsDarkness": "Intensidade padrão",
+  "settingsDarknessHint": "Diminua se as letras borrarem.",
+  "settingsLook": "Aparência",
+  "settingsSystem": "Igual ao telefone",
+  "settingsLight": "Claro",
+  "settingsDark": "Escuro",
+  "settingsLanguage": "Idioma",
+  "settingsAbout": "Sobre",
+  "settingsLicenses": "Licenças",
+  "settingsLicensesHint": "De quem são os motivos, fontes e código",
+  "settingsSize": "Tamanho padrão",
+  "settingsSizeHint": "Para etiquetas novas, quando a impressora não informa o rolo."
+}

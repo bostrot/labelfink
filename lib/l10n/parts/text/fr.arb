@@ -1,0 +1,10 @@
+{
+  "textSpacing": "Taille et espacement",
+  "textFill": "Aussi grand que possible",
+  "textSize": "Hauteur des lettres",
+  "textLetters": "Espace entre les lettres",
+  "textLines": "Espace entre les lignes",
+  "textMm": "{value} mm",
+  "textLess": "{what} : moins",
+  "textMore": "{what} : plus"
+}

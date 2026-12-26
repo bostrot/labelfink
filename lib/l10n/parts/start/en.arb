@@ -1,0 +1,26 @@
+{
+  "startTitle": "Type it. Print it. Stick it.",
+  "@startTitle": {
+    "description": "Headline of the first screen"
+  },
+  "startText": "Turn your printer on and hold the phone near it.",
+  "@startText": {
+    "description": "Below the headline"
+  },
+  "startLater": "Look around first",
+  "@startLater": {
+    "description": "Skips connecting"
+  },
+  "startLabelHello": "Hello!",
+  "@startLabelHello": {
+    "description": "Sample label with a bird, one short word"
+  },
+  "startLabelSpice": "Basil",
+  "@startLabelSpice": {
+    "description": "Sample label for a herb, one word"
+  },
+  "startLabelCable": "Router",
+  "@startLabelCable": {
+    "description": "Sample label for a network device, one word"
+  }
+}

@@ -1,0 +1,6 @@
+[
+  {"id": "space-mono", "name": "Space Mono", "group": "mono", "path": "ofl/spacemono/SpaceMono-Bold.ttf", "scripts": ["Latn"], "author": "The Space Mono Project Authors"},
+  {"id": "courier-prime", "name": "Courier Prime", "group": "mono", "paths": {"400": "ofl/courierprime/CourierPrime-Regular.ttf", "700": "ofl/courierprime/CourierPrime-Bold.ttf"}, "scripts": ["Latn"], "author": "The Courier Prime Project Authors"},
+  {"id": "special-elite", "name": "Special Elite", "group": "mono", "path": "apache/specialelite/SpecialElite-Regular.ttf", "scripts": ["Latn"], "author": "Astigmatic", "thin": 3},
+  {"id": "vt323", "name": "VT323", "group": "mono", "path": "ofl/vt323/VT323-Regular.ttf", "scripts": ["Latn"], "author": "The VT323 Project Authors", "thin": 2}
+]

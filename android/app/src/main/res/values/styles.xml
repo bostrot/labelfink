@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light here, dark in values-night/styles.xml. -->
+    <style name="BaseTheme" parent="@android:style/Theme.Light.NoTitleBar" />
+    <bool name="splash_dark_icons">true</bool>
+
+    <!-- Until Flutter has drawn its first picture. -->
+    <style name="LaunchTheme" parent="BaseTheme">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">@bool/splash_dark_icons</item>
+    </style>
+
+    <!-- Behind Flutter while the app runs. -->
+    <style name="NormalTheme" parent="BaseTheme">
+        <item name="android:windowBackground">@color/splash_background</item>
+    </style>
+</resources>

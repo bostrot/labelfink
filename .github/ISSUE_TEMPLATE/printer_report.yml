@@ -1,0 +1,25 @@
+name: 🖨️ Printer report
+description: Tell us how your printer gets on with Labelfink, good or bad
+labels: [printer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the app: Settings, "Test print and report". It prints one label per tap. The report holds no Bluetooth address, no account and none of your labels.
+  - type: input
+    attributes:
+      label: Printer
+      placeholder: NELKO P21
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Report
+      description: Paste it here.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How the label looks
+      description: A photo is best. Write down anything that is cut off, upside down, too light or too dark.

@@ -1,0 +1,50 @@
+{
+  "tabler": {
+    "name": "Tabler Icons",
+    "author": "Paweł Kuna",
+    "license": "MIT",
+    "url": "https://github.com/tabler/tabler-icons",
+    "ref": "v3.36.0",
+    "file": "icons/{name}.svg"
+  },
+  "mdi": {
+    "name": "Material Design Icons",
+    "author": "Pictogrammers",
+    "license": "Apache-2.0",
+    "url": "https://github.com/Templarian/MaterialDesign",
+    "ref": "2424e748e0cc63ab7b9c095a099b9fe239b737c0",
+    "file": "svg/{name}.svg"
+  },
+  "phosphor": {
+    "name": "Phosphor Icons",
+    "author": "Phosphor Icons",
+    "license": "MIT",
+    "url": "https://github.com/phosphor-icons/core",
+    "ref": "2b75f3ad12b420c9504ef05df8d2564a28f8500e",
+    "file": "assets/{name}.svg"
+  },
+  "noto": {
+    "name": "Noto Emoji",
+    "author": "Google",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "ref": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+    "file": "ofl/notoemoji/NotoEmoji[wght].ttf"
+  },
+  "cldr": {
+    "name": "Unicode CLDR (search words)",
+    "author": "Unicode, Inc.",
+    "license": "Unicode-3.0",
+    "url": "https://github.com/unicode-org/cldr-json",
+    "ref": "48.2.0",
+    "file": "cldr-json/cldr-annotations-full/annotations/{name}/annotations.json"
+  },
+  "own": {
+    "name": "Labelfink",
+    "author": "Labelfink contributors",
+    "license": "AGPL-3.0-only",
+    "url": "",
+    "ref": "",
+    "file": "tool/assets/motifs/own/{name}.svg"
+  }
+}

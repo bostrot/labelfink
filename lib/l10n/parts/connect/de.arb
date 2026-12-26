@@ -1,0 +1,18 @@
+{
+  "connectTitle": "Drucker suchen",
+  "connectHint": "Schalte den Drucker ein. Tippe ihn an, sobald er erscheint.",
+  "connectSearching": "Suche läuft …",
+  "connectNearest": "Am nächsten",
+  "connectRetry": "Nochmal suchen",
+  "connectNoneTitle": "Kein Drucker gefunden",
+  "connectNoneText": "Ist er an? Er spricht nur mit einem Handy, also schließe andere Etiketten-Apps.",
+  "connectOffTitle": "Bluetooth ist aus",
+  "connectOffText": "Schalte es ein, um den Drucker zu finden.",
+  "connectPermissionTitle": "Bluetooth ist nicht erlaubt",
+  "connectPermissionText": "Erlaube „Geräte in der Nähe“. Die App nutzt es nur für den Drucker, nie für deinen Standort.",
+  "connectUnsupportedTitle": "Bluetooth fehlt",
+  "connectUnsupportedText": "Du kannst hier Etiketten gestalten, aber nicht drucken.",
+  "connectFailedTitle": "Verbindung fehlgeschlagen",
+  "connectFailedText": "Schalte den Drucker aus und ein und versuche es nochmal.",
+  "connectKnown": "Zuletzt benutzt"
+}

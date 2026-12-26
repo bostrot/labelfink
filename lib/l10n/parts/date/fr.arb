@@ -1,0 +1,19 @@
+{
+  "dateInDays": "{count, plural, one{Dans {count} jour} other{Dans {count} jours}}",
+  "dateInMonths": "{count, plural, one{Dans {count} mois} other{Dans {count} mois}}",
+  "dateOther": "Autre durée",
+  "dateOtherTitle": "Combien de temps après l’impression ?",
+  "dateNumber": "Nombre",
+  "dateDays": "Jours",
+  "dateMonths": "Mois",
+  "dateFixed": "Jour fixe",
+  "dateFormat": "Aspect de la date",
+  "dateWords": "Texte devant",
+  "dateNoWords": "La date seule",
+  "dateBestBefore": "À consommer de préf. avant",
+  "dateUseBy": "À utiliser avant le",
+  "dateOpened": "Ouvert le",
+  "dateMade": "Fait le",
+  "dateFrozen": "Congelé le",
+  "dateDone": "Terminé"
+}

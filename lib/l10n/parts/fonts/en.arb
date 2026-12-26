@@ -1,0 +1,54 @@
+{
+  "fontsTitle": "Font",
+  "@fontsTitle": {
+    "description": "Font picker"
+  },
+  "fontsSample": "Sample",
+  "@fontsSample": {
+    "description": "Shown in each font when the label has no text"
+  },
+  "fontsAll": "All",
+  "@fontsAll": {
+    "description": "All groups"
+  },
+  "fontsClean": "Clean",
+  "@fontsClean": {
+    "description": "Group: plain sans serif"
+  },
+  "fontsCondensed": "Narrow",
+  "@fontsCondensed": {
+    "description": "Group: narrow"
+  },
+  "fontsSerif": "Classic",
+  "@fontsSerif": {
+    "description": "Group: serif"
+  },
+  "fontsRounded": "Rounded",
+  "@fontsRounded": {
+    "description": "Group: rounded"
+  },
+  "fontsHandwriting": "Handwriting",
+  "@fontsHandwriting": {
+    "description": "Group: handwriting"
+  },
+  "fontsMono": "Typewriter",
+  "@fontsMono": {
+    "description": "Group: typewriter"
+  },
+  "fontsDisplay": "Striking",
+  "@fontsDisplay": {
+    "description": "Group: striking fonts"
+  },
+  "fontsRecent": "Recent",
+  "@fontsRecent": {
+    "description": "Heading: fonts used last"
+  },
+  "fontsPartly": "Without these letters",
+  "@fontsPartly": {
+    "description": "Heading: fonts that lack some letters of the text on the label"
+  },
+  "fontsPartlyHint": "Missing letters are printed in a plain font.",
+  "@fontsPartlyHint": {
+    "description": "Below the heading of fonts that lack some letters"
+  }
+}

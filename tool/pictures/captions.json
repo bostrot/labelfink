@@ -1,0 +1,10 @@
+{
+  "en": {"home": "Type it. Print it.", "editor": "Make it yours", "motifs": "1,300 motifs to search", "templates": "Start from a template", "print": "See every dot first", "banner": "Type it. Print it. Stick it."},
+  "de": {"home": "Tippen und drucken", "editor": "Gestalte es selbst", "motifs": "1.300 Motive zum Suchen", "templates": "Mit Vorlage starten", "print": "Vorher jeden Punkt sehen", "banner": "Tippen. Drucken. Kleben."},
+  "es": {"home": "Escribe e imprime", "editor": "Diséñala a tu gusto", "motifs": "Busca entre 1.300 motivos", "templates": "Empieza con una plantilla", "print": "Mira antes cada punto", "banner": "Escribe. Imprime. Pega."},
+  "fr": {"home": "Écrivez, imprimez", "editor": "Créez la vôtre", "motifs": "1 300 motifs à chercher", "templates": "Partez d’un modèle", "print": "Voyez d’abord chaque point", "banner": "Écrivez. Imprimez. Collez."},
+  "pt": {"home": "Escreva e imprima", "editor": "Crie do seu jeito", "motifs": "Busque entre 1.300 motivos", "templates": "Comece com um modelo", "print": "Veja antes cada ponto", "banner": "Escreva. Imprima. Cole."},
+  "zh": {"home": "输入文字，马上打印", "editor": "自己设计标签", "motifs": "1300 个图案随意搜索", "templates": "从模板开始", "print": "打印前看清每个点", "banner": "输入，打印，贴上。"},
+  "hi": {"home": "लिखें और छापें", "editor": "अपने ढंग से बनाएँ", "motifs": "1,300 चित्रों में खोजें", "templates": "टेम्पलेट से शुरू करें", "print": "छपने से पहले हर बिंदु देखें", "banner": "लिखें। छापें। चिपकाएँ।"},
+  "ar": {"home": "اكتب واطبع", "editor": "صمّم ملصقك بنفسك", "motifs": "ابحث في 1300 رسم", "templates": "ابدأ من قالب", "print": "شاهد كل نقطة قبل الطباعة", "banner": "اكتب. اطبع. الصق."}
+}

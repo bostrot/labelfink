@@ -1,0 +1,18 @@
+{
+  "connectTitle": "Chercher l’imprimante",
+  "connectHint": "Allumez l’imprimante, puis touchez-la dans la liste.",
+  "connectSearching": "Recherche…",
+  "connectNearest": "La plus proche",
+  "connectRetry": "Chercher encore",
+  "connectNoneTitle": "Aucune imprimante",
+  "connectNoneText": "Est-elle allumée ? Elle ne parle qu’à un téléphone : fermez les autres applis d’étiquettes.",
+  "connectOffTitle": "Bluetooth désactivé",
+  "connectOffText": "Activez-le pour trouver l’imprimante.",
+  "connectPermissionTitle": "Bluetooth non autorisé",
+  "connectPermissionText": "Autorisez « Appareils à proximité ». Uniquement pour l’imprimante, jamais pour votre position.",
+  "connectUnsupportedTitle": "Pas de Bluetooth",
+  "connectUnsupportedText": "Vous pouvez créer des étiquettes, pas les imprimer.",
+  "connectFailedTitle": "Connexion impossible",
+  "connectFailedText": "Éteignez et rallumez l’imprimante, puis réessayez.",
+  "connectKnown": "Utilisée en dernier"
+}

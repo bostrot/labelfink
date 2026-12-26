@@ -1,0 +1,15 @@
+{
+  "settingsTitle": "Einstellungen",
+  "settingsDarkness": "Übliche Schwärze",
+  "settingsDarknessHint": "Verringere sie, wenn Buchstaben zulaufen.",
+  "settingsLook": "Aussehen",
+  "settingsSystem": "Wie das Handy",
+  "settingsLight": "Hell",
+  "settingsDark": "Dunkel",
+  "settingsLanguage": "Sprache",
+  "settingsAbout": "Über die App",
+  "settingsLicenses": "Lizenzen",
+  "settingsLicensesHint": "Wessen Motive, Schriften und Code darin stecken",
+  "settingsSize": "Übliche Etikettengröße",
+  "settingsSizeHint": "Für neue Etiketten, wenn der Drucker die Rolle nicht nennt."
+}

@@ -1,0 +1,15 @@
+{
+  "fontsTitle": "الخط",
+  "fontsSample": "مثال",
+  "fontsAll": "الكل",
+  "fontsClean": "بسيط",
+  "fontsCondensed": "ضيق",
+  "fontsSerif": "كلاسيكي",
+  "fontsRounded": "مستدير",
+  "fontsHandwriting": "خط يد",
+  "fontsMono": "آلة كاتبة",
+  "fontsDisplay": "لافت",
+  "fontsRecent": "الأخيرة",
+  "fontsPartly": "بدون هذه الحروف",
+  "fontsPartlyHint": "تُطبع الحروف الناقصة بخط بسيط."
+}

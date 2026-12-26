@@ -1,0 +1,50 @@
+package com.bostrot.labelfink
+
+import android.content.Intent
+import android.os.Bundle
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    private val devicePicker by lazy { DevicePicker(this) }
+    private var files: LabelFiles? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, DevicePicker.CHANNEL).setMethodCallHandler(devicePicker)
+        val channel = MethodChannel(messenger, LabelFiles.CHANNEL)
+        files = LabelFiles(this, channel).also(channel::setMethodCallHandler)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Not again when Android brings the app back from the recent ones.
+        val old = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !old) open(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        open(intent)
+    }
+
+    private fun open(intent: Intent) {
+        val file = intent.data
+        if (intent.action == Intent.ACTION_VIEW && file != null) files?.open(file)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        files?.close()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (devicePicker.onActivityResult(requestCode, resultCode, data)) return
+        if (files?.onActivityResult(requestCode, resultCode, data) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+}

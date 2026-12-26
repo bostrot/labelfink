@@ -1,0 +1,66 @@
+{
+  "connectTitle": "Find printer",
+  "@connectTitle": {
+    "description": "Screen: look for printers"
+  },
+  "connectHint": "Turn the printer on. Tap it when it shows up.",
+  "@connectHint": {
+    "description": "Above the list"
+  },
+  "connectSearching": "Searching …",
+  "@connectSearching": {
+    "description": "While looking"
+  },
+  "connectNearest": "Closest to you",
+  "@connectNearest": {
+    "description": "Below the printer with the best signal"
+  },
+  "connectRetry": "Search again",
+  "@connectRetry": {
+    "description": "Button"
+  },
+  "connectNoneTitle": "No printer found",
+  "@connectNoneTitle": {
+    "description": "No printer found"
+  },
+  "connectNoneText": "Is it on? It talks to one phone at a time, so close other label apps.",
+  "@connectNoneText": {
+    "description": "Advice"
+  },
+  "connectOffTitle": "Bluetooth is off",
+  "@connectOffTitle": {
+    "description": "Bluetooth is off"
+  },
+  "connectOffText": "Turn it on to find your printer.",
+  "@connectOffText": {
+    "description": "Advice"
+  },
+  "connectPermissionTitle": "Bluetooth is not allowed",
+  "@connectPermissionTitle": {
+    "description": "Permission is missing"
+  },
+  "connectPermissionText": "Allow “Nearby devices”. The app uses it only for the printer, never for your location.",
+  "@connectPermissionText": {
+    "description": "Why it is needed"
+  },
+  "connectUnsupportedTitle": "Bluetooth is missing",
+  "@connectUnsupportedTitle": {
+    "description": "Phone without Bluetooth"
+  },
+  "connectUnsupportedText": "You can design labels here, but not print them.",
+  "@connectUnsupportedText": {
+    "description": "Advice"
+  },
+  "connectFailedTitle": "Could not connect",
+  "@connectFailedTitle": {
+    "description": "Connecting did not work"
+  },
+  "connectFailedText": "Turn the printer off and on, then try again.",
+  "@connectFailedText": {
+    "description": "Advice"
+  },
+  "connectKnown": "Used last",
+  "@connectKnown": {
+    "description": "Below the printer that was used before"
+  }
+}

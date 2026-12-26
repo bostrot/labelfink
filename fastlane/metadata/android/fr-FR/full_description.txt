@@ -1,0 +1,31 @@
+Écrivez. Imprimez. Collez.
+
+Labelfink crée de petites étiquettes pour bocaux, câbles, cartons et dossiers. Ouvrez l’app, écrivez, imprimez. L’aperçu montre exactement les points qui seront sur l’étiquette.
+
+Fonctionne avec l’imprimante d’étiquettes NELKO P21. Il en faut une pour imprimer ; sans elle, vous pouvez créer et enregistrer des étiquettes.
+
+CRÉER
+• Du texte dans 40 polices, de l’étroite à la manuscrite
+• Plus de 1 300 motifs à chercher dans votre langue
+• Photos et dessins convertis en noir et blanc net
+• Codes QR pour texte, liens, Wi-Fi et contacts, et codes-barres
+• Cadres, lignes et dates comme « à consommer avant »
+• Une soixantaine de modèles pour la cuisine, les câbles, le déménagement, le bureau, les enfants, le jardin et les médicaments
+
+IMPRIMER
+• Plusieurs copies, numérotées si vous voulez : Carton 1, Carton 2, Carton 3
+• Prévient si le capot est ouvert, le rouleau vide ou d’une autre taille
+• N’imprime jamais deux fois de lui-même
+
+GARDER
+• Vos étiquettes restent sur le téléphone, avec recherche et favoris
+• Partagez une étiquette en image ou en fichier, ou sauvegardez-les toutes dans un seul fichier
+
+PRIVÉ
+• Sans compte, sans publicité, sans achats, sans pistage
+• Sans autorisation internet, sans localisation
+• Code ouvert sous licence AGPL-3.0 : https://github.com/bostrot/labelfink
+
+En français, anglais, allemand, chinois, hindi, espagnol, arabe et portugais, en clair et en sombre.
+
+Labelfink est un projet indépendant, sans lien avec NELKO et non approuvé par NELKO. NELKO est un nom de son propriétaire.

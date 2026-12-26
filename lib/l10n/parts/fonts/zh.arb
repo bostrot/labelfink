@@ -1,0 +1,15 @@
+{
+  "fontsTitle": "字体",
+  "fontsSample": "示例",
+  "fontsAll": "全部",
+  "fontsClean": "简洁",
+  "fontsCondensed": "窄体",
+  "fontsSerif": "衬线",
+  "fontsRounded": "圆体",
+  "fontsHandwriting": "手写",
+  "fontsMono": "等宽",
+  "fontsDisplay": "醒目",
+  "fontsRecent": "最近使用",
+  "fontsPartly": "缺少部分文字",
+  "fontsPartlyHint": "缺少的文字会用普通字体打印。"
+}

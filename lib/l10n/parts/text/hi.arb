@@ -1,0 +1,10 @@
+{
+  "textSpacing": "आकार और दूरी",
+  "textFill": "जितना बड़ा आ सके",
+  "textSize": "अक्षर की ऊँचाई",
+  "textLetters": "अक्षरों के बीच दूरी",
+  "textLines": "पंक्तियों के बीच दूरी",
+  "textMm": "{value} मिमी",
+  "textLess": "{what}: कम",
+  "textMore": "{what}: ज़्यादा"
+}

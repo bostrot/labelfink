@@ -1,0 +1,6 @@
+[
+  {"id": "atkinson", "name": "Atkinson Hyperlegible Next", "group": "clean", "path": "ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext[wght].ttf", "weights": [500, 700], "scripts": ["Latn"], "author": "The Atkinson Hyperlegible Next Project Authors"},
+  {"id": "open-sans", "name": "Open Sans", "group": "clean", "path": "ofl/opensans/OpenSans[wdth,wght].ttf", "weights": [500, 800], "scripts": ["Latn"], "author": "The Open Sans Project Authors"},
+  {"id": "poppins", "name": "Poppins", "group": "clean", "paths": {"600": "ofl/poppins/Poppins-SemiBold.ttf"}, "scripts": ["Latn", "Deva"], "author": "The Poppins Project Authors"},
+  {"id": "cairo", "name": "Cairo", "group": "clean", "path": "ofl/cairo/Cairo[slnt,wght].ttf", "weights": [500, 800], "scripts": ["Latn", "Arab"], "author": "The Cairo Project Authors"}
+]

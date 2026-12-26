@@ -1,0 +1,80 @@
+{
+  "dateInDays": "{count, plural, one{In {count} day} other{In {count} days}}",
+  "@dateInDays": {
+    "description": "Days after printing",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dateInMonths": "{count, plural, one{In {count} month} other{In {count} months}}",
+  "@dateInMonths": {
+    "description": "Months after printing",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dateOther": "Other time",
+  "@dateOther": {
+    "description": "Button: type another number of days or months"
+  },
+  "dateOtherTitle": "How long after printing?",
+  "@dateOtherTitle": {
+    "description": "Heading above a number and days or months"
+  },
+  "dateNumber": "Number",
+  "@dateNumber": {
+    "description": "Field: a number"
+  },
+  "dateDays": "Days",
+  "@dateDays": {
+    "description": "Choice next to the number"
+  },
+  "dateMonths": "Months",
+  "@dateMonths": {
+    "description": "Choice next to the number"
+  },
+  "dateFixed": "Fixed day",
+  "@dateFixed": {
+    "description": "Button: pick a day in the calendar that never changes"
+  },
+  "dateFormat": "How the date looks",
+  "@dateFormat": {
+    "description": "Heading: how the date is written"
+  },
+  "dateWords": "Words in front",
+  "@dateWords": {
+    "description": "Button and heading: words before the date"
+  },
+  "dateNoWords": "Only the date",
+  "@dateNoWords": {
+    "description": "Choice: only the date"
+  },
+  "dateBestBefore": "Best before",
+  "@dateBestBefore": {
+    "description": "Printed before the date on food"
+  },
+  "dateUseBy": "Use by",
+  "@dateUseBy": {
+    "description": "Printed before the date on food that spoils"
+  },
+  "dateOpened": "Opened",
+  "@dateOpened": {
+    "description": "Printed before the date: when it was opened"
+  },
+  "dateMade": "Made on",
+  "@dateMade": {
+    "description": "Printed before the date: when it was made"
+  },
+  "dateFrozen": "Frozen",
+  "@dateFrozen": {
+    "description": "Printed before the date: when it was frozen"
+  },
+  "dateDone": "Done",
+  "@dateDone": {
+    "description": "Button: closes the choice"
+  }
+}

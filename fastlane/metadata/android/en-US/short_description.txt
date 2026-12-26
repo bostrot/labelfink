@@ -1,0 +1,1 @@
+Type a label and print it. Works with the NELKO P21. Offline, no account.

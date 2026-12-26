@@ -1,0 +1,9 @@
+[
+  {"id": "oswald", "name": "Oswald", "group": "condensed", "path": "ofl/oswald/Oswald[wght].ttf", "weights": [500, 700], "scripts": ["Latn"], "author": "The Oswald Project Authors"},
+  {"id": "barlow-condensed", "name": "Barlow Condensed", "group": "condensed", "paths": {"500": "ofl/barlowcondensed/BarlowCondensed-Medium.ttf", "700": "ofl/barlowcondensed/BarlowCondensed-Bold.ttf"}, "scripts": ["Latn"], "author": "The Barlow Project Authors"},
+  {"id": "archivo-narrow", "name": "Archivo Narrow", "group": "condensed", "path": "ofl/archivonarrow/ArchivoNarrow[wght].ttf", "weights": [600], "scripts": ["Latn"], "author": "The Archivo Narrow Project Authors"},
+  {"id": "sofia-extra-condensed", "name": "Sofia Sans Extra Condensed", "group": "condensed", "path": "ofl/sofiasansextracondensed/SofiaSansExtraCondensed[wght].ttf", "weights": [700], "scripts": ["Latn"], "author": "The Sofia Sans Project Authors"},
+  {"id": "bebas-neue", "name": "Bebas Neue", "group": "condensed", "path": "ofl/bebasneue/BebasNeue-Regular.ttf", "scripts": ["Latn"], "author": "Dharma Type"},
+  {"id": "league-gothic", "name": "League Gothic", "group": "condensed", "path": "ofl/leaguegothic/LeagueGothic[wdth].ttf", "scripts": ["Latn"], "author": "The League Gothic Project Authors"},
+  {"id": "khand", "name": "Khand", "group": "condensed", "paths": {"600": "ofl/khand/Khand-SemiBold.ttf"}, "scripts": ["Latn", "Deva"], "author": "Indian Type Foundry"}
+]

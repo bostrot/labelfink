@@ -1,0 +1,30 @@
+{
+  "licensesCode": "Program parts",
+  "@licensesCode": {
+    "description": "Opens the licences of the program parts"
+  },
+  "licensesMotifs": "Motifs",
+  "@licensesMotifs": {
+    "description": "Heading"
+  },
+  "licensesFonts": "Fonts",
+  "@licensesFonts": {
+    "description": "Heading"
+  },
+  "licensesWords": "Search words",
+  "@licensesWords": {
+    "description": "Heading: words to search motifs with"
+  },
+  "licensesAndroid": "Android parts",
+  "@licensesAndroid": {
+    "description": "Heading: libraries for Android inside the app"
+  },
+  "licensesConverted": "Selected and converted for this app.",
+  "@licensesConverted": {
+    "description": "What was done to motifs and search words of others"
+  },
+  "licensesCut": "Cut down to the letters this app needs.",
+  "@licensesCut": {
+    "description": "What was done to a font"
+  }
+}

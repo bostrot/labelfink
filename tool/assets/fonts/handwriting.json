@@ -1,0 +1,10 @@
+[
+  {"id": "pacifico", "name": "Pacifico", "group": "handwriting", "path": "ofl/pacifico/Pacifico-Regular.ttf", "scripts": ["Latn"], "author": "The Pacifico Project Authors"},
+  {"id": "caveat", "name": "Caveat", "group": "handwriting", "path": "ofl/caveat/Caveat[wght].ttf", "weights": [600], "scripts": ["Latn"], "author": "The Caveat Project Authors", "thin": 3},
+  {"id": "patrick-hand", "name": "Patrick Hand", "group": "handwriting", "path": "ofl/patrickhand/PatrickHand-Regular.ttf", "scripts": ["Latn"], "author": "Patrick Wagesreiter", "thin": 2},
+  {"id": "architects-daughter", "name": "Architects Daughter", "group": "handwriting", "path": "ofl/architectsdaughter/ArchitectsDaughter-Regular.ttf", "scripts": ["Latn"], "author": "Kimberly Geswein"},
+  {"id": "permanent-marker", "name": "Permanent Marker", "group": "handwriting", "path": "apache/permanentmarker/PermanentMarker-Regular.ttf", "scripts": ["Latn"], "author": "Font Diner", "thin": 3},
+  {"id": "amatic", "name": "Amatic SC", "group": "handwriting", "path": "ofl/amaticsc/AmaticSC-Bold.ttf", "scripts": ["Latn"], "author": "The Amatic SC Project Authors", "thin": 3},
+  {"id": "kalam", "name": "Kalam", "group": "handwriting", "paths": {"400": "ofl/kalam/Kalam-Regular.ttf"}, "scripts": ["Latn", "Deva"], "author": "Indian Type Foundry"},
+  {"id": "aref-ruqaa", "name": "Aref Ruqaa", "group": "handwriting", "path": "ofl/arefruqaa/ArefRuqaa-Bold.ttf", "scripts": ["Arab"], "author": "The Aref Ruqaa Project Authors", "thin": 2}
+]
