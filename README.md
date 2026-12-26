@@ -16,6 +16,13 @@
 >
 > Labelfink is an independent project, not made or endorsed by NELKO.
 
+<p align="center">
+  <img src="docs/images/home.webp" width="24%" alt="Type a word and print it">
+  <img src="docs/images/editor.webp" width="24%" alt="The editor with a spice label">
+  <img src="docs/images/motifs.webp" width="24%" alt="Searchable motifs">
+  <img src="docs/images/templates.webp" width="24%" alt="Ready-made templates">
+</p>
+
 ## What it does
 
 - **Quick**: open, type, print. Three taps at most.

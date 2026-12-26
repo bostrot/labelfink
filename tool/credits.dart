@@ -54,9 +54,10 @@ Cut down to the letters the app needs, so the files differ from the originals.
 
 ## Pictures
 
-The app icon, the start screen and everything in `docs/images/` are drawn for
-Labelfink, all from `tool/brand/finch.svg`, and are under the
-[AGPL-3.0-only](../assets/licenses/AGPL-3.0-only.txt) like the app.
+The app icon and the start screen are drawn for Labelfink, all from
+`tool/brand/finch.svg`. The pictures of the app in `docs/images/` are made by
+`tool/pictures/store_test.dart` with the motifs and fonts above. All are under
+the [AGPL-3.0-only](../assets/licenses/AGPL-3.0-only.txt) like the app.
 
 ## Program parts
 

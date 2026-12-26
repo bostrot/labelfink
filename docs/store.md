@@ -130,4 +130,5 @@ done
 | iPhone 6.9 inch, optional | 1320 × 2868 | `screenshots/<language>` |
 | iPad 13 inch, required | 2064 × 2752 | `screenshots/<language>` |
 
-The PNGs have no alpha channel; both stores refuse one. About 10 MB per language, so they are not kept in the repository.
+The PNGs have no alpha channel; both stores refuse one. About 10 MB per
+language, so they are not kept in the repository.
