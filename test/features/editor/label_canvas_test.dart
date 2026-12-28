@@ -188,8 +188,16 @@ void main() {
   testWidgets('a tap goes through a stack', (tester) async {
     await show(tester, [
       const FrameElement(id: 'f', box: ElementBox(8, 4, 304, 88)),
-      text('low', const ElementBox(100, 20, 80, 50)),
-      text('high', const ElementBox(110, 20, 80, 50)),
+      const MotifElement(
+        id: 'low',
+        box: ElementBox(100, 20, 80, 50),
+        motifId: 'kitchen-pot',
+      ),
+      const MotifElement(
+        id: 'high',
+        box: ElementBox(110, 20, 80, 50),
+        motifId: 'kitchen-pot',
+      ),
     ]);
     editor.select(null);
     final seen = <String?>[];
@@ -202,6 +210,27 @@ void main() {
     await tester.tapAt(at(tester, 160, -60));
     await tester.pump();
     expect(editor.selected, isNull);
+  });
+
+  testWidgets('a tap on the selected text is for typing', (tester) async {
+    await show(tester, [
+      const FrameElement(id: 'f', box: ElementBox(8, 4, 304, 88)),
+      text('a', const ElementBox(20, 20, 80, 50)),
+      text('b', const ElementBox(120, 20, 80, 50)),
+    ]);
+    await tester.tapAt(at(tester, 60, 45));
+    await tester.pump();
+    expect(editor.selectedId, 'a');
+    expect(editor.wantsToType, isFalse);
+    await tester.tapAt(at(tester, 60, 45));
+    await tester.pump();
+    expect(editor.selectedId, 'a');
+    expect(editor.wantsToType, isTrue);
+    // Close to it, but on something else.
+    await tester.tapAt(at(tester, 104, 45));
+    await tester.pump();
+    expect(editor.selectedId, 'f');
+    expect(editor.wantsToType, isFalse);
   });
 
   testWidgets('two fingers zoom, one moves the view', (tester) async {

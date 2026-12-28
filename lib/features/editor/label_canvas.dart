@@ -48,7 +48,8 @@ class _Place {
 }
 
 /// The label to work on. One finger moves, sizes and turns; two fingers zoom.
-/// Tapping again on the same spot selects what lies below.
+/// Tapping again on the same spot selects what lies below, or opens the
+/// keyboard when it is a text.
 class LabelCanvas extends ConsumerStatefulWidget {
   const LabelCanvas({required this.controller, super.key});
 
@@ -59,7 +60,6 @@ class LabelCanvas extends ConsumerStatefulWidget {
 }
 
 class _LabelCanvasState extends ConsumerState<LabelCanvas> {
-  static const double _margin = Gap.xl;
   static const double _touch = 24;
   static const double _snap = 7;
   static const double _turnStep = 15;
@@ -128,6 +128,9 @@ class _LabelCanvasState extends ConsumerState<LabelCanvas> {
   });
 
   // ---- Where things are ----
+
+  /// Less while the keyboard leaves only a strip for the label.
+  double get _margin => math.min(Gap.xl, _size.height / 8);
 
   double _fitWidth(LabelMedia media) => math.max(
     40,
@@ -244,16 +247,25 @@ class _LabelCanvasState extends ConsumerState<LabelCanvas> {
   // ---- Fingers ----
 
   void _tap(TapUpDetails details) {
-    // Closes the keyboard; it would cover half of the label.
-    FocusManager.instance.primaryFocus?.unfocus();
     final point = details.localPosition;
     if (_handleAt(point) == _Mode.turn) {
       return _editor.turn(_editor.selectedId!, 90);
     }
     final under = _under(point);
+    if (_hitsSelectedText(point, under)) return _editor.type();
+    // Something else, or nothing: closes the keyboard.
+    FocusManager.instance.primaryFocus?.unfocus();
     if (under.isEmpty) return _editor.select(null);
     final now = under.indexWhere((e) => e.id == _editor.selectedId);
     _editor.select(under[(now + 1) % under.length].id);
+  }
+
+  /// Not a finger beside the text that is on something else.
+  bool _hitsSelectedText(Offset point, List<LabelElement> under) {
+    final selected = _editor.selected;
+    return selected is TextElement &&
+        under.contains(selected) &&
+        (under.length == 1 || covers(selected.box, _place().toDots(point)));
   }
 
   void _begin(ScaleStartDetails details) {
@@ -385,9 +397,12 @@ class _LabelCanvasState extends ConsumerState<LabelCanvas> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final shrinks = constraints.maxHeight < _size.height;
       _size = constraints.biggest;
       _zoom = _zoom.clamp(1.0, _maxZoom);
       _pan = _onScreen(_pan, _zoom);
+      // The keyboard opens: what is typed must stay in sight.
+      if (shrinks) _reveal();
       final place = _place();
       final label = _editor.label;
       final selected = _editor.selected;
@@ -511,7 +526,9 @@ class _LabelCanvasState extends ConsumerState<LabelCanvas> {
         selected: id == _editor.selectedId,
         label: elementName(l10n, ref.read(motifCatalogProvider), element),
         value: elementPlace(l10n, element.box),
-        onTap: () => _editor.select(id),
+        onTap: () => id == _editor.selectedId && element is TextElement
+            ? _editor.type()
+            : _editor.select(id),
         customSemanticsActions: {
           named(l10n.editorNudgeLeft): () => _editor.nudge(id, -1, 0),
           named(l10n.editorNudgeRight): () => _editor.nudge(id, 1, 0),

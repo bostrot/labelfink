@@ -35,6 +35,9 @@ class EditorScreen extends ConsumerStatefulWidget {
 class _EditorScreenState extends ConsumerState<EditorScreen> {
   static const _pause = Duration(milliseconds: 800);
 
+  /// A phone on its side.
+  static const double _low = 480;
+
   late final EditorController _controller = EditorController(widget.label);
   late final _Settled _settled = _Settled(_controller);
   late final AppLifecycleListener _lifecycle;
@@ -50,7 +53,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   void initState() {
     super.initState();
     _store;
-    _controller.addListener(_saveSoon);
+    _controller
+      ..addListener(_saveSoon)
+      ..addListener(_showField);
     // Android may close the app any time after it is out of sight.
     _lifecycle = AppLifecycleListener(onInactive: _save, onPause: _save);
     if (widget.picture case final picture?) {
@@ -69,6 +74,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _settled.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  /// The keys to arrange things are where the field for typing goes.
+  void _showField() {
+    if (_arranging && _controller.wantsToType) {
+      setState(() => _arranging = false);
+    }
   }
 
   void _saveSoon() {
@@ -126,7 +138,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   AppBar _bar(BuildContext context) {
     final l10n = context.l10n;
     return AppBar(
-      toolbarHeight: 72,
+      toolbarHeight: MediaQuery.sizeOf(context).height < _low ? 56 : 72,
       titleSpacing: 0,
       title: TextButton(
         onPressed: () => showMediaPicker(context, _controller),
@@ -166,31 +178,91 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   Widget _body(BuildContext context) {
-    final l10n = context.l10n;
-    final selected = _controller.selected;
     // While typing the label and the text field need all the room.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        children: [
-          Expanded(child: LabelCanvas(controller: _controller)),
-          if (!typing) _Warning(controller: _controller),
-          if (selected != null) ...[
-            if (!typing)
-              _ElementBar(
-                controller: _controller,
-                arranging: _arranging,
-                onArrange: () => setState(() => _arranging = !_arranging),
+      builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        // Too low for one above the other, as on a phone on its side.
+        final beside = height < 360 && constraints.maxWidth >= 560;
+        return Column(
+          children: [
+            Expanded(
+              // One widget for both directions: another one would throw the
+              // text field away, and the keyboard with it.
+              child: Flex(
+                direction: beside ? Axis.horizontal : Axis.vertical,
+                children: [
+                  Expanded(child: LabelCanvas(controller: _controller)),
+                  Flexible(
+                    flex: beside ? 1 : 0,
+                    child: _settings(
+                      context,
+                      typing: typing,
+                      beside: beside,
+                      height: beside
+                          ? double.infinity
+                          : height * (typing ? 0.6 : 0.42),
+                    ),
+                  ),
+                ],
               ),
-            const SizedBox(height: Gap.m),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: constraints.maxHeight * (typing ? 0.6 : 0.42),
+            ),
+            SizedBox(height: typing ? Gap.s : Gap.l),
+            if (!typing) _ToolBar(controller: _controller),
+          ],
+        );
+      },
+    );
+  }
+
+  /// What can be done with the selected element.
+  Widget _settings(
+    BuildContext context, {
+    required bool typing,
+    required bool beside,
+    required double height,
+  }) {
+    final l10n = context.l10n;
+    final selected = _controller.selected;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!typing) _Warning(controller: _controller),
+        if (selected == null)
+          Flexible(
+            flex: beside ? 1 : 0,
+            // Little room while the keyboard is still on its way out.
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(Gap.screen),
+              child: Text(
+                _controller.label.isEmpty
+                    ? l10n.editorEmpty
+                    : l10n.editorNothingSelected,
+                style: context.text.bodyMedium,
+                textAlign: TextAlign.center,
               ),
+            ),
+          )
+        else ...[
+          if (!typing)
+            _ElementBar(
+              controller: _controller,
+              arranging: _arranging,
+              onArrange: () => setState(() => _arranging = !_arranging),
+            ),
+          if (!typing || !beside) const SizedBox(height: Gap.m),
+          Flexible(
+            // What is above goes when the keyboard comes. Without a key the
+            // text field would be made anew then, which closes the keyboard.
+            key: const ValueKey('panel'),
+            flex: beside ? 1 : 0,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: height),
               child: SingleChildScrollView(
                 // Room for the label on the frame of a text field.
                 padding: const EdgeInsets.only(top: Gap.s),
-                child: _arranging && !typing
+                child: _arranging
                     ? ArrangePanel(controller: _controller)
                     : Column(
                         children: [
@@ -201,21 +273,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       ),
               ),
             ),
-          ] else
-            Padding(
-              padding: const EdgeInsets.all(Gap.screen),
-              child: Text(
-                _controller.label.isEmpty
-                    ? l10n.editorEmpty
-                    : l10n.editorNothingSelected,
-                style: context.text.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          SizedBox(height: typing ? Gap.s : Gap.l),
-          if (!typing) _ToolBar(controller: _controller),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

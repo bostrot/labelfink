@@ -33,6 +33,7 @@ class EditorController extends ChangeNotifier {
   bool _gesture = false;
   bool _dragging = false;
   bool _disposed = false;
+  bool _wantsToType = false;
 
   /// Steps of the same kind in a row, such as nudges, count as one.
   String? _lastKind;
@@ -109,10 +110,23 @@ class EditorController extends ChangeNotifier {
     _gesture = false;
     if (!_dragging) _before = null;
     _lastKind = null;
+    _wantsToType = false;
     _selectedId = id;
     if (_dragging && !_hasOpenChange) _before = (label: _label, selected: id);
     notifyListeners();
   }
+
+  /// The keyboard should open for the selected text.
+  bool get wantsToType => _wantsToType;
+
+  /// Asks for the keyboard; the panel of the selected text answers with
+  /// [typingStarts].
+  void type() {
+    _wantsToType = true;
+    notifyListeners();
+  }
+
+  void typingStarts() => _wantsToType = false;
 
   /// Selects the next element, or the one before; for everyone who cannot
   /// tap on the label.

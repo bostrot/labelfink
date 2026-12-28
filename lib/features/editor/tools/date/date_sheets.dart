@@ -168,7 +168,11 @@ class _DateWordsSheetState extends State<DateWordsSheet> {
                 label: name,
                 selected: _field.text.trim() == words,
                 onTap: () {
-                  _field.text = words;
+                  // With a cursor, so that typing can go on.
+                  _field.value = TextEditingValue(
+                    text: words,
+                    selection: TextSelection.collapsed(offset: words.length),
+                  );
                   _change();
                 },
               ),
