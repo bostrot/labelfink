@@ -13,6 +13,40 @@ void main() {
 
   const known = FoundPrinter(id: 'fake-p21', name: 'P21');
 
+  testWidgets('the keyboard stays open while a warning comes and goes', (
+    tester,
+  ) async {
+    final app = await Running.start(
+      tester,
+      settings: (s) => s.copyWith(
+        introDone: true,
+        printer: () => known,
+        language: () => 'en',
+      ),
+    );
+    await until(tester, quickText);
+    await tap(tester, find.byIcon(Icons.cable_rounded));
+    final field = find.byKey(const ValueKey('cable-text'));
+    await tester.tap(field);
+    await wait(tester, 3000);
+    expect(tester.view.viewInsets.bottom, greaterThan(100));
+    final words = tester.widget<TextField>(field);
+    for (final text in [
+      'Living room television and the old video recorder below it',
+      'TV',
+    ]) {
+      // Not `enterText`: that would ask for the keyboard again.
+      words.controller!.text = text;
+      words.onChanged!(text);
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.view.viewInsets.bottom, greaterThan(100), reason: text);
+      }
+    }
+    expect(find.textContaining('very small'), findsNothing);
+    await app.stop(tester);
+  });
+
   for (final (language, theme, text) in [
     ('en', ThemeMode.light, 'Router\nPort 1'),
     ('ar', ThemeMode.dark, 'راوتر\nمنفذ 1'),

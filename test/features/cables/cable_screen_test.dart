@@ -111,6 +111,37 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('the keyboard stays open when the warning comes and goes', (
+    tester,
+  ) async {
+    final app = await harness.pump(tester, at: Routes.cable);
+    await tester.showKeyboard(field);
+    await app.settle(tester, 3);
+    final before = tester.state<EditableTextState>(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+    expect(before.widget.focusNode.hasFocus, isTrue);
+    for (final (text, warns) in [
+      ('Living room television and the old video recorder below it', true),
+      ('TV', false),
+    ]) {
+      // As typed on the open keyboard, without touching the field again.
+      tester.testTextInput.enterText(text);
+      await app.settle(tester, 20);
+      expect(
+        find.textContaining('very small'),
+        warns ? findsOneWidget : findsNothing,
+      );
+      final now = tester.state<EditableTextState>(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+      );
+      expect(now, same(before));
+      expect(now.widget.focusNode.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+    }
+    await app.close(tester);
+  });
+
   testWidgets('says when the letters get too small', (tester) async {
     final app = await harness.pump(tester, at: Routes.cable);
     expect(find.textContaining('very small'), findsNothing);

@@ -103,6 +103,9 @@ codes, dates and numbers follow on every part, in the editor too.
 - **Wrap:** all the way round. The words run along the cable and come back every
   third of the way round, but never closer than 5 mm.
 - **With a tail:** the tail goes round the cable, so the middle is only a fold.
+- **One for each end:** each copy is a pair, in one job, so leaving the app and
+  printing the rest work as for any long job. Questions name a label by its
+  text; when two have the same text, only counting tells them apart.
 - The fold line is on the screen, never in print.
 - Less than 5 mm for a half, or letters below 2 mm type size: the app says so.
   Words never break inside; they get smaller, then they are cut.

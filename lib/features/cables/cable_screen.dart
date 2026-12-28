@@ -164,6 +164,10 @@ class _CableScreenState extends ConsumerState<CableScreen> {
         ? CableWay.flag
         : CableWay.wrap;
     final empty = _design.text.trim().isEmpty;
+    // A phone on its side has no room for more than the text field.
+    final cramped =
+        MediaQuery.viewInsetsOf(context).bottom > 0 &&
+        MediaQuery.sizeOf(context).height < 480;
     const side = EdgeInsets.symmetric(horizontal: Gap.screen);
     return Scaffold(
       appBar: AppBar(
@@ -193,14 +197,27 @@ class _CableScreenState extends ConsumerState<CableScreen> {
                     Gap.screen,
                     Gap.s,
                   ),
-                  child: LabelView(label: _label),
+                  // On its side a phone shows the text field as well.
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height * 0.3,
+                      ),
+                      child: LabelView(label: _label),
+                    ),
+                  ),
                 ),
                 Text(
                   mediaName(l10n, media),
                   textAlign: TextAlign.center,
                   style: context.text.bodySmall,
                 ),
-                if (_trouble != _Trouble.none) _warning(context),
+                // Always a place of its own: the text field below would be made
+                // anew otherwise, which closes the keyboard.
+                if (_trouble == _Trouble.none)
+                  const SizedBox.shrink()
+                else
+                  _warning(context),
                 const SizedBox(height: Gap.l),
                 Padding(
                   padding: side,
@@ -276,20 +293,23 @@ class _CableScreenState extends ConsumerState<CableScreen> {
               ],
             ),
           ),
-          SafeArea(
-            top: false,
-            minimum: const EdgeInsets.all(Gap.screen),
-            child: ReadingWidth(
-              child: KeyButton(
-                key: const ValueKey('cable-print'),
-                tone: KeyTone.main,
-                expand: true,
-                icon: Icons.print_rounded,
-                label: l10n.printAction,
-                onPressed: empty || _trouble == _Trouble.noRoom ? null : _print,
+          if (!cramped)
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.all(Gap.screen),
+              child: ReadingWidth(
+                child: KeyButton(
+                  key: const ValueKey('cable-print'),
+                  tone: KeyTone.main,
+                  expand: true,
+                  icon: Icons.print_rounded,
+                  label: l10n.printAction,
+                  onPressed: empty || _trouble == _Trouble.noRoom
+                      ? null
+                      : _print,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
