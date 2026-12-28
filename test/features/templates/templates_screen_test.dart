@@ -51,7 +51,7 @@ void main() {
     expect(tile('No template found'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear search'));
     await app.settle(tester);
-    await tester.tap(tile('Cables & tech').first);
+    await tester.tap(tile('Cables').first);
     await app.settle(tester);
     expect(tile('Jar'), findsNothing);
     expect(tile('Cable'), findsOneWidget);

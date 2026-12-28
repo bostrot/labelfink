@@ -67,7 +67,7 @@
   "@templatesGroupKitchen": {
     "description": "Group of templates"
   },
-  "templatesGroupCables": "Cables & tech",
+  "templatesGroupCables": "Cables",
   "@templatesGroupCables": {
     "description": "Group of templates"
   },
@@ -394,10 +394,6 @@
   "templatesWithFood": "With food",
   "@templatesWithFood": {
     "description": "Template name; also printed on the label, keep it short"
-  },
-  "templatesGroupAround": "Round the cable",
-  "@templatesGroupAround": {
-    "description": "Group of templates: labels that go round a cable"
   },
   "templatesFlagNetwork": "Network cable",
   "@templatesFlagNetwork": {

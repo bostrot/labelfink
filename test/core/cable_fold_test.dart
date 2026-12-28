@@ -151,6 +151,34 @@ void main() {
     });
   });
 
+  test('words never break, they get smaller or are cut', () async {
+    final renderer = harness.renderer();
+    // How many rows of the first part have ink, in blocks: the lines.
+    Future<int> lines(String text, double mm) async {
+      final fold = CableFold(thicknessMm: mm);
+      final dots = await renderer.render(
+        CableDesign(text: text, fold: fold).draw('a'),
+      );
+      final panel = fold.panelDots(media);
+      var count = 0;
+      var before = false;
+      for (var y = 0; y < 96; y++) {
+        var ink = false;
+        for (var x = 0; x < panel; x++) {
+          ink = ink || dots.isInk(x, y);
+        }
+        if (ink && !before) count++;
+        before = ink;
+      }
+      return count;
+    }
+
+    for (final mm in [4.0, 6.0, 8.0, 9.0, 10.0, 11.0]) {
+      expect(await lines('ROUTER', mm), 1, reason: '$mm');
+      expect(await lines('ROUTER\nPORT', mm), 2, reason: '$mm');
+    }
+  });
+
   test('long text gets too small, short text does not', () async {
     final renderer = harness.renderer();
     Future<double> size(String text) => renderer.letterSize(

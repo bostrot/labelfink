@@ -6,6 +6,7 @@ import 'package:labelfink/features/cables/cable_design.dart';
 import 'package:labelfink/features/cables/cable_drawing.dart';
 import 'package:labelfink/features/cables/cable_screen.dart';
 import 'package:labelfink/features/editor/editor_screen.dart';
+import 'package:labelfink/features/home/home_screen.dart';
 import 'package:labelfink/features/print/print_screen.dart';
 import 'package:labelfink/l10n/l10n.dart';
 import 'package:labelfink/printer/fake_transport.dart';
@@ -54,6 +55,18 @@ void main() {
     // 6 mm: 76 dots for each half.
     expectHalves(dots, 76, turned: false);
     expect(app.store.labels.value.single.title, 'Router Port 1');
+    await app.close(tester);
+  });
+
+  testWidgets('an arrow leads back to the start', (tester) async {
+    final app = await harness.pump(tester, at: Routes.home);
+    for (final open in [find.text('Cable label'), find.text('Show all').last]) {
+      await tap(tester, app, open, 12);
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await app.settle(tester);
+      expect(find.byType(QuickLabel), findsOneWidget);
+    }
     await app.close(tester);
   });
 

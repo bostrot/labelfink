@@ -158,6 +158,7 @@ Future<void> _paintText(
     space,
     rtl,
     context.locale,
+    context.wholeWords,
     context.fonts.fallbackFamilies.join(),
   );
   var done = _done.remove(key);
@@ -364,9 +365,19 @@ class _Setter {
       if (reach.width == 0) continue;
       final letters = canSpaceLetters(word) ? word.runes.length - 1 : 0;
       final room = space.width - letters * style.letterSpacing;
-      limit = math.min(limit, math.max(_smallestWhole - 1, room / reach.width));
+      final double least = context.wholeWords ? 1 : _smallestWhole - 1;
+      limit = math.min(limit, math.max(least, room / reach.width));
     }
     return math.max(_smallest, limit.floor());
+  }
+
+  /// Lines end here. Wider than the box when a word would break otherwise.
+  double lineWidth(double size) {
+    if (!context.wholeWords) return space.width;
+    return _words(text).fold(space.width, (widest, word) {
+      final spacing = word.runes.length * math.max(0, style.letterSpacing);
+      return math.max(widest, _reach(word).width * size + spacing + 1);
+    });
   }
 
   /// Where the ink goes: along the box as chosen, and in its middle.
@@ -502,29 +513,33 @@ class _Block {
   List<_Reach> _lines = const [];
   List<double> _bases = const [];
 
-  TextPainter _layout(int pitch) => TextPainter(
-    text: TextSpan(
-      style: _setter
-          ._look(_size)
-          .copyWith(letterSpacing: _setter.style.letterSpacing),
-      children: _setter._spans,
-    ),
-    // One distance for all lines, whatever fonts they need.
-    strutStyle: StrutStyle(
-      fontFamily: _setter._family,
-      fontSize: _size,
-      height: pitch / _size,
-      forceStrutHeight: true,
-    ),
-    textAlign: switch (_setter.style.align) {
-      InkAlign.start => TextAlign.start,
-      InkAlign.center => TextAlign.center,
-      InkAlign.end => TextAlign.end,
-    },
-    textDirection: _setter.rtl ? TextDirection.rtl : TextDirection.ltr,
-    textScaler: TextScaler.noScaling,
-    locale: ui.Locale(_setter.context.locale),
-  )..layout(minWidth: _setter.space.width, maxWidth: _setter.space.width);
+  TextPainter _layout(int pitch) =>
+      TextPainter(
+        text: TextSpan(
+          style: _setter
+              ._look(_size)
+              .copyWith(letterSpacing: _setter.style.letterSpacing),
+          children: _setter._spans,
+        ),
+        // One distance for all lines, whatever fonts they need.
+        strutStyle: StrutStyle(
+          fontFamily: _setter._family,
+          fontSize: _size,
+          height: pitch / _size,
+          forceStrutHeight: true,
+        ),
+        textAlign: switch (_setter.style.align) {
+          InkAlign.start => TextAlign.start,
+          InkAlign.center => TextAlign.center,
+          InkAlign.end => TextAlign.end,
+        },
+        textDirection: _setter.rtl ? TextDirection.rtl : TextDirection.ltr,
+        textScaler: TextScaler.noScaling,
+        locale: ui.Locale(_setter.context.locale),
+      )..layout(
+        minWidth: _setter.lineWidth(_size),
+        maxWidth: _setter.lineWidth(_size),
+      );
 
   void _measureLines() {
     final text = _setter.text;

@@ -27,7 +27,6 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
   );
 
   const kitchen = TemplateGroup.kitchen;
-  const around = TemplateGroup.around;
   const cables = TemplateGroup.cables;
   const moving = TemplateGroup.moving;
   const office = TemplateGroup.office;
@@ -122,7 +121,7 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
       (s, id) => s.framed(id, 'warnings-gluten-free', t.templatesGlutenFree),
     ),
     make(
-      around,
+      cables,
       'flag-network',
       t.templatesFlagNetwork,
       (s, id) => s.cable(
@@ -134,7 +133,7 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
       long: true,
     ),
     make(
-      around,
+      cables,
       'flag-power',
       t.templatesFlagPower,
       (s, id) => s.cable(
@@ -146,7 +145,7 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
       long: true,
     ),
     make(
-      around,
+      cables,
       'flag-charger',
       t.templatesFlagCharger,
       (s, id) => s.cable(
@@ -158,14 +157,14 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
       long: true,
     ),
     make(
-      around,
+      cables,
       'flag-monitor',
       t.templatesFlagMonitor,
       (s, id) => s.cable(id, 'cables-monitor', 'HDMI 1', const CableFold()),
       long: true,
     ),
     make(
-      around,
+      cables,
       'flag-ends',
       t.templatesFlagEnds,
       (s, id) => s.cable(
@@ -177,7 +176,7 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
       long: true,
     ),
     make(
-      around,
+      cables,
       'wrap-network',
       t.templatesWrapNetwork,
       (s, id) => s.cable(

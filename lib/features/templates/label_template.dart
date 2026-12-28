@@ -7,7 +7,6 @@ import '../../l10n/l10n.dart';
 /// Sections of the template screen, in this order.
 enum TemplateGroup {
   kitchen,
-  around,
   cables,
   moving,
   office,
@@ -17,7 +16,6 @@ enum TemplateGroup {
 
   String name(AppL10n l10n) => switch (this) {
     kitchen => l10n.templatesGroupKitchen,
-    around => l10n.templatesGroupAround,
     cables => l10n.templatesGroupCables,
     moving => l10n.templatesGroupMoving,
     office => l10n.templatesGroupOffice,

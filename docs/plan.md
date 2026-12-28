@@ -105,6 +105,7 @@ codes, dates and numbers follow on every part, in the editor too.
 - **With a tail:** the tail goes round the cable, so the middle is only a fold.
 - The fold line is on the screen, never in print.
 - Less than 5 mm for a half, or letters below 2 mm type size: the app says so.
+  Words never break inside; they get smaller, then they are cut.
 - Usual thicknesses: phone charger 4 mm, network 6 mm, power cord 7 mm.
 
 ## Motifs and fonts
