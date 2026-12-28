@@ -71,6 +71,7 @@ class _TextPanelState extends State<_TextPanel> {
   void initState() {
     super.initState();
     _focus.addListener(_focusChanged);
+    _typeIfAsked();
   }
 
   @override
@@ -89,6 +90,22 @@ class _TextPanelState extends State<_TextPanel> {
         selection: TextSelection.collapsed(offset: text.length),
       );
     }
+    _typeIfAsked();
+  }
+
+  /// After a tap on the text on the label.
+  void _typeIfAsked() {
+    final controller = widget.controller;
+    if (!controller.wantsToType) return;
+    controller.typingStarts();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _field.selection = TextSelection.collapsed(offset: _field.text.length);
+      // Also when the cursor is still there but the keyboard was put away.
+      final field = _focus.context
+          ?.findAncestorStateOfType<EditableTextState>();
+      field == null ? _focus.requestFocus() : field.requestKeyboard();
+    });
   }
 
   void _focusChanged() {

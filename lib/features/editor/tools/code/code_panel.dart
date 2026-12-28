@@ -81,9 +81,15 @@ class _CodePanelState extends State<CodePanel> {
     _hidden = content is WifiContent && content.hidden;
     for (final (index, field) in [_first, _second, _third].indexed) {
       final text = index < fields.length ? fields[index] : '';
-      if (field.text != text) field.text = text;
+      if (field.text != text) field.value = _atEnd(text);
     }
   }
+
+  /// With a cursor, so that typing can go on after undo.
+  static TextEditingValue _atEnd(String text) => TextEditingValue(
+    text: text,
+    selection: TextSelection.collapsed(offset: text.length),
+  );
 
   void _changed() {
     _data = _isQr
