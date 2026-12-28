@@ -20,19 +20,21 @@ class MotifTool extends EditorTool {
   @override
   bool handles(LabelElement element) => element is MotifElement;
 
-  Future<String?> _pick(BuildContext context) => showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (context) => FractionallySizedBox(
-      heightFactor: 0.9,
-      child: MotifBrowser(onPick: (id) => context.pop(id)),
-    ),
-  );
+  /// The id of the motif the user takes.
+  static Future<String?> pick(BuildContext context) =>
+      showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (context) => FractionallySizedBox(
+          heightFactor: 0.9,
+          child: MotifBrowser(onPick: (id) => context.pop(id)),
+        ),
+      );
 
   @override
   Future<void> add(BuildContext context, EditorController controller) async {
-    final motif = await _pick(context);
+    final motif = await pick(context);
     if (motif == null) return;
     controller.add(
       MotifElement(
@@ -53,7 +55,7 @@ class MotifTool extends EditorTool {
       icon: icon,
       label: context.l10n.editorOtherMotif,
       onPressed: () async {
-        final motif = await _pick(context);
+        final motif = await pick(context);
         if (motif == null) return;
         controller.update(
           MotifElement(id: element.id, box: element.box, motifId: motif),

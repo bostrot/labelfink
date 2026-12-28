@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/render/in_sight.dart';
 import '../core/storage/label_check.dart';
 import '../app/providers.dart';
+import '../core/model/cable_fold.dart';
 import '../core/model/label_document.dart';
 import '../core/model/label_element.dart';
 import '../core/model/label_media.dart';
@@ -29,8 +31,7 @@ class LabelView extends ConsumerStatefulWidget {
   final LabelDocument label;
   final String? semanticLabel;
 
-  /// Marks the strips the print head does not reach, and the tail of a cable
-  /// label.
+  /// Marks the strips the print head does not reach.
   final bool showUnprintable;
 
   /// Id of the element a finger is moving. Only this one is drawn again for
@@ -84,7 +85,10 @@ class _LabelViewState extends ConsumerState<LabelView> {
       final label = _next!;
       _next = null;
       final renderer = ref.read(rendererProvider);
-      final index = label.elements.indexWhere((e) => e.id == widget.inHand);
+      // On a cable label the copies move the other way: draw all of it.
+      final index = label.cable != null
+          ? -1
+          : label.elements.indexWhere((e) => e.id == widget.inHand);
       List<_Layer> layers;
       if (index < 0) {
         _hand?.dispose();
@@ -111,6 +115,15 @@ class _LabelViewState extends ConsumerState<LabelView> {
       });
     }
     _working = false;
+  }
+
+  /// How wide the empty middle is on screen; null when nothing is folded.
+  static double? _fold(LabelDocument label, double perMm) {
+    final media = label.media;
+    final cable = label.cable ?? const CableFold();
+    if (label.cable == null && media.tailMm == 0) return null;
+    if (cable.styleOn(media) != CableStyle.flag) return null;
+    return math.min(cable.emptyMm(media), media.lengthMm) * perMm;
   }
 
   static void _free(List<_Layer> layers) {
@@ -167,7 +180,8 @@ class _LabelViewState extends ConsumerState<LabelView> {
                   paper,
                   edge < 0 ? 0 : edge,
                   widget.showUnprintable ? colors.teal : null,
-                  widget.showUnprintable ? media.tailMm * perMm : 0,
+                  _fold(widget.label, perMm),
+                  colors.teal,
                 ),
               ),
             );
@@ -321,15 +335,24 @@ class _Hand {
 }
 
 class _DotPainter extends CustomPainter {
-  _DotPainter(this.layers, this.paper, this.edge, this.guide, this.tail);
+  _DotPainter(
+    this.layers,
+    this.paper,
+    this.edge,
+    this.guide,
+    this.fold,
+    this.foldColor,
+  );
 
   final List<_Layer> layers;
   final Color paper;
   final double edge;
   final Color? guide;
 
-  /// Width of the part of a cable label that stays empty.
-  final double tail;
+  /// Width of the empty middle of a label that gets folded. Only on the
+  /// screen, never in print.
+  final double? fold;
+  final Color foldColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -345,15 +368,18 @@ class _DotPainter extends CustomPainter {
           }
         }
       }
-      if (tail > 0) {
-        final start = size.width - tail;
-        canvas.drawRect(
-          Rect.fromLTRB(start, 0, size.width, size.height),
-          Paint()..color = guide!.withValues(alpha: 0.12),
-        );
-        for (var y = 2.0; y < size.height - 2; y += 8) {
-          canvas.drawLine(Offset(start, y), Offset(start, y + 4), paint);
-        }
+    }
+    if (fold case final fold?) {
+      final middle = size.width / 2;
+      canvas.drawRect(
+        Rect.fromLTRB(middle - fold / 2, 0, middle + fold / 2, size.height),
+        Paint()..color = foldColor.withValues(alpha: 0.05),
+      );
+      final paint = Paint()
+        ..color = foldColor.withValues(alpha: 0.7)
+        ..strokeWidth = 1;
+      for (var y = 2.0; y < size.height - 2; y += 6) {
+        canvas.drawLine(Offset(middle, y), Offset(middle, y + 3), paint);
       }
     }
     if (layers.isEmpty) return;
@@ -387,5 +413,6 @@ class _DotPainter extends CustomPainter {
       old.paper != paper ||
       old.edge != edge ||
       old.guide != guide ||
-      old.tail != tail;
+      old.fold != fold ||
+      old.foldColor != foldColor;
 }

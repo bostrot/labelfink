@@ -1,0 +1,102 @@
+{
+  "cablesTitle": "Cable label",
+  "@cablesTitle": {
+    "description": "Title of the screen for a cable label"
+  },
+  "cablesText": "Text",
+  "@cablesText": {
+    "description": "Text field: the words on the label"
+  },
+  "cablesNoMotif": "No picture",
+  "@cablesNoMotif": {
+    "description": "Choice: no picture on the label"
+  },
+  "cablesThickness": "How thick is the cable?",
+  "@cablesThickness": {
+    "description": "Heading: how thick the cable is"
+  },
+  "cablesThin": "Phone charger",
+  "@cablesThin": {
+    "description": "Choice: a thin cable like that of a phone charger"
+  },
+  "cablesNetwork": "Network",
+  "@cablesNetwork": {
+    "description": "Choice: as thick as a network cable"
+  },
+  "cablesPower": "Power cord",
+  "@cablesPower": {
+    "description": "Choice: as thick as a power cord"
+  },
+  "cablesMillimetres": "Millimetres",
+  "@cablesMillimetres": {
+    "description": "Row with a number: thickness of the cable in millimetres"
+  },
+  "cablesThinner": "Thinner",
+  "@cablesThinner": {
+    "description": "Button: one millimetre less"
+  },
+  "cablesThicker": "Thicker",
+  "@cablesThicker": {
+    "description": "Button: one millimetre more"
+  },
+  "cablesHow": "How it sticks",
+  "@cablesHow": {
+    "description": "Heading: how the label goes on the cable"
+  },
+  "cablesFlag": "Flag",
+  "@cablesFlag": {
+    "description": "Choice: folded round the cable, sticks out like a flag"
+  },
+  "cablesWrap": "Wrap round",
+  "@cablesWrap": {
+    "description": "Choice: the label goes all the way round the cable"
+  },
+  "cablesFlagHow": "Lay the empty middle on the cable. Fold, and press both ends together.",
+  "@cablesFlagHow": {
+    "description": "Below the drawing of a flag"
+  },
+  "cablesTailHow": "Put the tail round the cable. Then fold the label on the line.",
+  "@cablesTailHow": {
+    "description": "Below the drawing of a label with a tail"
+  },
+  "cablesWrapHow": "Wind the label round the cable. The words repeat on every side.",
+  "@cablesWrapHow": {
+    "description": "Below the drawing of a wrapped label"
+  },
+  "cablesBothEnds": "One for each end",
+  "@cablesBothEnds": {
+    "description": "Switch: print one label for each end of the cable"
+  },
+  "cablesBothEndsHint": "Prints two labels",
+  "@cablesBothEndsHint": {
+    "description": "Below the switch for both ends"
+  },
+  "cablesOtherText": "Text at the other end",
+  "@cablesOtherText": {
+    "description": "Text field: words for the other end of the cable"
+  },
+  "cablesOtherHint": "Empty: the same text",
+  "@cablesOtherHint": {
+    "description": "Below the text field for the other end"
+  },
+  "cablesTurnBack": "Turn the back",
+  "@cablesTurnBack": {
+    "description": "Switch: the second half of the label stands on its head"
+  },
+  "cablesTurnBackHint": "To read it when the flag is tipped over",
+  "@cablesTurnBackHint": {
+    "description": "Below that switch"
+  },
+  "cablesNoRoom": "Too little room for text on this cable. Wrap the label round it, or use a longer one.",
+  "@cablesNoRoom": {
+    "description": "Warning: the cable is too thick for this label as a flag"
+  },
+  "cablesTooLong": "The letters get very small. Use fewer words or no picture.",
+  "@cablesTooLong": {
+    "description": "Warning: the letters get too small"
+  },
+  "cablesTooShort": "The label does not reach all the way round this cable.",
+  "@cablesTooShort": {
+    "description": "Note: a wrapped label does not reach all the way round a thick cable"
+  }
+}

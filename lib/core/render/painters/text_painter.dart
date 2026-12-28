@@ -19,6 +19,25 @@ class InkTextPainter implements ElementPainter<TextElement> {
   /// its box.
   static const double largestSize = 400;
 
+  /// The font size [element] gets in its box.
+  static Future<double> letterSize(
+    TextElement element,
+    RenderContext context,
+  ) async {
+    final TextElement(:text, :style, :box) = element;
+    await context.fonts.ensureLoaded(style.fontId, text: text);
+    final inset = style.invert ? 2 * _invertInset : 0.0;
+    final space = ui.Size(
+      (box.width - inset).floorToDouble(),
+      (box.height - inset).floorToDouble(),
+    );
+    if (space.width < 1 || space.height < 1) return 0;
+    final rtl = isRtlText(text) ?? false;
+    final (block, _) = await _Setter(text, style, space, rtl, context).set();
+    block.dispose();
+    return block._size;
+  }
+
   @override
   Future<void> paint(
     ui.Canvas canvas,

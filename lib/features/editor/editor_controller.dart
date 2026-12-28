@@ -55,7 +55,7 @@ class EditorController extends ChangeNotifier {
 
   LabelElement? get selected => _find(_selectedId);
 
-  Rect get area => printableArea(_label.media);
+  Rect get area => printableArea(_label.media, _label.cable);
 
   LabelElement? _find(String? id) {
     for (final element in _label.elements) {
@@ -64,7 +64,8 @@ class EditorController extends ChangeNotifier {
     return null;
   }
 
-  Fit fit(LabelElement element) => fitOf(element.box, _label.media);
+  Fit fit(LabelElement element) =>
+      fitOf(element.box, _label.media, _label.cable);
 
   /// The first element that will not be printed whole.
   LabelElement? get firstOutside {
@@ -203,7 +204,7 @@ class EditorController extends ChangeNotifier {
     if (element == null) return;
     final box = element.box;
     final bounds = boundsOf(box);
-    final safe = safeArea(_label.media);
+    final safe = safeArea(_label.media, _label.cable);
     ElementBox by(double dx, double dy) =>
         onWholeDots(shifted(box, Offset(dx, dy)));
     _place(element, switch (to) {
@@ -219,7 +220,7 @@ class EditorController extends ChangeNotifier {
 
   ElementBox _filled(LabelElement element) {
     final box = element.box;
-    final room = safeArea(_label.media).deflateY(4);
+    final room = safeArea(_label.media, _label.cable).deflateY(4);
     final middle = shifted(box, room.center - Offset(box.centerX, box.centerY));
     if (keepsRatio(element) || !isUpright(box)) {
       final bounds = boundsOf(box);
@@ -291,7 +292,7 @@ class EditorController extends ChangeNotifier {
   ElementBox turnedTo(ElementBox from, double degrees) {
     final turned = from.copyWith(turns: (degrees % 360 + 360) % 360);
     // Something wider than the label on purpose stays as it is.
-    if (fitOf(from, _label.media) == Fit.outside) return turned;
+    if (fitOf(from, _label.media, _label.cable) == Fit.outside) return turned;
     return onWholeDots(fittedInto(turned, area));
   }
 
@@ -314,7 +315,7 @@ class EditorController extends ChangeNotifier {
     }
 
     bool fits(double w, double h) =>
-        fitOf(sized(w, h), _label.media) != Fit.outside;
+        fitOf(sized(w, h), _label.media, _label.cable) != Fit.outside;
     final free = !fits(box.width, box.height);
 
     /// How far to go from the old size (0) to the wanted one (1).
@@ -352,7 +353,7 @@ class EditorController extends ChangeNotifier {
       h = high(reach((way) => fits(w, high(way))));
     }
     var next = sized(w.roundToDouble(), h.roundToDouble());
-    if (!free && fitOf(next, _label.media) == Fit.outside) {
+    if (!free && fitOf(next, _label.media, _label.cable) == Fit.outside) {
       next = sized(w.floorToDouble(), h.floorToDouble());
     }
     return isUpright(box) ? onWholeDots(next) : next;
@@ -364,7 +365,9 @@ class EditorController extends ChangeNotifier {
     if (element == null) return;
     _place(
       element,
-      onWholeDots(fittedInto(element.box, safeArea(_label.media))),
+      onWholeDots(
+        fittedInto(element.box, safeArea(_label.media, _label.cable)),
+      ),
     );
   }
 
@@ -384,8 +387,8 @@ class EditorController extends ChangeNotifier {
   }
 
   static LabelDocument _onPaper(LabelDocument label, LabelMedia media) {
-    final oldSafe = safeArea(label.media);
-    final newSafe = safeArea(media);
+    final oldSafe = safeArea(label.media, label.cable);
+    final newSafe = safeArea(media, label.cable);
     bool fills(LabelElement element) {
       final bounds = boundsOf(element.box);
       return !keepsRatio(element) &&

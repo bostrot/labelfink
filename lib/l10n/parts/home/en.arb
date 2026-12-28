@@ -22,5 +22,9 @@
   "homeTemplates": "Templates",
   "@homeTemplates": {
     "description": "Heading: ready-made labels"
+  },
+  "homeCable": "Cable label",
+  "@homeCable": {
+    "description": "Button: opens a new label for a cable"
   }
 }

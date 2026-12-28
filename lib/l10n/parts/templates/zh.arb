@@ -97,5 +97,15 @@
   "templatesUseBy": "有效期至",
   "templatesAllergy": "过敏",
   "templatesKeepAway": "远离儿童",
-  "templatesWithFood": "随餐服用"
+  "templatesWithFood": "随餐服用",
+  "templatesGroupAround": "绕在线缆上",
+  "templatesFlagNetwork": "网线",
+  "templatesFlagPower": "电源线",
+  "templatesFlagPowerText": "电视",
+  "templatesFlagCharger": "充电线",
+  "templatesFlagChargerText": "手机",
+  "templatesFlagMonitor": "显示器线",
+  "templatesFlagEnds": "两端",
+  "templatesFlagEndsText": "书桌",
+  "templatesWrapNetwork": "环绕"
 }

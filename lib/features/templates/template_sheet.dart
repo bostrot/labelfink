@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import '../../core/model/cable_fold.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_element.dart';
 import '../../core/model/label_media.dart';
+import '../cables/cable_design.dart';
 import '../editor/geometry.dart';
 
 /// The few layouts all templates share. They follow the length of the label;
@@ -247,6 +249,16 @@ class TemplateSheet {
     ),
     _text(text, _box(0, 40, _width, 52), align: InkAlign.center),
   ]);
+
+  /// Goes round a cable; the words are there more than once.
+  LabelDocument cable(String id, String? motif, String text, CableFold fold) =>
+      CableDesign(
+        text: text,
+        motif: motif,
+        fold: fold,
+        media: media,
+        mirrored: mirrored,
+      ).draw(id).copyWith(name: name);
 
   /// Lines of the same size.
   LabelDocument lines(String id, String text) =>

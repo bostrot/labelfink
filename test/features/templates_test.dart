@@ -123,18 +123,20 @@ void main() {
         expect(dots.width, 320);
         for (final element in label.elements) {
           if (element is FrameElement) continue;
-          final box = element.box;
+          final box = boundsOf(element.box);
           var ink = 0;
-          for (var y = box.y.ceil(); y < box.y + box.height; y++) {
-            for (var x = box.x.ceil(); x < box.x + box.width; x++) {
+          for (var y = box.top.ceil(); y < box.bottom; y++) {
+            for (var x = box.left.ceil(); x < box.right; x++) {
               ink += dots.dots[y * dots.width + x];
             }
           }
           expect(ink, greaterThan(60), reason: '${template.id} ${element.id}');
         }
-        // A left and a right end that may be cut off stay empty.
+        // A left and a right end that may be cut off stay empty. Round a cable
+        // there is little room, so it is less there.
+        final end = label.cable == null ? 8 : 4;
         for (var y = 0; y < dots.height; y++) {
-          for (var x = 0; x < 8; x++) {
+          for (var x = 0; x < end; x++) {
             expect(dots.dots[y * 320 + x], 0, reason: template.id);
             expect(dots.dots[y * 320 + 319 - x], 0, reason: template.id);
           }
@@ -158,7 +160,7 @@ void _expectInside(LabelDocument label, String where) {
   ];
   for (final element in label.elements) {
     expect(
-      fitOf(element.box, label.media),
+      fitOf(element.box, label.media, label.cable),
       Fit.inside,
       reason: '$where ${element.id}',
     );

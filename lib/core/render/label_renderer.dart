@@ -18,6 +18,9 @@ import 'painters/text_painter.dart';
 abstract interface class LabelRenderer {
   /// The result is [LabelMedia.dotsX] by [LabelMedia.dotsY] dots.
   Future<MonoBitmap> render(LabelDocument label, {DateTime? today});
+
+  /// The font size in dots a text gets in its box.
+  Future<double> letterSize(TextElement element);
 }
 
 /// What the painters may use.
@@ -63,17 +66,23 @@ class InkLabelRenderer implements LabelRenderer {
   /// A dot is black when at least this much of it is covered.
   static const double inkThreshold = 0.45;
 
+  RenderContext _context(DateTime? today) => RenderContext(
+    fonts: fonts,
+    motifs: motifs,
+    readImage: readImage,
+    today: today ?? DateTime.now(),
+    locale: locale,
+  );
+
+  @override
+  Future<double> letterSize(TextElement element) =>
+      InkTextPainter.letterSize(element, _context(null));
+
   @override
   Future<MonoBitmap> render(LabelDocument label, {DateTime? today}) async {
     final width = label.media.dotsX;
     final height = label.media.dotsY;
-    final context = RenderContext(
-      fonts: fonts,
-      motifs: motifs,
-      readImage: readImage,
-      today: today ?? DateTime.now(),
-      locale: locale,
-    );
+    final context = _context(today);
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder)..drawColor(paperColor, ui.BlendMode.src);
     for (final element in label.elements) {
@@ -103,6 +112,6 @@ class InkLabelRenderer implements LabelRenderer {
     for (var i = 0; i < width * height; i++) {
       if (data!.getUint8(i * 4) < limit) bitmap.dots[i] = 1;
     }
-    return bitmap;
+    return label.cable?.arrange(bitmap, label.media) ?? bitmap;
   }
 }

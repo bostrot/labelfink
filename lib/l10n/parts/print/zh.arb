@@ -22,5 +22,6 @@
   "printAnyway": "仍然打印",
   "printNumber": "给标签编号",
   "printNumberFrom": "起始编号",
-  "printNumberRange": "从“{first}”到“{last}”"
+  "printNumberRange": "从“{first}”到“{last}”",
+  "printCables": "线缆数，每根 2 张"
 }

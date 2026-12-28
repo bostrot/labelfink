@@ -1,11 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
-import '../../app/routes.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_media.dart';
 import '../../design/colors.dart';
@@ -13,6 +12,7 @@ import '../../design/keys.dart';
 import '../../design/label_view.dart';
 import '../../design/pieces.dart';
 import '../../l10n/l10n.dart';
+import '../cables/open_label.dart';
 import '../editor/geometry.dart';
 import '../editor/media_picker.dart';
 import '../home/new_label.dart';
@@ -68,10 +68,8 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
   }
 
   // Without the name of the template: the words the user types become it.
-  void _open(LabelDocument label) => context.push(
-    Routes.editor,
-    extra: label.copyWith(id: newLabelId(), name: ''),
-  );
+  void _open(LabelDocument label) =>
+      unawaited(openLabel(context, label.copyWith(id: newLabelId(), name: '')));
 
   @override
   Widget build(BuildContext context) {

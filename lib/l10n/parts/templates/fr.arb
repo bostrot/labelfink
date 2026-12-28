@@ -97,5 +97,15 @@
   "templatesUseBy": "À utiliser avant",
   "templatesAllergy": "Allergie",
   "templatesKeepAway": "Loin des enfants",
-  "templatesWithFood": "Pendant le repas"
+  "templatesWithFood": "Pendant le repas",
+  "templatesGroupAround": "Autour du câble",
+  "templatesFlagNetwork": "Câble réseau",
+  "templatesFlagPower": "Cordon secteur",
+  "templatesFlagPowerText": "TV",
+  "templatesFlagCharger": "Câble de charge",
+  "templatesFlagChargerText": "Mobile",
+  "templatesFlagMonitor": "Câble d’écran",
+  "templatesFlagEnds": "De et vers",
+  "templatesFlagEndsText": "Bureau",
+  "templatesWrapNetwork": "Enroulée"
 }

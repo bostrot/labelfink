@@ -380,6 +380,17 @@ class _MotifSheet extends ConsumerWidget {
   }
 }
 
+/// Only the picture, as black as it prints.
+class MotifPicture extends StatelessWidget {
+  const MotifPicture(this.motif, {super.key});
+
+  final Motif motif;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _MotifPainter(motif));
+}
+
 class _MotifPainter extends CustomPainter {
   const _MotifPainter(this.motif);
 

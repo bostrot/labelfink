@@ -22,5 +22,6 @@
   "printAnyway": "اطبع على أي حال",
   "printNumber": "ترقيم الملصقات",
   "printNumberFrom": "الرقم الأول",
-  "printNumberRange": "من «{first}» إلى «{last}»"
+  "printNumberRange": "من «{first}» إلى «{last}»",
+  "printCables": "كابلات، ملصقان لكل منها"
 }

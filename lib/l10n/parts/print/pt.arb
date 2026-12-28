@@ -22,5 +22,6 @@
   "printAnyway": "Imprimir mesmo assim",
   "printNumber": "Numerar as etiquetas",
   "printNumberFrom": "Primeiro número",
-  "printNumberRange": "De “{first}” a “{last}”"
+  "printNumberRange": "De “{first}” a “{last}”",
+  "printCables": "Cabos, 2 etiquetas cada"
 }

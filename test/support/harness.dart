@@ -83,6 +83,7 @@ class Harness {
     );
     final fake = transport ?? FakeTransport();
     final store = MemoryLabelStore(labels);
+    final watched = _WatchedFonts(rootBundle, fonts.everything);
     final app = ProviderScope(
       overrides: [
         settingsStoreProvider.overrideWithValue(settings),
@@ -90,9 +91,7 @@ class Harness {
         motifCatalogProvider.overrideWithValue(motifs),
         // A new one each time: it remembers futures, and those belong to the
         // clock of the test that made them.
-        fontCatalogProvider.overrideWithValue(
-          FontCatalog(rootBundle, fonts.everything),
-        ),
+        fontCatalogProvider.overrideWithValue(watched),
         restStoreProvider.overrideWithValue(rests),
         jobDrawingProvider.overrideWithValue(JobDrawing(now: now)),
         printerTransportProvider.overrideWithValue(fake),
@@ -100,18 +99,19 @@ class Harness {
       child: LabelfinkApp(initialLocation: at),
     );
     await tester.pumpWidget(wrap == null ? app : wrap(app));
-    final running = TestApp._(fake, store, settings);
+    final running = TestApp._(fake, store, settings, watched);
     await running.settle(tester);
     return running;
   }
 }
 
 class TestApp {
-  TestApp._(this.printer, this.store, this.settings);
+  TestApp._(this.printer, this.store, this.settings, this._fonts);
 
   final FakeTransport printer;
   final MemoryLabelStore store;
   final SettingsStore settings;
+  final _WatchedFonts _fonts;
 
   /// Labels are drawn in real time, everything else in test time: let both
   /// move on.
@@ -135,6 +135,29 @@ class TestApp {
   /// Ends the timers of the printer; the last line of every test.
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
+    // Flutter shows a text of its own after a test, and a font that arrives
+    // there makes the test fail.
+    for (var i = 0, quiet = 0; i < 400 && quiet < 2; i++) {
+      quiet = _fonts.loading == 0 ? quiet + 1 : 0;
+      await settle(tester, 1);
+    }
     await tester.pump(const Duration(minutes: 5));
+  }
+}
+
+/// Knows whether fonts are still on their way.
+class _WatchedFonts extends FontCatalog {
+  _WatchedFonts(super.bundle, super.fonts);
+
+  int loading = 0;
+
+  @override
+  Future<void> ensureLoaded(String id, {String text = ''}) async {
+    loading++;
+    try {
+      await super.ensureLoaded(id, text: text);
+    } finally {
+      loading--;
+    }
   }
 }

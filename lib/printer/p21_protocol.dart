@@ -170,7 +170,11 @@ abstract final class P21Protocol {
     final format = block[3] >> 4;
     // Old tags keep the width one byte earlier and 15 in the last one.
     final realWidth = format == 0 && block[12] != 0 ? block[12] : width;
+    // The one roll of cable labels in the public list of rolls. Its tag does
+    // not say "cable", only its number tells.
+    final flag = block[3] == 0x22 && block[4] == 0x47 && length == 75;
     final kind = switch (block[7] & 0x0f) {
+      _ when flag => MediaKind.cable,
       0 => MediaKind.continuous,
       2 => MediaKind.blackMark,
       _ => MediaKind.gapped,
@@ -182,7 +186,9 @@ abstract final class P21Protocol {
         lengthMm: length.toDouble(),
         gapMm: kind == MediaKind.continuous ? 0 : 5,
         kind: kind,
+        tailMm: flag ? 47 : 0,
         color: switch (block[4]) {
+          _ when flag => MediaColor.white,
           2 => MediaColor.transparent,
           3 => MediaColor.white,
           4 => MediaColor.pink,

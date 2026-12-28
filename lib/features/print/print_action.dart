@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/model/label_document.dart';
+import '../../core/model/label_element.dart';
 import '../../core/model/label_media.dart';
 import '../../core/render/mono_bitmap.dart';
 import '../../core/storage/label_store.dart';
@@ -17,7 +18,8 @@ import 'numbering.dart';
 /// Renders and prints [label], then remembers it among the recent ones.
 /// Returns how many labels came out; throws [PrintException].
 ///
-/// With [firstNumber] the copies count up from there, see [Numbering].
+/// With [firstNumber] the copies count up from there, see [Numbering]. Of a
+/// label for both ends of a cable each copy is a pair.
 Future<int> printLabel(
   WidgetRef ref,
   LabelDocument label, {
@@ -31,10 +33,11 @@ Future<int> printLabel(
   final store = ref.read(labelStoreProvider);
   final renderer = ref.read(rendererProvider);
   final dark = density ?? ref.read(settingsProvider).density;
-  final numbering = firstNumber == null ? null : Numbering.of(label);
+  final ends = label.ends;
+  final counts = firstNumber != null && Numbering.of(label) != null;
   final drawing = ref.read(jobDrawingProvider);
   final PrintJob job;
-  if (numbering == null) {
+  if (!counts && ends.length == 1) {
     job = PrintJob(
       bitmap: await drawing.run((look) async {
         final page = await renderer.render(label);
@@ -48,13 +51,22 @@ Future<int> printLabel(
       label: label,
     );
   } else {
+    final all = [
+      for (var i = 0; i < copies; i++)
+        for (final end in ends)
+          if ((counts ? Numbering.of(end) : null) case final numbering?)
+            (
+              numbering.apply(end, firstNumber! + i),
+              numbering.name(firstNumber + i),
+            )
+          else
+            (end, _words(end)),
+    ];
     // All of them before the first one prints: nothing can fail half-way.
     final pages = await drawing.run((look) async {
       final pages = <MonoBitmap>[];
-      for (var i = 0; i < copies; i++) {
-        pages.add(
-          await renderer.render(numbering.apply(label, firstNumber! + i)),
-        );
+      for (final (page, _) in all) {
+        pages.add(await renderer.render(page));
         look();
       }
       return pages;
@@ -65,13 +77,22 @@ Future<int> printLabel(
       density: dark,
       anyRoll: anyRoll,
       label: label,
-      names: [
-        for (var i = 0; i < copies; i++) numbering.name(firstNumber! + i),
-      ],
+      names: _tellApart([for (final (_, name) in all) name]),
     );
   }
   return _send(service, store, job, label);
 }
+
+/// The first text of [label] on one line: what differs between two ends.
+String _words(LabelDocument label) => label.elements
+    .whereType<TextElement>()
+    .map((element) => element.text.trim().replaceAll(RegExp(r'\s+'), ' '))
+    .firstWhere((text) => text.isNotEmpty, orElse: () => '');
+
+/// Names are for questions such as "Did it come out?". Null when two are the
+/// same, as with several pairs for a cable: then only counting labels helps.
+List<String>? _tellApart(List<String> names) =>
+    names.contains('') || names.toSet().length < names.length ? null : names;
 
 /// Prints what is left of a job that ended early, from label [start] on,
 /// counted from 0.

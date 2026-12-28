@@ -49,6 +49,9 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   PrintOutcome? _seen;
   bool _sending = false;
 
+  /// One label, or one for each end of a cable.
+  late final int _ends = widget.label.ends.length;
+
   /// The last tap on Print came to nothing, see [PrintFailure.left].
   PrintException? _left;
 
@@ -242,6 +245,21 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                   ),
                   child: LabelView(label: _shown),
                 ),
+                if (_shown.ends case [_, final other])
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Gap.screen,
+                      Gap.s,
+                      Gap.screen,
+                      Gap.s,
+                    ),
+                    child: LabelView(
+                      label: _numbered
+                          ? Numbering.of(other)?.apply(other, _firstNumber) ??
+                                other
+                          : other,
+                    ),
+                  ),
                 Text(
                   mediaName(l10n, widget.label.media),
                   textAlign: TextAlign.center,
@@ -384,7 +402,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                           icon: Icons.print_rounded,
                           label: wrongRoll
                               ? l10n.printAnyway
-                              : l10n.printCount(_copies),
+                              : l10n.printCount(_copies * _ends),
                           onPressed: () => _print(anyRoll: wrongRoll),
                         ),
                       ],
@@ -490,7 +508,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
         Semantics(
           container: true,
           child: SheetRow(
-            title: l10n.printCopies,
+            title: _ends > 1 ? l10n.printCables : l10n.printCopies,
             trailing: CountStepper(
               value: _copies,
               lessLabel: l10n.printFewer,

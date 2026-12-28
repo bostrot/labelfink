@@ -52,7 +52,7 @@ class ImageTool extends EditorTool {
   }
 
   static void _place(EditorController controller, _Picked picked) {
-    final area = safeArea(controller.label.media);
+    final area = safeArea(controller.label.media, controller.label.cable);
     final (width, height) = printedSize(picked.size, area.size);
     controller.add(
       ImageElement(
@@ -116,7 +116,10 @@ class ImageTool extends EditorTool {
     MaterialPageRoute<CropResult>(
       builder: (_) => CropScreen(
         bytes: bytes,
-        labelSize: safeArea(controller.label.media).size,
+        labelSize: safeArea(
+          controller.label.media,
+          controller.label.cable,
+        ).size,
         look: look,
       ),
     ),

@@ -25,6 +25,7 @@ void main() {
     Routes.connect,
     Routes.print,
     Routes.editor,
+    Routes.cable,
     Routes.licenses,
   ];
 

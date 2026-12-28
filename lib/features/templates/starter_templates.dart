@@ -1,6 +1,8 @@
+import '../../core/model/cable_fold.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_media.dart';
 import '../../l10n/l10n.dart';
+import '../home/new_label.dart';
 import 'label_template.dart';
 import 'template_sheet.dart';
 
@@ -25,6 +27,7 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
   );
 
   const kitchen = TemplateGroup.kitchen;
+  const around = TemplateGroup.around;
   const cables = TemplateGroup.cables;
   const moving = TemplateGroup.moving;
   const office = TemplateGroup.office;
@@ -117,6 +120,72 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
       'gluten-free',
       t.templatesGlutenFree,
       (s, id) => s.framed(id, 'warnings-gluten-free', t.templatesGlutenFree),
+    ),
+    make(
+      around,
+      'flag-network',
+      t.templatesFlagNetwork,
+      (s, id) => s.cable(
+        id,
+        'cables-network',
+        t.templatesCableText,
+        const CableFold(),
+      ),
+      long: true,
+    ),
+    make(
+      around,
+      'flag-power',
+      t.templatesFlagPower,
+      (s, id) => s.cable(
+        id,
+        'cables-plug',
+        t.templatesFlagPowerText,
+        const CableFold(thicknessMm: CableFold.powerMm),
+      ),
+      long: true,
+    ),
+    make(
+      around,
+      'flag-charger',
+      t.templatesFlagCharger,
+      (s, id) => s.cable(
+        id,
+        'cables-usb-charger',
+        t.templatesFlagChargerText,
+        const CableFold(thicknessMm: CableFold.thinMm),
+      ),
+      long: true,
+    ),
+    make(
+      around,
+      'flag-monitor',
+      t.templatesFlagMonitor,
+      (s, id) => s.cable(id, 'cables-monitor', 'HDMI 1', const CableFold()),
+      long: true,
+    ),
+    make(
+      around,
+      'flag-ends',
+      t.templatesFlagEnds,
+      (s, id) => s.cable(
+        id,
+        'cables-network',
+        t.templatesCableText,
+        CableFold(otherEnd: t.templatesFlagEndsText),
+      ),
+      long: true,
+    ),
+    make(
+      around,
+      'wrap-network',
+      t.templatesWrapNetwork,
+      (s, id) => s.cable(
+        id,
+        null,
+        t.templatesFlagEndsText,
+        const CableFold(style: CableStyle.wrap),
+      ),
     ),
     make(
       cables,
@@ -478,6 +547,13 @@ List<LabelTemplate> labelTemplates(AppL10n l10n) {
   ];
 }
 
+/// A cable label to start with, for the button on the home screen.
+LabelDocument newCableLabel(AppL10n l10n, LabelMedia media) =>
+    labelTemplates(l10n)
+        .firstWhere((template) => template.id == 'template-flag-network')
+        .draw(media)
+        .copyWith(id: newLabelId(), name: '');
+
 /// The few shown on the home screen, one or two of each kind.
 List<LabelDocument> starterTemplates(
   AppL10n l10n, {
@@ -485,7 +561,7 @@ List<LabelDocument> starterTemplates(
 }) {
   const chosen = [
     'jar',
-    'cable',
+    'flag-network',
     'box',
     'leftovers',
     'qr',

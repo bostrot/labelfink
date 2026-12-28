@@ -10,6 +10,7 @@ import 'package:labelfink/core/model/label_media.dart';
 import 'package:labelfink/design/label_view.dart';
 import 'package:labelfink/features/editor/editor_controller.dart';
 import 'package:labelfink/features/editor/label_canvas.dart';
+import 'package:labelfink/features/templates/label_template.dart';
 import 'package:labelfink/features/templates/starter_templates.dart';
 import 'package:labelfink/l10n/l10n.dart';
 import 'package:labelfink/printer/fake_transport.dart';
@@ -274,7 +275,7 @@ void main() {
     await open(tester, app);
     await tap(tester, app, find.text('Print'));
     await tap(tester, app, find.byTooltip('More copies'));
-    await tester.ensureVisible(find.text('Number the labels'));
+    await tester.ensureVisible(find.byType(Switch));
     await tap(tester, app, find.byType(Switch));
   }
 
@@ -329,11 +330,100 @@ void main() {
     },
   );
 
+  final type = find.byKey(const ValueKey('cable-text'));
+  Future<void> down(WidgetTester tester, TestApp app, String text) async {
+    await tester.scrollUntilVisible(
+      find.text(text),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text(text));
+    await tester.pump();
+  }
+
+  picture(
+    '60_cable',
+    Routes.cable,
+    then: (tester, app) => tester.enterText(type, 'Router\nPort 1'),
+  );
+  picture(
+    '61_cable_drawing',
+    Routes.cable,
+    then: (tester, app) => down(tester, app, 'Turn the back'),
+  );
+  picture(
+    '62_cable_both_ends',
+    Routes.cable,
+    then: (tester, app) async {
+      await down(tester, app, 'Turn the back');
+      await tap(tester, app, find.text('Turn the back'));
+      await tap(tester, app, find.text('One for each end'));
+      await tester.enterText(
+        find.byKey(const ValueKey('cable-other')),
+        'Desk\nPort 1',
+      );
+      await app.settle(tester);
+      await down(tester, app, 'Turn the back');
+    },
+  );
+  picture(
+    '63_cable_wrap',
+    Routes.cable,
+    then: (tester, app) async {
+      await down(tester, app, 'Wrap round');
+      await tap(tester, app, find.text('Wrap round'));
+      await tap(tester, app, find.text('No picture'));
+    },
+  );
+  picture(
+    '64_cable_no_room',
+    Routes.cable,
+    then: (tester, app) async {
+      for (var i = 0; i < 4; i++) {
+        await tap(tester, app, find.byTooltip('Thicker'));
+      }
+    },
+  );
+  picture(
+    '65_cable_print',
+    Routes.cable,
+    then: (tester, app) async {
+      await down(tester, app, 'One for each end');
+      await tap(tester, app, find.text('One for each end'));
+      await tap(tester, app, find.byKey(const ValueKey('cable-print')));
+      await tap(tester, app, find.byType(Switch));
+    },
+  );
+  picture(
+    '66_cable_editor',
+    Routes.cable,
+    then: (tester, app) => tap(tester, app, find.byTooltip('Design')),
+  );
+  picture(
+    '67_cable_templates',
+    Routes.templates,
+    then: (tester, app) => tap(tester, app, find.text('Round the cable').first),
+  );
+  picture(
+    '68_cable_tail',
+    Routes.home,
+    // The tag of the one roll of cable labels, see docs/protocol.md.
+    printer: () =>
+        FakeTransport()
+          ..tag = [1, 0x22, 0x47, 0, 3, 1, 5, 0x12, 21, 75, 15, 14],
+    then: (tester, app) => tap(tester, app, find.text('Cable label')),
+  );
+
   testWidgets('labels as printed', (tester) async {
     await tester.runAsync(() async {
       final labels = [
         ..._labels(),
         ...starterTemplates(lookupAppL10n(const Locale('en'))),
+        for (final template in labelTemplates(
+          lookupAppL10n(const Locale('en')),
+        ))
+          if (template.group == TemplateGroup.around)
+            template.draw(LabelMedia.standard),
         LabelDocument.text('ar', 'ملح البحر', media: LabelMedia.standard),
         LabelDocument.text('hi', 'समुद्री नमक'),
         LabelDocument.text('zh', '海盐'),

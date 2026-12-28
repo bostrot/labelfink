@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/app/providers.dart';
 import 'package:labelfink/app/routes.dart';
 import 'package:labelfink/core/model/label_document.dart';
+import 'package:labelfink/core/model/label_element.dart';
 import 'package:labelfink/core/model/label_media.dart';
 import 'package:labelfink/core/render/label_renderer.dart';
 import 'package:labelfink/core/render/mono_bitmap.dart';
@@ -566,4 +567,7 @@ class _Counting implements LabelRenderer {
     count++;
     return _real.render(label, today: today);
   }
+
+  @override
+  Future<double> letterSize(TextElement element) => _real.letterSize(element);
 }

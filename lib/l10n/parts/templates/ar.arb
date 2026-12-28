@@ -97,5 +97,15 @@
   "templatesUseBy": "صالح حتى",
   "templatesAllergy": "حساسية",
   "templatesKeepAway": "بعيداً عن الأطفال",
-  "templatesWithFood": "مع الطعام"
+  "templatesWithFood": "مع الطعام",
+  "templatesGroupAround": "حول الكابل",
+  "templatesFlagNetwork": "كابل شبكة",
+  "templatesFlagPower": "سلك كهرباء",
+  "templatesFlagPowerText": "تلفاز",
+  "templatesFlagCharger": "كابل شحن",
+  "templatesFlagChargerText": "هاتف",
+  "templatesFlagMonitor": "كابل شاشة",
+  "templatesFlagEnds": "من وإلى",
+  "templatesFlagEndsText": "مكتب",
+  "templatesWrapNetwork": "ملفوف"
 }

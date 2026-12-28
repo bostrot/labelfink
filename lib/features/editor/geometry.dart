@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../../core/model/cable_fold.dart';
 import '../../core/model/label_element.dart';
 import '../../core/model/label_media.dart';
 
@@ -17,17 +18,18 @@ enum Fit {
   outside,
 }
 
-/// Where dots come out: the label without the tail of a cable label.
-Rect printableArea(LabelMedia media) => Rect.fromLTWH(
+/// Where dots come out. Of a label for a cable only the first part: the rest
+/// follows by itself.
+Rect printableArea(LabelMedia media, [CableFold? cable]) => Rect.fromLTWH(
   0,
   0,
-  media.dotsX - (media.tailMm * LabelMedia.dotsPerMm).roundToDouble(),
+  math.max(24, cable?.panelDots(media) ?? media.dotsX).toDouble(),
   media.dotsY.toDouble(),
 );
 
 /// Where new content goes: [printableArea] with a little white at the ends.
-Rect safeArea(LabelMedia media) {
-  final area = printableArea(media);
+Rect safeArea(LabelMedia media, [CableFold? cable]) {
+  final area = printableArea(media, cable);
   final inset = media.safeInset.toDouble();
   return Rect.fromLTRB(inset, area.top, area.right - inset, area.bottom);
 }
@@ -109,7 +111,7 @@ ElementBox onWholeDots(ElementBox box) {
 /// readable; see docs/protocol.md, "Picture".
 const _unprovenDots = 3.0;
 
-Fit fitOf(ElementBox box, LabelMedia media) {
+Fit fitOf(ElementBox box, LabelMedia media, [CableFold? cable]) {
   const slack = 0.51;
   final bounds = boundsOf(box);
   bool within(Rect area) =>
@@ -117,8 +119,8 @@ Fit fitOf(ElementBox box, LabelMedia media) {
       bounds.top >= area.top - slack &&
       bounds.right <= area.right + slack &&
       bounds.bottom <= area.bottom + slack;
-  if (!within(printableArea(media))) return Fit.outside;
-  final whole = printableArea(media);
+  final whole = printableArea(media, cable);
+  if (!within(whole)) return Fit.outside;
   final inset = media.kind == MediaKind.continuous ? 0.0 : _unprovenDots;
   return within(
         Rect.fromLTRB(
@@ -180,9 +182,9 @@ class Guide {
 
 /// What a dragged thing can catch on: the label and the other elements.
 class SnapLines {
-  SnapLines(LabelMedia media, Iterable<ElementBox> others) {
-    final area = printableArea(media);
-    final safe = safeArea(media);
+  SnapLines(LabelMedia media, Iterable<ElementBox> others, [CableFold? cable]) {
+    final area = printableArea(media, cable);
+    final safe = safeArea(media, cable);
     _edgesX.addAll({area.left, safe.left, safe.right, area.right});
     _edgesY.addAll([area.top, area.bottom]);
     _middlesX.add(area.center.dx);

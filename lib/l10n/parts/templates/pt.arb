@@ -97,5 +97,15 @@
   "templatesUseBy": "Usar até",
   "templatesAllergy": "Alergia",
   "templatesKeepAway": "Longe de crianças",
-  "templatesWithFood": "Com comida"
+  "templatesWithFood": "Com comida",
+  "templatesGroupAround": "À volta do cabo",
+  "templatesFlagNetwork": "Cabo de rede",
+  "templatesFlagPower": "Cabo de energia",
+  "templatesFlagPowerText": "TV",
+  "templatesFlagCharger": "Cabo de carga",
+  "templatesFlagChargerText": "Celular",
+  "templatesFlagMonitor": "Cabo de monitor",
+  "templatesFlagEnds": "De e para",
+  "templatesFlagEndsText": "Mesa",
+  "templatesWrapNetwork": "Enrolada"
 }
