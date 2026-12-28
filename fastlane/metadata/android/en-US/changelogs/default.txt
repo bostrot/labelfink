@@ -1,1 +1,1 @@
-First version.
+Typing on a label keeps the keyboard open.

@@ -1,1 +1,1 @@
-Première version.
+Le clavier reste ouvert quand vous écrivez sur une étiquette.
