@@ -1,1 +1,1 @@
-Erste Version.
+Beim Tippen auf einem Etikett bleibt die Tastatur offen.

@@ -1,1 +1,1 @@
-Primeira versão.
+Ao digitar em uma etiqueta, o teclado continua aberto.
