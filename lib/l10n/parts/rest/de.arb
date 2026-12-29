@@ -1,0 +1,12 @@
+{
+  "restPrint": "{count, plural, one{Das restliche Etikett drucken} other{Die restlichen {count} drucken}}",
+  "restNext": "Als Nächstes: „{name}“",
+  "restAsk": "Kam „{name}“ heraus?",
+  "restAskHint": "Die App weiß es nicht. Sieh dir das letzte Etikett an.",
+  "restYes": "Ja, die restlichen {count} drucken",
+  "restYesAll": "Ja, das war das letzte",
+  "restNo": "Nein, die restlichen {count} drucken",
+  "restKeepOpen": "Lass die App beim Drucken offen",
+  "restKeepOpenHint": "Sonst hält sie nach ein paar Etiketten an.",
+  "restDismiss": "Schließen"
+}

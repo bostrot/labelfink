@@ -7,12 +7,14 @@ import '../../app/providers.dart';
 import '../../printer/ios_device.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
+import '../../printer/screen_light.dart';
 
 /// Keeps the connection to the known printer while the app is in sight, and
 /// leaves the printer alone while it is not. Shows only its [child].
 ///
 /// iOS stops an app soon after it went out of sight. A label on its way is
-/// finished first, and no further one is begun when time runs out.
+/// finished first, and no further one is begun when time runs out. So the
+/// screen stays on while a job runs: locking counts as out of sight.
 class PrinterKeeper extends ConsumerStatefulWidget {
   const PrinterKeeper({required this.child, super.key});
 
@@ -26,6 +28,7 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
   late final AppLifecycleListener _life;
   bool _away = false;
   Timer? _timeIsUp;
+  bool _lit = false;
 
   @override
   void initState() {
@@ -77,12 +80,15 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
   void dispose() {
     _life.dispose();
     _timeIsUp?.cancel();
+    if (_lit) unawaited(ScreenLight.keepOn(on: false));
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen(printerProvider.select((state) => state.printing), (_, now) {
+      _lit = now;
+      unawaited(ScreenLight.keepOn(on: now));
       unawaited(now ? IosDevice.beginPrinting() : IosDevice.endPrinting());
       if (!now) _timeIsUp?.cancel();
     });

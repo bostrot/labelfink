@@ -279,6 +279,74 @@ void main() {
       expect(await play.done(play.service.print(job(copies: 2))), 2);
     });
 
+    _play('the rest of a job goes on where it ended', (play) async {
+      await play.connect();
+      final pages = [
+        for (var i = 0; i < 5; i++) MonoBitmap(320, 96)..set(100 + i, 40),
+      ];
+      final whole = PrintJob.series(pages, media: LabelMedia.standard);
+      final printing = play.service.print(whole);
+      while (play.printer.prints.length < 2) {
+        await play.wait(const Duration(milliseconds: 50));
+      }
+      play.service.stopPrinting();
+      await play.done(printing);
+      final last = play.state.last!;
+      expect((last.done, last.left, last.doubt), (2, 3, false));
+      expect(last.hasRest, isTrue);
+      play.states.clear();
+      expect(await play.done(play.service.print(last.job.from(last.done))), 5);
+      expect(
+        play.states.map((state) => state.progress?.current).nonNulls.first,
+        3,
+      );
+      expect(
+        [for (final print in play.printer.prints) print.bitmap.dots],
+        [for (final page in pages) page.dots],
+      );
+      expect(play.state.last!.left, 0);
+      play.service.forgetLast();
+      expect(play.state.last, isNull);
+    });
+
+    _play('the end of a job outlives the connection', (play) async {
+      await play.connect();
+      final printing = play.service.print(job(copies: 3))..ignore();
+      while (play.printer.prints.length < 2) {
+        await play.wait(const Duration(milliseconds: 50));
+      }
+      await play.printer.link!.close();
+      await play.error<PrintException>(printing);
+      await play.done(play.service.disconnect());
+      await play.connect();
+      final last = play.state.last!;
+      expect((last.done, last.left, last.doubt), (1, 2, true));
+    });
+
+    _play('a lid opened between two labels leaves no doubt', (play) async {
+      await play.connect();
+      play.service.state.addListener(() {
+        if (play.state.progress?.done == 2) {
+          play.printer.status = PrinterStatus.lidOpen;
+        }
+      });
+      final problem = await play.failure(job(copies: 4));
+      expect((problem.done, problem.doubt), (2, false));
+      expect(play.printer.prints, hasLength(2));
+    });
+
+    _play('an empty roll noticed late leaves a doubt', (play) async {
+      await play.connect();
+      play.service.state.addListener(() {
+        if (play.state.progress?.done == 2) {
+          play.printer.status = PrinterStatus.noPaper;
+        }
+      });
+      final problem = await play.failure(job(copies: 4));
+      expect((problem.done, problem.doubt), (1, true));
+      expect(play.printer.prints, hasLength(2));
+    });
+
     _play('a second tap is no second job', (play) async {
       await play.connect();
       final printing = play.service.print(job());

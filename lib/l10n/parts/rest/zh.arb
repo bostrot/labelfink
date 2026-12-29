@@ -1,0 +1,12 @@
+{
+  "restPrint": "打印剩余的 {count} 张",
+  "restNext": "下一张：“{name}”",
+  "restAsk": "“{name}”打印出来了吗？",
+  "restAskHint": "应用无法判断。请看最后一张标签。",
+  "restYes": "是，打印剩余的 {count} 张",
+  "restYesAll": "是，这是最后一张",
+  "restNo": "否，打印剩余的 {count} 张",
+  "restKeepOpen": "打印时请保持应用打开",
+  "restKeepOpenHint": "否则打印几张后就会停止。",
+  "restDismiss": "关闭"
+}

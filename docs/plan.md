@@ -133,6 +133,22 @@ crash report.
 The search words from CLDR also have names of people, characters and brands.
 `tool/assets/names.json` lists them, and the import leaves them out.
 
+## Many labels
+
+A label takes about 5 seconds, so 99 take eight minutes.
+
+- The screen stays on while a job runs, on both systems. That needs no
+  permission. A phone that locks counts as left, and iOS then ends the job.
+- The printer service keeps how the last job ended (`PrinterState.last`), also
+  while the printer is away. The print screen of that label shows it; the first
+  screen shows it when nobody saw it there. A new job takes its place, and it
+  is gone when the app ends.
+- "Print the remaining" prints the dots that were made for the job, from the
+  next label on. So numbers neither repeat nor go missing.
+- When the connection broke or the printer stopped in the middle of a label,
+  or the roll turned out to be empty right after one, nobody knows whether that
+  label came out. The app asks and never guesses.
+
 ## Files
 
 A `.labelfink` file holds labels with their pictures; a backup also has the

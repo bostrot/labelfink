@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/model/label_document.dart';
 import '../core/model/label_media.dart';
 import '../core/render/mono_bitmap.dart';
 import 'p21_protocol.dart';
@@ -39,6 +40,7 @@ class PrinterState {
     this.config,
     this.printing = false,
     this.progress,
+    this.last,
     this.seeking = false,
   });
 
@@ -57,6 +59,10 @@ class PrinterState {
   /// Only while [printing].
   final PrintProgress? progress;
 
+  /// How the last job ended, until [PrinterService.forgetLast] or the next
+  /// job. Stays when the printer goes away. Never from the practice printer.
+  final PrintOutcome? last;
+
   /// The printer is away and the app keeps trying to reach it.
   final bool seeking;
 
@@ -73,6 +79,7 @@ class PrinterState {
     PrinterConfig? config,
     bool? printing,
     PrintProgress? Function()? progress,
+    PrintOutcome? Function()? last,
     bool? seeking,
   }) => PrinterState(
     connection: connection ?? this.connection,
@@ -83,6 +90,7 @@ class PrinterState {
     config: config ?? this.config,
     printing: printing ?? this.printing,
     progress: progress == null ? this.progress : progress(),
+    last: last == null ? this.last : last(),
     seeking: seeking ?? this.seeking,
   );
 }
@@ -96,7 +104,10 @@ class PrintJob {
     this.copies = 1,
     this.density = 12,
     this.anyRoll = false,
-  }) : pages = null;
+    this.label,
+  }) : pages = null,
+       names = null,
+       start = 0;
 
   /// Labels that differ, such as numbered ones; each comes out once.
   PrintJob.series(
@@ -104,13 +115,52 @@ class PrintJob {
     required this.media,
     this.density = 12,
     this.anyRoll = false,
+    this.label,
+    this.names,
   }) : bitmap = pages.first,
-       copies = pages.length;
+       copies = pages.length,
+       start = 0;
+
+  const PrintJob._({
+    required this.bitmap,
+    required this.pages,
+    required this.media,
+    required this.copies,
+    required this.density,
+    required this.anyRoll,
+    required this.label,
+    required this.names,
+    required this.start,
+  });
+
+  /// The same job without its first [start] labels. Counting goes on where it
+  /// was: "Label 4 of 12". The dots are the same ones, so no number is
+  /// skipped and none comes twice.
+  PrintJob from(int start, {int? density, bool? anyRoll}) => PrintJob._(
+    bitmap: bitmap,
+    pages: pages,
+    media: media,
+    copies: copies,
+    density: density ?? this.density,
+    anyRoll: anyRoll ?? this.anyRoll,
+    label: label,
+    names: names,
+    start: start,
+  );
 
   final MonoBitmap bitmap;
   final List<MonoBitmap>? pages;
   final LabelMedia media;
   final int copies;
+
+  /// Labels of this job that came out earlier.
+  final int start;
+
+  /// What the dots were made from, to find the way back to it.
+  final LabelDocument? label;
+
+  /// How the labels of a series differ, such as `Box 4`.
+  final List<String>? names;
 
   /// 1 (light) to 15 (dark).
   final int density;
@@ -152,18 +202,45 @@ class PrintException implements Exception {
     this.status = PrinterStatus.unknown,
     this.done = 0,
     this.total = 1,
+    this.doubt = false,
   ]);
 
   final PrintFailure failure;
   final PrinterStatus status;
 
-  /// Labels that came out for sure; the one after them may have as well.
+  /// Labels that came out for sure.
   final int done;
   final int total;
+
+  /// Whether the one after them may have come out as well.
+  final bool doubt;
 
   @override
   String toString() =>
       'PrintException: ${failure.name}, ${status.name}, $done of $total';
+}
+
+/// How a job ended.
+@immutable
+class PrintOutcome {
+  const PrintOutcome(this.job, this.done, [this.problem]);
+
+  final PrintJob job;
+
+  /// Labels that came out for sure, with those from before [PrintJob.start].
+  final int done;
+
+  /// Null when all came out or someone stopped it.
+  final PrintException? problem;
+
+  int get total => job.copies;
+  int get left => total - done;
+
+  /// Whether the label after [done] may have come out as well.
+  bool get doubt => problem?.doubt ?? false;
+
+  /// It ended somewhere among several labels, so there is a rest to print.
+  bool get hasRest => total > 1 && left > 0 && (done > 0 || doubt);
 }
 
 /// The printer as the screens see it.
@@ -191,10 +268,14 @@ abstract interface class PrinterService {
   /// Asks for everything again.
   Future<void> refresh();
 
-  /// Prints the copies one by one. Completes with the number of labels once
-  /// the printer is ready again; fewer than asked for after [stopPrinting].
-  /// Throws [PrintException]. Nothing is ever sent a second time.
+  /// Prints the copies one by one. Completes with the number of labels, those
+  /// before [PrintJob.start] included, once the printer is ready again; fewer
+  /// than asked for after [stopPrinting]. Throws [PrintException]. Nothing is
+  /// ever sent a second time. The end is kept in [PrinterState.last] too.
   Future<int> print(PrintJob job);
+
+  /// The end of the last job was seen, or nobody wants its rest.
+  void forgetLast();
 
   /// Lets the label at work come out, then ends the job.
   void stopPrinting();

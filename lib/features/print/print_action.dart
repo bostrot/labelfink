@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_media.dart';
 import '../../core/render/mono_bitmap.dart';
+import '../../core/storage/label_store.dart';
 import '../../l10n/l10n.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
@@ -38,6 +39,7 @@ Future<int> printLabel(
       copies: copies,
       density: dark,
       anyRoll: anyRoll,
+      label: label,
     );
   } else {
     // All of them before the first one prints: nothing can fail half-way.
@@ -50,22 +52,56 @@ Future<int> printLabel(
       media: label.media,
       density: dark,
       anyRoll: anyRoll,
+      label: label,
+      names: [
+        for (var i = 0; i < copies; i++) numbering.name(firstNumber! + i),
+      ],
     );
   }
+  return _send(service, store, job, label);
+}
+
+/// Prints what is left of a job that ended early, from label [start] on,
+/// counted from 0.
+Future<int> printRest(
+  WidgetRef ref,
+  PrintJob job, {
+  required int start,
+  int? density,
+  bool? anyRoll,
+}) => _send(
+  ref.read(printerServiceProvider),
+  ref.read(labelStoreProvider),
+  job.from(start, density: density, anyRoll: anyRoll),
+  job.label!,
+);
+
+Future<int> _send(
+  PrinterService service,
+  LabelStore store,
+  PrintJob job,
+  LabelDocument label,
+) async {
+  LabelDocument? saved() =>
+      store.labels.value.where((other) => other.id == label.id).firstOrNull;
+  final before = job.start > 0 ? null : saved();
   // Practice keeps the label but never calls it printed.
   final practice = isPractice(service.state.value.printer);
   Future<void> remember() async {
+    // A long job leaves time to change the label: keep that.
+    final now = saved();
+    final newest = now == null || identical(now, before) ? label : now;
     await store.save(
-      practice ? label : label.copyWith(printedAt: DateTime.now()),
+      practice ? newest : newest.copyWith(printedAt: DateTime.now()),
     );
   }
 
   try {
     final done = await service.print(job);
-    if (done > 0) await remember();
+    if (done > job.start) await remember();
     return done;
   } on PrintException catch (problem) {
-    if (problem.done > 0 || problem.failure == PrintFailure.uncertain) {
+    if (problem.done > job.start || problem.failure == PrintFailure.uncertain) {
       await remember();
     }
     rethrow;

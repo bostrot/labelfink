@@ -4,15 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/model/label_document.dart';
+import '../../core/storage/label_check.dart';
 import '../../design/colors.dart';
 import '../../design/keys.dart';
 import '../../design/label_view.dart';
 import '../../design/pieces.dart';
 import '../../design/reading_width.dart';
 import '../../l10n/l10n.dart';
+import '../../printer/ios_device.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
 import '../editor/media_picker.dart';
+
 import '../printer/connect_key.dart';
 import '../printer/printer_words.dart';
 import 'numbering.dart';
@@ -38,11 +41,14 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   /// What the picture shows: the first label.
   late LabelDocument _shown = widget.label;
 
-  PrintException? _problem;
-
-  /// Labels that came out and labels asked for, after a job without trouble.
-  (int, int)? _result;
+  /// How a job of this label ended, when nothing of it is left to print. A
+  /// job with a rest stays with the printer, also after this screen is gone.
+  PrintOutcome? _seen;
   bool _sending = false;
+
+  /// On an iPhone a job this long does not end by itself in the time the app
+  /// has left once it is out of sight.
+  static const _long = 4;
 
   int get _firstNumber => int.tryParse(_first.text) ?? 1;
 
@@ -50,7 +56,27 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   void initState() {
     super.initState();
     // The roll may have been changed since the last look.
-    ref.read(printerServiceProvider).refresh().ignore();
+    final service = ref.read(printerServiceProvider)..refresh().ignore();
+    final last = service.state.value.last;
+    if (last == null || !_isMine(last)) return;
+    _density = last.job.density;
+    if (last.hasRest) return;
+    _seen = last;
+    WidgetsBinding.instance.addPostFrameCallback((_) => service.forgetLast());
+  }
+
+  /// Not after the label was changed: the rest would look different.
+  bool _isMine(PrintOutcome outcome) {
+    final label = outcome.job.label;
+    return label != null &&
+        label.id == widget.label.id &&
+        labelContent(label) == labelContent(widget.label);
+  }
+
+  void _ended(PrintOutcome? last) {
+    if (last == null || last.hasRest || !_isMine(last)) return;
+    setState(() => _seen = last);
+    ref.read(printerServiceProvider).forgetLast();
   }
 
   @override
@@ -66,53 +92,63 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
         : widget.label;
   });
 
-  Future<void> _print({required bool anyRoll}) async {
+  Future<void> _print({required bool anyRoll}) => _run(
+    () => printLabel(
+      ref,
+      widget.label,
+      copies: _copies,
+      density: _density,
+      firstNumber: _numbered ? _firstNumber : null,
+      anyRoll: anyRoll,
+    ),
+  );
+
+  Future<void> _printRest(
+    PrintOutcome last, {
+    required int start,
+    required bool anyRoll,
+  }) => _run(
+    () => printRest(
+      ref,
+      last.job,
+      start: start,
+      density: _density,
+      anyRoll: anyRoll,
+    ),
+  );
+
+  /// How it ended comes from the printer, see [_ended].
+  Future<void> _run(Future<int> Function() job) async {
     if (_sending) return;
     FocusScope.of(context).unfocus();
-    final copies = _copies;
     final practice = isPractice(ref.read(printerProvider).printer);
     final messenger = ScaffoldMessenger.of(context);
     final nothing = context.l10n.practiceNothing;
     setState(() {
       _sending = true;
-      _problem = null;
-      _result = null;
+      _seen = null;
     });
-    PrintException? problem;
-    (int, int)? result;
     try {
-      final done = await printLabel(
-        ref,
-        widget.label,
-        copies: copies,
-        density: _density,
-        firstNumber: _numbered ? _firstNumber : null,
-        anyRoll: anyRoll,
-      );
+      await job();
       // Never "Printed" for practice.
       if (practice) {
         messenger.showSnackBar(SnackBar(content: Text(nothing)));
-      } else {
-        result = (done, copies);
       }
     } on PrintException catch (error) {
-      problem = error;
+      debugPrint('$error');
     } finally {
-      if (mounted) {
-        setState(() {
-          _sending = false;
-          _problem = problem;
-          _result = result;
-        });
-      }
+      if (mounted) setState(() => _sending = false);
     }
   }
 
   /// What stands in the way right now. Goes away by itself when the lid is
   /// closed or the printer is back.
-  (String, String)? _trouble(PrinterState printer, {required bool wrongRoll}) {
+  (String, String)? _trouble(
+    PrinterState printer,
+    PrintException? problem, {
+    required bool wrongRoll,
+  }) {
     final l10n = context.l10n;
-    final problem = _problem;
     if (problem?.failure == PrintFailure.uncertain) {
       return printProblem(l10n, problem!, printer.media);
     }
@@ -144,10 +180,28 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
         roll != null &&
         !rollFits(roll, widget.label.media);
     final busy = printer.printing || _sending;
-    final trouble = busy ? null : _trouble(printer, wrongRoll: wrongRoll);
-    final problem = _problem;
-    final result = _result;
+    ref.listen(
+      printerProvider.select((state) => state.last),
+      (_, last) => _ended(last),
+    );
+    final last = printer.last;
+    final resting =
+        !busy &&
+        last != null &&
+        last.hasRest &&
+        !isPractice(printer.printer) &&
+        _isMine(last);
+    final outcome = busy
+        ? null
+        : resting
+        ? last
+        : _seen;
+    final trouble = busy
+        ? null
+        : _trouble(printer, outcome?.problem, wrongRoll: wrongRoll);
     final practice = printer.isConnected && isPractice(printer.printer);
+    // Certain what comes next: one key, no question.
+    final rest = resting && !last.doubt ? last : null;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.printTitle)),
       body: Column(
@@ -195,10 +249,10 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                         _Notes(
                           children: [_ProgressRow(progress: printer.progress)],
                         ),
-                      if (!busy && result != null)
+                      if (outcome != null && outcome.problem == null)
                         _Notes(
                           children: [
-                            if (result.$1 == result.$2)
+                            if (outcome.left == 0)
                               SheetRow(
                                 icon: Icons.check_circle_rounded,
                                 color: colors.good,
@@ -209,10 +263,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                               SheetRow(
                                 icon: Icons.stop_circle_outlined,
                                 title: l10n.printStopped,
-                                subtitle: l10n.printPartly(
-                                  result.$1,
-                                  result.$2,
-                                ),
+                                subtitle: _partly(outcome),
                               ),
                           ],
                         ),
@@ -239,22 +290,40 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                             ),
                           ],
                         ),
-                      if (!busy && _wasCutShort(problem))
+                      if (outcome != null &&
+                          outcome.problem != null &&
+                          outcome.hasRest)
                         _Notes(
                           children: [
                             SheetRow(
                               icon: Icons.fact_check_outlined,
                               title: l10n.printPartly(
-                                problem!.done,
-                                problem.total,
+                                outcome.done,
+                                outcome.total,
                               ),
-                              subtitle: l10n.printPartlyHint,
+                              subtitle: outcome.doubt
+                                  ? l10n.printPartlyHint
+                                  : _next(outcome),
                             ),
                           ],
                         ),
                     ],
                   ),
                 ),
+                if (resting && last.doubt && printer.isConnected)
+                  _question(last, wrongRoll: wrongRoll),
+                // Outside of the region above, or a screen reader would say it
+                // again with every label.
+                if (busy && onIos && (printer.progress?.total ?? 0) >= _long)
+                  _Notes(
+                    children: [
+                      SheetRow(
+                        icon: Icons.phone_iphone_rounded,
+                        title: l10n.restKeepOpen,
+                        subtitle: l10n.restKeepOpenHint,
+                      ),
+                    ],
+                  ),
                 if (!busy) _options(context),
                 const SizedBox(height: Gap.xl),
               ],
@@ -267,14 +336,32 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
               child: busy
                   ? _stopKey(printer.progress)
                   : printer.isConnected
-                  ? KeyButton(
-                      tone: KeyTone.main,
-                      expand: true,
-                      icon: Icons.print_rounded,
-                      label: wrongRoll
-                          ? l10n.printAnyway
-                          : l10n.printCount(_copies),
-                      onPressed: () => _print(anyRoll: wrongRoll),
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Gap.s,
+                      children: [
+                        if (rest != null)
+                          KeyButton(
+                            tone: KeyTone.main,
+                            expand: true,
+                            icon: Icons.playlist_play_rounded,
+                            label: l10n.restPrint(rest.left),
+                            onPressed: () => _printRest(
+                              rest,
+                              start: rest.done,
+                              anyRoll: wrongRoll,
+                            ),
+                          ),
+                        KeyButton(
+                          tone: resting ? KeyTone.plain : KeyTone.main,
+                          expand: true,
+                          icon: Icons.print_rounded,
+                          label: wrongRoll
+                              ? l10n.printAnyway
+                              : l10n.printCount(_copies),
+                          onPressed: () => _print(anyRoll: wrongRoll),
+                        ),
+                      ],
                     )
                   : const ConnectKey(),
             ),
@@ -284,11 +371,57 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     );
   }
 
-  /// Several labels were asked for and it ended somewhere among them.
-  static bool _wasCutShort(PrintException? problem) =>
-      problem != null &&
-      problem.total > 1 &&
-      (problem.done > 0 || problem.failure == PrintFailure.uncertain);
+  String _partly(PrintOutcome outcome) {
+    final next = outcome.hasRest ? _next(outcome) : null;
+    final partly = context.l10n.printPartly(outcome.done, outcome.total);
+    return next == null ? partly : '$partly\n$next';
+  }
+
+  /// Which numbered label comes next; the others are all the same.
+  String? _next(PrintOutcome outcome) {
+    final name = outcome.job.names?[outcome.done];
+    return name == null ? null : context.l10n.restNext(name);
+  }
+
+  /// Nobody but the person at the printer can tell whether one more came out.
+  Widget _question(PrintOutcome last, {required bool wrongRoll}) {
+    final l10n = context.l10n;
+    final name =
+        last.job.names?[last.done] ??
+        l10n.printProgress(last.done + 1, last.total);
+    void go(int start) => _printRest(last, start: start, anyRoll: wrongRoll);
+    return _Notes(
+      children: [
+        SheetRow(
+          icon: Icons.help_outline_rounded,
+          title: l10n.restAsk(name),
+          subtitle: l10n.restAskHint,
+        ),
+        Padding(
+          padding: const EdgeInsets.all(Gap.l),
+          child: Column(
+            spacing: Gap.s,
+            children: [
+              KeyButton(
+                expand: true,
+                label: last.left > 1
+                    ? l10n.restYes(last.left - 1)
+                    : l10n.restYesAll,
+                onPressed: last.left > 1
+                    ? () => go(last.done + 1)
+                    : ref.read(printerServiceProvider).forgetLast,
+              ),
+              KeyButton(
+                expand: true,
+                label: l10n.restNo(last.left),
+                onPressed: () => go(last.done),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _stopKey(PrintProgress? progress) {
     final l10n = context.l10n;
@@ -336,8 +469,8 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
               title: l10n.printNumber,
               subtitle: _numbered
                   ? l10n.printNumberRange(
-                      _oneLine(numbering.text(_firstNumber)),
-                      _oneLine(numbering.text(_firstNumber + _copies - 1)),
+                      numbering.name(_firstNumber),
+                      numbering.name(_firstNumber + _copies - 1),
                     )
                   : null,
               trailing: Switch(
@@ -381,9 +514,6 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
       ],
     );
   }
-
-  static String _oneLine(String text) =>
-      text.trim().replaceAll(RegExp(r'\s+'), ' ');
 }
 
 /// A sheet with some room below.

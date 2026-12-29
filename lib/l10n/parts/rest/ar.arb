@@ -1,0 +1,12 @@
+{
+  "restPrint": "{count, plural, one{اطبع الملصق المتبقي} two{اطبع الملصقين المتبقيين} few{اطبع {count} ملصقات متبقية} many{اطبع {count} ملصقًا متبقيًا} other{اطبع {count} ملصق متبقٍ}}",
+  "restNext": "التالي: «{name}»",
+  "restAsk": "هل خرج «{name}»؟",
+  "restAskHint": "لا يعرف التطبيق ذلك. انظر إلى آخر ملصق.",
+  "restYes": "نعم، اطبع الباقي ({count})",
+  "restYesAll": "نعم، كان الأخير",
+  "restNo": "لا، اطبع الباقي ({count})",
+  "restKeepOpen": "أبقِ التطبيق مفتوحًا أثناء الطباعة",
+  "restKeepOpenHint": "وإلا توقفت الطباعة بعد بضعة ملصقات.",
+  "restDismiss": "إغلاق"
+}

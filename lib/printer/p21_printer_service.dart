@@ -132,6 +132,7 @@ class P21PrinterService implements PrinterService {
           : PrinterState(
               connection: PrinterConnection.connecting,
               printer: printer,
+              last: state.last,
             ),
     );
     try {
@@ -258,7 +259,7 @@ class P21PrinterService implements PrinterService {
     _known = null;
     _retry?.cancel();
     await _drop();
-    _change((_) => const PrinterState());
+    _change((state) => PrinterState(last: state.last));
   }
 
   void _lost(PrinterLink link) {
@@ -409,7 +410,7 @@ class P21PrinterService implements PrinterService {
       throw PrintException(
         PrintFailure.notConnected,
         PrinterStatus.unknown,
-        0,
+        job.start,
         job.copies,
       );
     }
@@ -418,31 +419,57 @@ class P21PrinterService implements PrinterService {
       throw PrintException(
         PrintFailure.printer,
         PrinterStatus.busy,
-        0,
+        job.start,
         job.copies,
       );
     }
     _stop = false;
+    final practice = isPractice(_state.value.printer);
+    var last = practice ? _state.value.last : null;
+    void ended(int done, [PrintException? problem]) {
+      if (!practice) last = PrintOutcome(job, done, problem);
+    }
+
     _change(
       (state) => state.copyWith(
         printing: true,
-        progress: () => PrintProgress(0, job.copies),
+        progress: () => PrintProgress(job.start, job.copies),
+        last: () => last,
       ),
     );
     try {
-      return await _locked((link) => _printAll(link, job));
+      final done = await _locked((link) => _printAll(link, job));
+      ended(done);
+      return done;
+    } on PrintException catch (problem) {
+      ended(problem.done, problem);
+      rethrow;
     } on TransportException {
       // Only the lock throws this, before anything was sent.
-      throw PrintException(
+      final problem = PrintException(
         PrintFailure.notConnected,
         PrinterStatus.unknown,
-        0,
+        job.start,
         job.copies,
       );
+      ended(job.start, problem);
+      throw problem;
     } finally {
-      _change((state) => state.copyWith(printing: false, progress: () => null));
+      _change(
+        (state) => state.copyWith(
+          printing: false,
+          progress: () => null,
+          last: () => last,
+        ),
+      );
       if (_link != null) _schedule(settleTime);
     }
+  }
+
+  @override
+  void forgetLast() {
+    if (_state.value.last == null) return;
+    _change((state) => state.copyWith(last: () => null));
   }
 
   @override
@@ -459,10 +486,18 @@ class P21PrinterService implements PrinterService {
   }
 
   Future<int> _printAll(PrinterLink link, PrintJob job) async {
-    var done = 0;
+    var done = job.start;
     var sent = false;
+    // The label after [done] is on its way.
+    var doubt = false;
     PrintException failure(PrintFailure kind, [PrinterStatus? status]) =>
-        PrintException(kind, status ?? PrinterStatus.unknown, done, job.copies);
+        PrintException(
+          kind,
+          status ?? PrinterStatus.unknown,
+          done,
+          job.copies,
+          doubt,
+        );
     try {
       await _readRoll();
       final roll = _state.value.media;
@@ -474,21 +509,33 @@ class P21PrinterService implements PrinterService {
           ? job.media
           : job.media.copyWith(gapMm: roll.gapMm);
       final patience = _patienceFor(media);
-      for (var i = 0; i < job.copies; i++) {
+      for (var i = job.start; i < job.copies; i++) {
         final before = await _whenIdle(link, patience);
         if (before != PrinterStatus.ready) {
+          // An empty roll shows late: the label before this one may be the
+          // first that is missing.
+          if (sent &&
+              (before == PrinterStatus.noPaper ||
+                  before == PrinterStatus.outOfPaper)) {
+            done--;
+            doubt = true;
+          }
           throw failure(PrintFailure.printer, before);
         }
         if (_stop) break;
         _buffer.clear();
         sent = true;
+        doubt = true;
         await link
             .write(
               P21Protocol.printJob(job.page(i), media, density: job.density),
             )
             .timeout(patience, onTimeout: () => _giveUp(link));
         final (after, isOut) = await _whenDone(link, patience);
-        if (isOut) done++;
+        if (isOut) {
+          done++;
+          doubt = false;
+        }
         if (after.isWorking) throw failure(PrintFailure.uncertain);
         if (after != PrinterStatus.ready) {
           throw failure(PrintFailure.printer, after);

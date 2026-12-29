@@ -9,6 +9,15 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "Labelfink") else { return }
     LabelFiles.shared.attach(registrar.messenger())
+    // The other end is lib/printer/screen_light.dart.
+    FlutterMethodChannel(name: "labelfink/screen", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler { call, result in
+        guard call.method == "keepOn", let on = call.arguments as? Bool else {
+          return result(FlutterMethodNotImplemented)
+        }
+        UIApplication.shared.isIdleTimerDisabled = on
+        result(nil)
+      }
     // The other end is lib/printer/ios_device.dart.
     let channel = FlutterMethodChannel(name: "labelfink/ios", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { [weak self] call, result in

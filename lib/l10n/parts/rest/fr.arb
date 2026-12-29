@@ -1,0 +1,12 @@
+{
+  "restPrint": "{count, plural, one{Imprimer l’étiquette restante} other{Imprimer les {count} restantes}}",
+  "restNext": "Ensuite : « {name} »",
+  "restAsk": "« {name} » : est-elle sortie ?",
+  "restAskHint": "L’application ne le sait pas. Regardez la dernière étiquette.",
+  "restYes": "Oui, imprimer le reste ({count})",
+  "restYesAll": "Oui, c’était la dernière",
+  "restNo": "Non, imprimer le reste ({count})",
+  "restKeepOpen": "Gardez l’application ouverte pendant l’impression",
+  "restKeepOpenHint": "Sinon, elle s’arrête après quelques étiquettes.",
+  "restDismiss": "Fermer"
+}

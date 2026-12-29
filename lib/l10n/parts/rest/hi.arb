@@ -1,0 +1,12 @@
+{
+  "restPrint": "{count, plural, one{बचा हुआ लेबल छापें} other{बाकी {count} छापें}}",
+  "restNext": "अगला: “{name}”",
+  "restAsk": "क्या “{name}” निकला?",
+  "restAskHint": "ऐप को पता नहीं। आखिरी लेबल देखें।",
+  "restYes": "हाँ, बाकी {count} छापें",
+  "restYesAll": "हाँ, वही आखिरी था",
+  "restNo": "नहीं, बाकी {count} छापें",
+  "restKeepOpen": "छपाई के दौरान ऐप खुला रखें",
+  "restKeepOpenHint": "वरना कुछ लेबल के बाद रुक जाएगा।",
+  "restDismiss": "बंद करें"
+}

@@ -2,6 +2,7 @@ package com.bostrot.labelfink
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -14,6 +15,16 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, DevicePicker.CHANNEL).setMethodCallHandler(devicePicker)
+        // The other end is lib/printer/screen_light.dart. Needs no permission.
+        MethodChannel(messenger, "labelfink/screen").setMethodCallHandler { call, result ->
+            if (call.method == "keepOn") {
+                val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if (call.arguments == true) window.addFlags(flag) else window.clearFlags(flag)
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
         val channel = MethodChannel(messenger, LabelFiles.CHANNEL)
         files = LabelFiles(this, channel).also(channel::setMethodCallHandler)
     }
