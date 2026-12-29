@@ -168,6 +168,32 @@ void main() {
     },
   );
 
+  testWidgets('the time is kept for the last look', variant: _ios, (
+    tester,
+  ) async {
+    final app = await harness.openPrint(
+      tester,
+      transport: FakeTransport()
+        ..labelsLeft = 2
+        ..emptyDelay = const Duration(seconds: 1),
+    );
+    await tap(tester, app, find.byTooltip('More copies'));
+    await tap(tester, app, find.text('Print 2 labels'));
+    await app.until(tester, find.text('Printed'));
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    expect(calls, ['beginPrinting']);
+    await app.settle(tester, 60);
+    expect(calls, ['beginPrinting', 'endPrinting']);
+    show(tester);
+    await app.settle(tester, 6);
+    expect(find.text('1 of 2 labels printed'), findsOneWidget);
+    await app.close(tester);
+  });
+
   testWidgets('coming back in time prints them all', variant: _ios, (
     tester,
   ) async {

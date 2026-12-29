@@ -265,6 +265,8 @@ void main() {
       await tap(tester, app, find.text('Stop after this label'));
       await app.settle(tester, 60);
       await back(tester, app);
+      // Until the first label is sure.
+      await app.settle(tester, 60);
       for (final lidOpen in [true, false]) {
         app.printer.status = lidOpen
             ? PrinterStatus.lidOpen
@@ -274,13 +276,45 @@ void main() {
         await tap(tester, app, find.byKey(const ValueKey('quick-print')));
         await app.settle(tester, 80);
         expect(app.printer.prints, hasLength(lidOpen ? 1 : 2));
-        expect(find.text('1 of 4 labels printed'), findsOneWidget);
+        expect(find.textContaining('1 of 4 labels printed'), findsOneWidget);
       }
       await tap(tester, app, find.text('Stopped'), 12);
       await tap(tester, app, find.byTooltip('Close'));
       expect(find.textContaining('remaining'), findsNothing);
       await back(tester, app);
-      expect(find.text('1 of 4 labels printed'), findsNothing);
+      expect(find.textContaining('1 of 4 labels printed'), findsNothing);
+      await app.close(tester);
+    });
+
+    testWidgets('two of the same label: named, and each opens itself', (
+      tester,
+    ) async {
+      final app = await start(tester, 3, numbered: true);
+      await tap(tester, app, find.text('Stop after this label'));
+      await app.settle(tester, 60);
+      // The same label again, from another number on.
+      await tester.enterText(find.byKey(const ValueKey('first-number')), '7');
+      await app.settle(tester, 3);
+      await tap(tester, app, find.text('Print 3 labels'));
+      await app.until(tester, find.text('Label 1 of 3'));
+      await tap(tester, app, find.text('Stop after this label'));
+      await app.settle(tester, 60);
+      expect(app.printer.prints, hasLength(2));
+      await back(tester, app);
+      const older = 'Box\n1 of 3 labels printed\nNext: “Box 2”';
+      expect(
+        find.text('Box\n1 of 3 labels printed\nNext: “Box 8”'),
+        findsOneWidget,
+      );
+      await tap(tester, app, find.text(older), 12);
+      expect(find.textContaining('Next: “Box 2”'), findsOneWidget);
+      app.printer.prints.clear();
+      await tap(tester, app, find.text('Print the remaining 2'));
+      await app.settle(tester, 120);
+      await expectTexts(tester, app, ['Box 2', 'Box 3']);
+      await back(tester, app);
+      expect(find.text(older), findsNothing);
+      expect(find.textContaining('Next: “Box 8”'), findsOneWidget);
       await app.close(tester);
     });
 
@@ -366,7 +400,7 @@ void main() {
       expect(find.text('Stopping after this label …'), findsOneWidget);
       await app.settle(tester, 60);
       expect(app.printer.prints, hasLength(1));
-      expect(find.text('1 of 4 labels printed'), findsOneWidget);
+      expect(find.textContaining('1 of 4 labels printed'), findsOneWidget);
       // From here to the rest.
       await tap(tester, app, find.text('Stopped'), 12);
       await tap(tester, app, find.text('Print the remaining 3'));
@@ -395,7 +429,7 @@ void main() {
       app.printer.status = PrinterStatus.lidOpen;
       await app.settle(tester, 60);
       expect(find.text('The lid is open'), findsWidgets);
-      expect(find.text('Close it until it clicks.'), findsOneWidget);
+      expect(find.textContaining('Close it until it clicks.'), findsOneWidget);
       await app.close(tester);
     });
   });

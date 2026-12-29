@@ -42,6 +42,7 @@ class PrinterState {
     this.progress,
     this.last,
     this.rests = const [],
+    this.settling = false,
     this.seeking = false,
   });
 
@@ -69,6 +70,9 @@ class PrinterState {
   /// rest is printed or [PrinterService.dropRest], whatever else is printed.
   final List<PrintOutcome> rests;
 
+  /// The job is over, but the last look at the roll is still to come.
+  final bool settling;
+
   /// The printer is away and the app keeps trying to reach it.
   final bool seeking;
 
@@ -87,6 +91,7 @@ class PrinterState {
     PrintProgress? Function()? progress,
     PrintOutcome? Function()? last,
     List<PrintOutcome>? rests,
+    bool? settling,
     bool? seeking,
   }) => PrinterState(
     connection: connection ?? this.connection,
@@ -99,6 +104,7 @@ class PrinterState {
     progress: progress == null ? this.progress : progress(),
     last: last == null ? this.last : last(),
     rests: rests ?? this.rests,
+    settling: settling ?? this.settling,
     seeking: seeking ?? this.seeking,
   );
 }
@@ -280,7 +286,7 @@ abstract interface class PrinterService {
   void keep(FoundPrinter printer);
 
   /// The app is out of sight: no more questions and no more searching. A
-  /// running job goes on.
+  /// running job goes on, and so does the last look after it.
   void rest();
 
   /// Also forgets the known printer.

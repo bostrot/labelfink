@@ -89,9 +89,14 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
     ref.listen(printerProvider.select((state) => state.printing), (_, now) {
       _lit = now;
       unawaited(ScreenLight.keepOn(on: now));
-      unawaited(now ? IosDevice.beginPrinting() : IosDevice.endPrinting());
       if (!now) _timeIsUp?.cancel();
     });
+    // The roll is looked at once more after the job.
+    ref.listen(
+      printerProvider.select((state) => state.printing || state.settling),
+      (_, now) =>
+          unawaited(now ? IosDevice.beginPrinting() : IosDevice.endPrinting()),
+    );
     return widget.child;
   }
 }

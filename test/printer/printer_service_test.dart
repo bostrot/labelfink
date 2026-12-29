@@ -393,6 +393,60 @@ void main() {
       });
     }
 
+    for (final empty in [true, false]) {
+      _play('out of sight after the last label, empty: $empty', (play) async {
+        await play.connect();
+        play.printer
+          ..labelsLeft = empty ? 2 : 100
+          ..emptyDelay = const Duration(seconds: 1);
+        expect(await play.done(play.service.print(job(copies: 2))), 2);
+        expect(play.state.settling, isTrue);
+        play.service.rest();
+        await play.wait(const Duration(seconds: 7));
+        expect(play.state.settling, isFalse);
+        expect(
+          [for (final rest in play.state.rests) (rest.done, rest.maybe)],
+          [if (empty) (1, 1)],
+        );
+        // Then it leaves the printer alone.
+        play.states.clear();
+        await play.wait(const Duration(minutes: 2));
+        expect(play.states, isEmpty);
+      });
+    }
+
+    _play('lost after the last label, back with a new roll', (play) async {
+      await play.connect();
+      expect(await play.done(play.service.print(job(copies: 2))), 2);
+      play.printer.away = true;
+      await play.printer.link!.close();
+      await play.wait(const Duration(minutes: 1));
+      play.printer.away = false;
+      await play.wait(const Duration(minutes: 1));
+      expect(play.state.status, PrinterStatus.ready);
+      final rest = play.state.rests.single;
+      expect((rest.done, rest.maybe), (1, 1));
+      expect(rest.problem!.failure, PrintFailure.uncertain);
+    });
+
+    _play('lost for a moment only: no question', (play) async {
+      await play.connect();
+      expect(await play.done(play.service.print(job(copies: 2))), 2);
+      await play.printer.link!.close();
+      await play.wait(const Duration(minutes: 1));
+      expect(play.state.isConnected, isTrue);
+      expect(play.state.rests, isEmpty);
+    });
+
+    _play('another printer says nothing about the labels', (play) async {
+      await play.connect();
+      expect(await play.done(play.service.print(job(copies: 2))), 2);
+      await play.done(play.service.connect(play.printer.printers.last));
+      await play.wait(const Duration(seconds: 10));
+      final rest = play.state.rests.single;
+      expect((rest.done, rest.maybe), (1, 1));
+    });
+
     _play('a roll taken out later puts nothing in doubt', (play) async {
       await play.connect();
       expect(await play.done(play.service.print(job(copies: 2))), 2);

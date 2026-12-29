@@ -71,7 +71,7 @@ class JobNote extends ConsumerWidget {
         ? null
         : printProblem(l10n, problem, printer.media);
     final partly = l10n.printPartly(last.done, last.total);
-    final (icon, color, title, subtitle) = switch (reason) {
+    final (icon, color, title, how) = switch (reason) {
       (final title, final hint) => (
         Icons.error_outline_rounded,
         colors.face,
@@ -82,19 +82,29 @@ class JobNote extends ConsumerWidget {
         Icons.check_circle_rounded,
         colors.good,
         l10n.printDone,
-        label?.title ?? '',
+        null,
       ),
       null => (Icons.stop_circle_outlined, null, l10n.printStopped, partly),
     };
+    // Two of them must not look the same.
+    final next = last.job.names?.elementAtOrNull(last.done);
+    final lines = [
+      if (label != null && label.title.isNotEmpty) label.title,
+      ?how,
+      if (last.doubt && last.hasRest)
+        restQuestion(l10n, last)
+      else if (last.hasRest && next != null)
+        l10n.restNext(next),
+    ];
     return SheetRow(
       icon: icon,
       color: color,
       title: title,
-      subtitle: subtitle.isEmpty ? null : subtitle,
+      subtitle: lines.isEmpty ? null : lines.join('\n'),
       // The rest is printed from there.
       onTap: label == null || last.left == 0
           ? null
-          : () => context.push(Routes.print, extra: label),
+          : () => context.push(Routes.print, extra: last),
       trailing: IconButton(
         tooltip: l10n.restDismiss,
         onPressed: () {

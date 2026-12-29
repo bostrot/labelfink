@@ -118,6 +118,21 @@ Future<int> _send(
   }
 }
 
+/// How label [index] of a job is called, counted from 0.
+String labelName(AppL10n l10n, PrintJob job, int index) =>
+    job.names?[index] ?? l10n.printProgress(index + 1, job.copies);
+
+/// Asks about the labels of [rest] that may have come out.
+String restQuestion(AppL10n l10n, PrintOutcome rest) {
+  final first = labelName(l10n, rest.job, rest.done);
+  return rest.maybe == 1
+      ? l10n.restAsk(first)
+      : l10n.restMaybe(
+          first,
+          labelName(l10n, rest.job, rest.done + rest.maybe - 1),
+        );
+}
+
 /// Title and advice for a print that did not work. [roll] is the one in the
 /// printer.
 (String, String) printProblem(

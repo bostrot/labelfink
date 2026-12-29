@@ -20,6 +20,7 @@ class P21PrinterService implements PrinterService {
     this.pollInterval = const Duration(milliseconds: 300),
     this.settleTime = const Duration(seconds: 2),
     this.emptyReport = const Duration(seconds: 4),
+    this.lookLimit = const Duration(seconds: 8),
     this.labelPatience = const Duration(seconds: 20),
     this.idleRefresh = const Duration(seconds: 30),
     this.troubleRefresh = const Duration(seconds: 2),
@@ -46,6 +47,10 @@ class P21PrinterService implements PrinterService {
   /// out before it. Seen up to 3 seconds; more would put labels in doubt that
   /// came out for sure.
   final Duration emptyReport;
+
+  /// Without a look at the printer until this long after a job, its last
+  /// labels are in question: later on, a new roll may be in.
+  final Duration lookLimit;
 
   /// How long sending or printing a label of 75 mm may take before the app
   /// gives up on it; longer ones get more. 40 mm take 1.4 s and 4 s.
@@ -76,9 +81,9 @@ class P21PrinterService implements PrinterService {
   /// [emptyReport] later.
   final List<_Fresh> _fresh = [];
 
-  /// The job that is printing, and the one that ended last.
-  PrintJob? _running;
+  /// The job that ended last, while some of its labels are in [_fresh].
   PrintOutcome? _ended;
+  Timer? _lookLimit;
 
   FoundPrinter? _known;
   int _attempts = 0;
@@ -148,6 +153,7 @@ class P21PrinterService implements PrinterService {
               printer: printer,
               last: state.last,
               rests: state.rests,
+              settling: state.settling,
             ),
     );
     try {
@@ -228,7 +234,7 @@ class P21PrinterService implements PrinterService {
   @override
   void rest() {
     _resting = true;
-    _timer?.cancel();
+    if (!_state.value.settling) _timer?.cancel();
     _retry?.cancel();
   }
 
@@ -274,7 +280,13 @@ class P21PrinterService implements PrinterService {
     _known = null;
     _retry?.cancel();
     await _drop();
-    _change((state) => PrinterState(last: state.last, rests: state.rests));
+    _change(
+      (state) => PrinterState(
+        last: state.last,
+        rests: state.rests,
+        settling: state.settling,
+      ),
+    );
   }
 
   void _lost(PrinterLink link) {
@@ -311,6 +323,7 @@ class P21PrinterService implements PrinterService {
     _disposed = true;
     _round++;
     _retry?.cancel();
+    _lookLimit?.cancel();
     for (final label in _fresh) {
       label.wait.cancel();
     }
@@ -378,7 +391,8 @@ class P21PrinterService implements PrinterService {
   /// needed. [after] sets another time for the first look.
   void _schedule([Duration? after]) {
     _timer?.cancel();
-    if (_disposed || _resting || _link == null) return;
+    if (_disposed || _link == null) return;
+    if (_resting && !_state.value.settling) return;
     final trouble = _state.value.status != PrinterStatus.ready;
     final soon = trouble || _fresh.isNotEmpty;
     _timer = Timer(after ?? (soon ? troubleRefresh : idleRefresh), () async {
@@ -448,7 +462,8 @@ class P21PrinterService implements PrinterService {
         outcome = PrintOutcome(job, done, problem);
     // Whoever says where to go on has looked.
     _forgetFresh((label) => label.isOf(job) && label.index >= job.start);
-    _running = job;
+    // Goes on with the labels of before; [_printAll] looks after them.
+    if (identical(_ended?.job.origin, job.origin)) _settle(null);
 
     _change(
       (state) => state.copyWith(
@@ -479,9 +494,11 @@ class P21PrinterService implements PrinterService {
       ended(job.start, problem);
       throw problem;
     } finally {
-      _running = null;
+      if (!practice && outcome != null) _keepOutcome(outcome!);
+      if (outcome != null && _fresh.any((label) => label.isOf(job))) {
+        _settle(outcome);
+      }
       _change((state) => state.copyWith(printing: false, progress: () => null));
-      if (!practice && outcome != null) _keepOutcome(_ended = outcome!);
       if (_link != null) _schedule(settleTime);
     }
   }
@@ -506,22 +523,56 @@ class P21PrinterService implements PrinterService {
 
   void _saw(PrinterStatus status) {
     _change((state) => state.copyWith(status: status));
+    final printer = _state.value.printer;
     if (status == PrinterStatus.ready) {
-      _forgetFresh((label) => !label.wait.isActive);
+      _forgetFresh((label) => label.printer == printer && !label.wait.isActive);
     }
     final ended = _ended;
-    if (ended == null || !_isEmpty(status)) return;
-    // The running job looks after its own labels.
-    if (identical(_running?.origin, ended.job.origin)) return;
-    _ended = null;
+    if (ended == null) return;
+    final open = _fresh.where((label) => label.isOf(ended.job));
+    if (open.isEmpty) {
+      _settle(null);
+    } else if (_isEmpty(status) && open.first.printer == printer) {
+      _question(PrintFailure.printer, status);
+    }
+  }
+
+  /// Waits for the last look after [ended]; null when there is none to wait
+  /// for.
+  void _settle(PrintOutcome? ended) {
+    // Two jobs in a row: what is still open of the first stays in question.
+    if (ended != null && _ended != null) _tooLate();
+    _lookLimit?.cancel();
+    _ended = ended;
+    if (ended != null) _lookLimit = Timer(lookLimit, _tooLate);
+    _change((state) => state.copyWith(settling: ended != null));
+  }
+
+  /// Nobody could look in time, or the printer was never ready again.
+  void _tooLate() {
+    final state = _state.value;
+    final trouble =
+        state.isConnected &&
+        state.status != PrinterStatus.ready &&
+        !state.status.isWorking;
+    trouble
+        ? _question(PrintFailure.printer, state.status)
+        : _question(PrintFailure.uncertain, PrinterStatus.unknown);
+  }
+
+  /// The labels of [_ended] that are not sure yet may be missing.
+  void _question(PrintFailure why, PrinterStatus status) {
+    final ended = _ended;
+    if (ended == null) return;
     final sure = _sureOf(ended.job, ended.done);
+    _settle(null);
     if (sure == ended.done || ended.total == 1) return;
     _keepOutcome(
       PrintOutcome(
         ended.job,
         sure,
         PrintException(
-          PrintFailure.printer,
+          why,
           status,
           sure,
           ended.total,
@@ -531,7 +582,8 @@ class P21PrinterService implements PrinterService {
     );
   }
 
-  /// The roll is empty: how many of [done] labels came out all the same.
+  /// How many of [done] labels came out for sure; the others are no longer
+  /// waited for.
   int _sureOf(PrintJob job, int done) {
     var sure = done;
     for (final label in _fresh) {
@@ -550,7 +602,10 @@ class P21PrinterService implements PrinterService {
 
   @override
   void dropRest(PrintOutcome rest) {
-    if (identical(_ended?.job.origin, rest.job.origin)) _ended = null;
+    if (identical(_ended?.job.origin, rest.job.origin)) {
+      _forgetFresh((label) => label.isOf(rest.job));
+      _settle(null);
+    }
     _change(
       (state) => state.copyWith(
         rests: [
@@ -629,7 +684,12 @@ class P21PrinterService implements PrinterService {
             .timeout(patience, onTimeout: () => _giveUp(link));
         final (after, isOut) = await _whenDone(link, patience);
         if (isOut) {
-          _fresh.add(_Fresh(job.origin, done, Timer(emptyReport, () {})));
+          final printer = _state.value.printer;
+          if (!isPractice(printer)) {
+            _fresh.add(
+              _Fresh(job.origin, done, printer, Timer(emptyReport, () {})),
+            );
+          }
           done++;
           maybe = 0;
         }
@@ -803,10 +863,11 @@ class P21PrinterService implements PrinterService {
 
 /// A label that seemed to come out a moment ago.
 class _Fresh {
-  const _Fresh(this.origin, this.index, this.wait);
+  const _Fresh(this.origin, this.index, this.printer, this.wait);
 
   final PrintJob origin;
   final int index;
+  final FoundPrinter? printer;
   final Timer wait;
 
   bool isOf(PrintJob job) => identical(origin, job.origin);

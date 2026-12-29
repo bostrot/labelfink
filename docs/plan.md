@@ -49,7 +49,7 @@ Same code, same screens. What differs is behind `onIos` in
 - iOS asks for Bluetooth once, and only when the user looks for the printer.
   After a no, the app leads to the Settings.
 - An app out of sight gets about 30 seconds. The app asks for them while it
-  prints and stops after a whole label at 18. No background mode: Apple wants
+  prints and stops after a whole label at 15. No background mode: Apple wants
   a better reason for it.
 - Reasons are given for Bluetooth, camera, photos and saving to photos. iOS
   asks for the camera when it is used and for saving at "Save Image". Picking
@@ -153,6 +153,9 @@ A label takes about 5 seconds, so 99 take eight minutes.
   is still ready 4 seconds after it; the app does not wait for that, it goes on
   printing. When the roll turns out to be empty, all labels that were not yet
   sure are in question, also when the job had already ended.
+- That last look is made out of sight too, and the iPhone's extra time is kept
+  for it. When no look was possible within 8 seconds, the labels are in
+  question: a needless question is better than a missing label.
 
 ## Files
 

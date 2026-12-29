@@ -22,9 +22,12 @@ import 'numbering.dart';
 import 'print_action.dart';
 
 class PrintScreen extends ConsumerStatefulWidget {
-  const PrintScreen({required this.label, super.key});
+  const PrintScreen({required this.label, this.rest, super.key});
 
   final LabelDocument label;
+
+  /// The one to go on with, when the label has several.
+  final PrintOutcome? rest;
 
   @override
   ConsumerState<PrintScreen> createState() => _PrintScreenState();
@@ -73,9 +76,17 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
         labelContent(label) == labelContent(widget.label);
   }
 
-  /// The newest one; when it is done or closed, the next one shows.
-  PrintOutcome? _restOf(PrinterState state) =>
-      isPractice(state.printer) ? null : state.rests.where(_isMine).firstOrNull;
+  /// The one asked for, else the newest; when it is done or closed, the next
+  /// one shows.
+  PrintOutcome? _restOf(PrinterState state) {
+    if (isPractice(state.printer)) return null;
+    final mine = state.rests.where(_isMine);
+    final asked = widget.rest?.job.origin;
+    return mine
+            .where((rest) => identical(rest.job.origin, asked))
+            .firstOrNull ??
+        mine.firstOrNull;
+  }
 
   void _ended(PrintOutcome? last) {
     if (last == null || !_isMine(last)) return;
@@ -394,9 +405,6 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   /// Nobody but the person at the printer can tell which of them came out.
   Widget _question(PrintOutcome rest, {required bool wrongRoll}) {
     final l10n = context.l10n;
-    final names = rest.job.names;
-    String name(int index) =>
-        names?[index] ?? l10n.printProgress(index + 1, rest.total);
     // All came out: nothing to print.
     void go(int start) => start < rest.total
         ? _printRest(rest, start: start, anyRoll: wrongRoll)
@@ -408,16 +416,21 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
         (l10n.restNo(rest.left), rest.done),
       ] else
         for (var i = rest.done; i <= end; i++)
-          (i < rest.total ? l10n.restFrom(name(i)) : l10n.restAllOut, i),
+          (
+            i < rest.total
+                ? l10n.restFrom(labelName(l10n, rest.job, i))
+                : l10n.restAllOut,
+            i,
+          ),
     ];
     return _Notes(
       children: [
         SheetRow(
           icon: Icons.help_outline_rounded,
-          title: rest.maybe == 1
-              ? l10n.restAsk(name(rest.done))
-              : l10n.restMaybe(name(rest.done), name(end - 1)),
-          subtitle: names == null ? l10n.restCountHint : l10n.restAskHint,
+          title: restQuestion(l10n, rest),
+          subtitle: rest.job.names == null
+              ? l10n.restCountHint
+              : l10n.restAskHint,
         ),
         Padding(
           padding: const EdgeInsets.all(Gap.l),
