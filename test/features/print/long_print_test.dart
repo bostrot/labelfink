@@ -127,8 +127,8 @@ void main() {
       expect(app.printer.prints, hasLength(2));
       app.printer.status = PrinterStatus.ready;
       await app.settle(tester, 40);
-      expect(find.text('Next: “Box 3”'), findsOneWidget);
-      await tap(tester, app, find.text('Print the remaining 2'));
+      expect(find.text('Did “Box 2” come out?'), findsOneWidget);
+      await tap(tester, app, find.text('Yes, print the remaining 2'));
       await app.settle(tester, 160);
       expect(find.text('Printed'), findsOneWidget);
       await expectTexts(tester, app, ['Box 1', 'Box 2', 'Box 3', 'Box 4']);
@@ -210,7 +210,8 @@ void main() {
     testWidgets('fails again: still the same rest', (tester) async {
       final app = await start(tester, 3, numbered: true);
       await tap(tester, app, find.text('Stop after this label'));
-      await app.settle(tester, 60);
+      // Until the first label is sure.
+      await app.settle(tester, 120);
       app.printer.status = PrinterStatus.lidOpen;
       await tap(tester, app, find.text('Print the remaining 2'));
       await app.settle(tester, 6);

@@ -518,8 +518,10 @@ class P21PrinterService implements PrinterService {
         : state.copyWith(last: () => outcome),
   );
 
-  static bool _isEmpty(PrinterStatus status) =>
-      status == PrinterStatus.noPaper || status == PrinterStatus.outOfPaper;
+  /// Empty, or someone is at the printer: the roll may be another one the
+  /// next time it is ready.
+  static bool _isTrouble(PrinterStatus status) =>
+      status != PrinterStatus.ready && !status.isWorking;
 
   void _saw(PrinterStatus status) {
     _change((state) => state.copyWith(status: status));
@@ -532,7 +534,7 @@ class P21PrinterService implements PrinterService {
     final open = _fresh.where((label) => label.isOf(ended.job));
     if (open.isEmpty) {
       _settle(null);
-    } else if (_isEmpty(status) && open.first.printer == printer) {
+    } else if (_isTrouble(status) && open.first.printer == printer) {
       _question(PrintFailure.printer, status);
     }
   }
@@ -548,16 +550,9 @@ class P21PrinterService implements PrinterService {
     _change((state) => state.copyWith(settling: ended != null));
   }
 
-  /// Nobody could look in time, or the printer was never ready again.
+  /// Nobody could look in time.
   void _tooLate() {
-    final state = _state.value;
-    final trouble =
-        state.isConnected &&
-        state.status != PrinterStatus.ready &&
-        !state.status.isWorking;
-    trouble
-        ? _question(PrintFailure.printer, state.status)
-        : _question(PrintFailure.uncertain, PrinterStatus.unknown);
+    _question(PrintFailure.uncertain, PrinterStatus.unknown);
   }
 
   /// The labels of [_ended] that are not sure yet may be missing.
@@ -650,7 +645,7 @@ class P21PrinterService implements PrinterService {
         );
     // An empty roll shows late: labels that seemed fine may be missing.
     void stepBack(PrinterStatus status) {
-      if (!_isEmpty(status)) return;
+      if (!_isTrouble(status)) return;
       final sure = _sureOf(job, done);
       maybe += done - sure;
       done = sure;

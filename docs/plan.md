@@ -155,7 +155,12 @@ A label takes about 5 seconds, so 99 take eight minutes.
   sure are in question, also when the job had already ended.
 - That last look is made out of sight too, and the iPhone's extra time is kept
   for it. When no look was possible within 8 seconds, the labels are in
-  question: a needless question is better than a missing label.
+  question: a needless question is better than a missing label. The same goes
+  for a lid opened, or any other trouble, before they are sure: there may be a
+  new roll in when the printer is ready again.
+- Open: on an iPhone the time out of sight is tight for labels of 75 mm. By
+  calculation 15 seconds, one long label and the last look come close to the
+  30 seconds iOS gives. Not measured; without that look the app asks.
 
 ## Files
 

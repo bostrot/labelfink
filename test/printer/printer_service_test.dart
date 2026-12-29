@@ -323,7 +323,7 @@ void main() {
       expect((last.done, last.left, last.doubt), (1, 2, true));
     });
 
-    _play('a lid opened between two labels leaves no doubt', (play) async {
+    _play('a lid opened between two labels leaves a doubt', (play) async {
       await play.connect();
       play.service.state.addListener(() {
         if (play.state.progress?.done == 2) {
@@ -331,7 +331,7 @@ void main() {
         }
       });
       final problem = await play.failure(job(copies: 4));
-      expect((problem.done, problem.doubt), (2, false));
+      expect((problem.done, problem.maybe), (1, 1));
       expect(play.printer.prints, hasLength(2));
     });
 
@@ -447,6 +447,19 @@ void main() {
       expect((rest.done, rest.maybe), (1, 1));
     });
 
+    _play('a roll changed right after the last label', (play) async {
+      await play.connect();
+      expect(await play.done(play.service.print(job(copies: 2))), 2);
+      await play.wait(const Duration(milliseconds: 700));
+      play.printer.status = PrinterStatus.lidOpen;
+      await play.wait(const Duration(seconds: 3));
+      play.printer.status = PrinterStatus.ready;
+      await play.wait(const Duration(seconds: 20));
+      expect(play.state.status, PrinterStatus.ready);
+      final rest = play.state.rests.single;
+      expect((rest.done, rest.maybe), (1, 1));
+    });
+
     _play('a roll taken out later puts nothing in doubt', (play) async {
       await play.connect();
       expect(await play.done(play.service.print(job(copies: 2))), 2);
@@ -464,6 +477,7 @@ void main() {
       await play.wait(const Duration(seconds: 1));
       play.service.stopPrinting();
       expect(await play.done(printing), 1);
+      await play.wait(const Duration(seconds: 8));
       play.printer.status = PrinterStatus.lidOpen;
       await play.failure(job());
       expect(play.state.rests.single.left, 4);
@@ -533,11 +547,8 @@ void main() {
         final problem = await play.failure(job(copies: 4));
         expect(problem.failure, PrintFailure.printer);
         expect(problem.status, status);
-        // An empty roll may have been empty one label earlier.
-        final empty =
-            status == PrinterStatus.noPaper ||
-            status == PrinterStatus.outOfPaper;
-        expect((problem.done, problem.maybe), empty ? (1, 2) : (2, 1));
+        // The roll may have been empty one label earlier.
+        expect((problem.done, problem.maybe), (1, 2));
         expect(problem.total, 4);
         expect(play.printer.prints, hasLength(3));
       });
