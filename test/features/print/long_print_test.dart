@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/app/providers.dart';
 import 'package:labelfink/core/model/label_document.dart';
 import 'package:labelfink/core/model/label_element.dart';
+import 'package:labelfink/l10n/l10n.dart';
 import 'package:labelfink/printer/fake_transport.dart';
 import 'package:labelfink/printer/practice_printer.dart';
 import 'package:labelfink/printer/printer_service.dart';
@@ -46,6 +47,7 @@ void main() {
     }
     if (numbered) await tap(tester, app, find.byType(Switch));
     await tap(tester, app, find.byIcon(Icons.print_rounded).last);
+    if (count > 1) await app.until(tester, find.text('Label 1 of $count'));
     return app;
   }
 
@@ -221,6 +223,103 @@ void main() {
       await app.close(tester);
     });
 
+    testWidgets('an empty roll: choose the number to go on with', (
+      tester,
+    ) async {
+      final app = await start(tester, 5, numbered: true);
+      app.printer
+        ..labelsLeft = 2
+        ..emptyDelay = const Duration(seconds: 1);
+      await app.until(tester, find.text('“Box 2” to “Box 3” may be missing'));
+      await app.settle(tester, 20);
+      app.printer
+        ..status = PrinterStatus.ready
+        ..labelsLeft = 100;
+      await app.settle(tester, 40);
+      expect(find.text('Go on with “Box 4”'), findsOneWidget);
+      app.printer.prints.clear();
+      await tap(tester, app, find.text('Go on with “Box 2”'));
+      await app.settle(tester, 220);
+      await expectTexts(tester, app, ['Box 2', 'Box 3', 'Box 4', 'Box 5']);
+      expect(find.text('Printed'), findsOneWidget);
+      await app.close(tester);
+    });
+
+    testWidgets('empty after the last one: no longer "Printed"', (
+      tester,
+    ) async {
+      final app = await start(tester, 2);
+      app.printer
+        ..labelsLeft = 2
+        ..emptyDelay = const Duration(seconds: 1);
+      await app.until(tester, find.text('Printed'));
+      await app.until(tester, find.text('Did “Label 2 of 2” come out?'));
+      expect(find.text('Printed'), findsNothing);
+      expect(find.textContaining('Count the labels'), findsOneWidget);
+      expect(find.text('No, print the remaining label'), findsOneWidget);
+      await app.close(tester);
+    });
+
+    testWidgets('is still there after a test label', (tester) async {
+      final app = await start(tester, 4, numbered: true);
+      await tap(tester, app, find.text('Stop after this label'));
+      await app.settle(tester, 60);
+      await back(tester, app);
+      for (final lidOpen in [true, false]) {
+        app.printer.status = lidOpen
+            ? PrinterStatus.lidOpen
+            : PrinterStatus.ready;
+        await tester.enterText(find.byKey(const ValueKey('quick-text')), 'Try');
+        await app.settle(tester, 3);
+        await tap(tester, app, find.byKey(const ValueKey('quick-print')));
+        await app.settle(tester, 80);
+        expect(app.printer.prints, hasLength(lidOpen ? 1 : 2));
+        expect(find.text('1 of 4 labels printed'), findsOneWidget);
+      }
+      await tap(tester, app, find.text('Stopped'), 12);
+      await tap(tester, app, find.byTooltip('Close'));
+      expect(find.textContaining('remaining'), findsNothing);
+      await back(tester, app);
+      expect(find.text('1 of 4 labels printed'), findsNothing);
+      await app.close(tester);
+    });
+
+    testWidgets('a label deleted meanwhile stays deleted', (tester) async {
+      final app = await start(tester, 2);
+      await untilPrinted(tester, app, 1);
+      // Saved on the way out of the editor, then deleted.
+      await app.store.save(LabelDocument.text('a', 'Box'));
+      await app.store.delete('a');
+      await app.settle(tester, 120);
+      expect(app.printer.prints, hasLength(2));
+      expect(app.store.labels.value, isEmpty);
+      await app.close(tester);
+    });
+
+    testWidgets('so does one deleted before its rest', (tester) async {
+      final app = await start(tester, 2);
+      await tap(tester, app, find.text('Stop after this label'));
+      await app.settle(tester, 60);
+      await app.store.delete('a');
+      await tap(tester, app, find.text('Print the remaining label'));
+      await app.settle(tester, 60);
+      expect(app.printer.prints, hasLength(2));
+      expect(app.store.labels.value, isEmpty);
+      await app.close(tester);
+    });
+
+    test('one label is not said like many', () {
+      final de = lookupAppL10n(const Locale('de'));
+      expect(de.restYes(1), 'Ja, das restliche Etikett drucken');
+      expect(de.restNo(1), 'Nein, das restliche Etikett drucken');
+      for (final locale in appLocales) {
+        final l10n = lookupAppL10n(locale);
+        if (locale.languageCode == 'zh') continue; // No plural there.
+        expect(l10n.restYes(1), isNot(contains('1')), reason: '$locale');
+        expect(l10n.restNo(1), isNot(contains('1')), reason: '$locale');
+      }
+    });
+
     testWidgets('keeps a change made meanwhile', (tester) async {
       final app = await start(tester, 2);
       await untilPrinted(tester, app, 1);
@@ -249,6 +348,7 @@ void main() {
       await tap(tester, app, find.byTooltip('More copies'));
       await tap(tester, app, find.byTooltip('More copies'));
       await tap(tester, app, find.text('Print 3 labels'));
+      await app.until(tester, find.text('Label 1 of 3'));
       await tap(tester, app, find.text('Stop after this label'));
       await app.settle(tester, 60);
       expect(find.textContaining('remaining'), findsNothing);

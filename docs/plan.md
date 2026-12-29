@@ -141,13 +141,18 @@ A label takes about 5 seconds, so 99 take eight minutes.
   permission. A phone that locks counts as left, and iOS then ends the job.
 - The printer service keeps how the last job ended (`PrinterState.last`), also
   while the printer is away. The print screen of that label shows it; the first
-  screen shows it when nobody saw it there. A new job takes its place, and it
-  is gone when the app ends.
+  screen shows it when nobody saw it there.
+- What is left of a job (`PrinterState.rests`) stays until it is printed or
+  closed, whatever else is printed. Known limit: it is only in memory, so it is
+  gone once the app was closed or the system ended it.
 - "Print the remaining" prints the dots that were made for the job, from the
   next label on. So numbers neither repeat nor go missing.
 - When the connection broke or the printer stopped in the middle of a label,
-  or the roll turned out to be empty right after one, nobody knows whether that
-  label came out. The app asks and never guesses.
+  nobody knows whether that label came out. The app asks and never guesses.
+- An empty roll shows late. So a label counts for sure only when the printer
+  is still ready 4 seconds after it; the app does not wait for that, it goes on
+  printing. When the roll turns out to be empty, all labels that were not yet
+  sure are in question, also when the job had already ended.
 
 ## Files
 

@@ -11,8 +11,8 @@ import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
 import '../print/print_action.dart';
 
-/// The job someone left the print screen for: how far it is, or how it ended.
-/// Nothing when there is none.
+/// The job someone left the print screen for: how far it is, or how it ended,
+/// and what is left of earlier ones. Nothing when there is none.
 class JobNote extends ConsumerWidget {
   const JobNote({super.key});
 
@@ -20,23 +20,22 @@ class JobNote extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final printer = ref.watch(printerProvider);
     final progress = printer.progress;
-    final last = printer.last;
-    final Widget row;
-    if (progress != null) {
+    final practice = isPractice(printer.printer);
+    final rows = [
       // The key below says "Printing" for a single one.
-      if (progress.total < 2) return const SizedBox.shrink();
-      row = _running(context, ref, progress);
-    } else if (last != null && !isPractice(printer.printer)) {
-      row = _ended(context, ref, last, printer);
-    } else {
-      return const SizedBox.shrink();
-    }
+      if (progress != null && progress.total > 1)
+        _running(context, ref, progress),
+      if (!practice)
+        for (final outcome in [?printer.last, ...printer.rests])
+          _ended(context, ref, outcome, printer),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: Gap.l),
       child: Semantics(
         container: true,
         liveRegion: true,
-        child: Sheet(children: [row]),
+        child: Sheet(children: rows),
       ),
     );
   }
@@ -98,7 +97,10 @@ class JobNote extends ConsumerWidget {
           : () => context.push(Routes.print, extra: label),
       trailing: IconButton(
         tooltip: l10n.restDismiss,
-        onPressed: ref.read(printerServiceProvider).forgetLast,
+        onPressed: () {
+          final service = ref.read(printerServiceProvider);
+          last.hasRest ? service.dropRest(last) : service.forgetLast();
+        },
         icon: const Icon(Icons.close_rounded),
       ),
     );

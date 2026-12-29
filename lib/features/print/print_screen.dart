@@ -57,10 +57,10 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     super.initState();
     // The roll may have been changed since the last look.
     final service = ref.read(printerServiceProvider)..refresh().ignore();
-    final last = service.state.value.last;
+    final state = service.state.value;
+    _density = _restOf(state)?.job.density ?? _density;
+    final last = state.last;
     if (last == null || !_isMine(last)) return;
-    _density = last.job.density;
-    if (last.hasRest) return;
     _seen = last;
     WidgetsBinding.instance.addPostFrameCallback((_) => service.forgetLast());
   }
@@ -73,8 +73,12 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
         labelContent(label) == labelContent(widget.label);
   }
 
+  /// The newest one; when it is done or closed, the next one shows.
+  PrintOutcome? _restOf(PrinterState state) =>
+      isPractice(state.printer) ? null : state.rests.where(_isMine).firstOrNull;
+
   void _ended(PrintOutcome? last) {
-    if (last == null || last.hasRest || !_isMine(last)) return;
+    if (last == null || !_isMine(last)) return;
     setState(() => _seen = last);
     ref.read(printerServiceProvider).forgetLast();
   }
@@ -184,24 +188,19 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
       printerProvider.select((state) => state.last),
       (_, last) => _ended(last),
     );
-    final last = printer.last;
-    final resting =
-        !busy &&
-        last != null &&
-        last.hasRest &&
-        !isPractice(printer.printer) &&
-        _isMine(last);
-    final outcome = busy
+    final rest = busy ? null : _restOf(printer);
+    // It seemed done, then the roll turned out to be empty.
+    final seen = busy || identical(_seen?.job.origin, rest?.job.origin)
         ? null
-        : resting
-        ? last
         : _seen;
+    // How the last job ended comes first, then what is left of another.
+    final outcome = seen ?? rest;
     final trouble = busy
         ? null
         : _trouble(printer, outcome?.problem, wrongRoll: wrongRoll);
     final practice = printer.isConnected && isPractice(printer.printer);
     // Certain what comes next: one key, no question.
-    final rest = resting && !last.doubt ? last : null;
+    final next = rest == null || rest.doubt ? null : rest;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.printTitle)),
       body: Column(
@@ -249,10 +248,10 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                         _Notes(
                           children: [_ProgressRow(progress: printer.progress)],
                         ),
-                      if (outcome != null && outcome.problem == null)
+                      if (seen != null && seen.problem == null)
                         _Notes(
                           children: [
-                            if (outcome.left == 0)
+                            if (seen.left == 0)
                               SheetRow(
                                 icon: Icons.check_circle_rounded,
                                 color: colors.good,
@@ -263,7 +262,10 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                               SheetRow(
                                 icon: Icons.stop_circle_outlined,
                                 title: l10n.printStopped,
-                                subtitle: _partly(outcome),
+                                subtitle: l10n.printPartly(
+                                  seen.done,
+                                  seen.total,
+                                ),
                               ),
                           ],
                         ),
@@ -290,28 +292,32 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                             ),
                           ],
                         ),
-                      if (outcome != null &&
-                          outcome.problem != null &&
-                          outcome.hasRest)
+                      if (rest != null)
                         _Notes(
                           children: [
                             SheetRow(
-                              icon: Icons.fact_check_outlined,
-                              title: l10n.printPartly(
-                                outcome.done,
-                                outcome.total,
+                              icon: rest.problem == null
+                                  ? Icons.stop_circle_outlined
+                                  : Icons.fact_check_outlined,
+                              title: rest.problem == null
+                                  ? l10n.printStopped
+                                  : l10n.printPartly(rest.done, rest.total),
+                              subtitle: _restHint(rest),
+                              trailing: IconButton(
+                                tooltip: l10n.restDismiss,
+                                onPressed: () => ref
+                                    .read(printerServiceProvider)
+                                    .dropRest(rest),
+                                icon: const Icon(Icons.close_rounded),
                               ),
-                              subtitle: outcome.doubt
-                                  ? l10n.printPartlyHint
-                                  : _next(outcome),
                             ),
                           ],
                         ),
                     ],
                   ),
                 ),
-                if (resting && last.doubt && printer.isConnected)
-                  _question(last, wrongRoll: wrongRoll),
+                if (rest != null && rest.doubt && printer.isConnected)
+                  _question(rest, wrongRoll: wrongRoll),
                 // Outside of the region above, or a screen reader would say it
                 // again with every label.
                 if (busy && onIos && (printer.progress?.total ?? 0) >= _long)
@@ -340,20 +346,20 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                       mainAxisSize: MainAxisSize.min,
                       spacing: Gap.s,
                       children: [
-                        if (rest != null)
+                        if (next != null)
                           KeyButton(
                             tone: KeyTone.main,
                             expand: true,
                             icon: Icons.playlist_play_rounded,
-                            label: l10n.restPrint(rest.left),
+                            label: l10n.restPrint(next.left),
                             onPressed: () => _printRest(
-                              rest,
-                              start: rest.done,
+                              next,
+                              start: next.done,
                               anyRoll: wrongRoll,
                             ),
                           ),
                         KeyButton(
-                          tone: resting ? KeyTone.plain : KeyTone.main,
+                          tone: rest != null ? KeyTone.plain : KeyTone.main,
                           expand: true,
                           icon: Icons.print_rounded,
                           label: wrongRoll
@@ -371,51 +377,59 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     );
   }
 
-  String _partly(PrintOutcome outcome) {
-    final next = outcome.hasRest ? _next(outcome) : null;
-    final partly = context.l10n.printPartly(outcome.done, outcome.total);
-    return next == null ? partly : '$partly\n$next';
-  }
-
-  /// Which numbered label comes next; the others are all the same.
-  String? _next(PrintOutcome outcome) {
-    final name = outcome.job.names?[outcome.done];
-    return name == null ? null : context.l10n.restNext(name);
-  }
-
-  /// Nobody but the person at the printer can tell whether one more came out.
-  Widget _question(PrintOutcome last, {required bool wrongRoll}) {
+  String? _restHint(PrintOutcome rest) {
     final l10n = context.l10n;
-    final name =
-        last.job.names?[last.done] ??
-        l10n.printProgress(last.done + 1, last.total);
-    void go(int start) => _printRest(last, start: start, anyRoll: wrongRoll);
+    // The question below names them.
+    if (rest.maybe > 1) return null;
+    if (rest.maybe == 1) return l10n.printPartlyHint;
+    // Which numbered label comes next; the others are all the same.
+    final name = rest.job.names?[rest.done];
+    final lines = [
+      if (rest.problem == null) l10n.printPartly(rest.done, rest.total),
+      if (name != null) l10n.restNext(name),
+    ];
+    return lines.isEmpty ? null : lines.join('\n');
+  }
+
+  /// Nobody but the person at the printer can tell which of them came out.
+  Widget _question(PrintOutcome rest, {required bool wrongRoll}) {
+    final l10n = context.l10n;
+    final names = rest.job.names;
+    String name(int index) =>
+        names?[index] ?? l10n.printProgress(index + 1, rest.total);
+    // All came out: nothing to print.
+    void go(int start) => start < rest.total
+        ? _printRest(rest, start: start, anyRoll: wrongRoll)
+        : ref.read(printerServiceProvider).dropRest(rest);
+    final end = rest.done + rest.maybe;
+    final answers = [
+      if (rest.maybe == 1) ...[
+        (end < rest.total ? l10n.restYes(rest.left - 1) : l10n.restYesAll, end),
+        (l10n.restNo(rest.left), rest.done),
+      ] else
+        for (var i = rest.done; i <= end; i++)
+          (i < rest.total ? l10n.restFrom(name(i)) : l10n.restAllOut, i),
+    ];
     return _Notes(
       children: [
         SheetRow(
           icon: Icons.help_outline_rounded,
-          title: l10n.restAsk(name),
-          subtitle: l10n.restAskHint,
+          title: rest.maybe == 1
+              ? l10n.restAsk(name(rest.done))
+              : l10n.restMaybe(name(rest.done), name(end - 1)),
+          subtitle: names == null ? l10n.restCountHint : l10n.restAskHint,
         ),
         Padding(
           padding: const EdgeInsets.all(Gap.l),
           child: Column(
             spacing: Gap.s,
             children: [
-              KeyButton(
-                expand: true,
-                label: last.left > 1
-                    ? l10n.restYes(last.left - 1)
-                    : l10n.restYesAll,
-                onPressed: last.left > 1
-                    ? () => go(last.done + 1)
-                    : ref.read(printerServiceProvider).forgetLast,
-              ),
-              KeyButton(
-                expand: true,
-                label: l10n.restNo(last.left),
-                onPressed: () => go(last.done),
-              ),
+              for (final (label, start) in answers)
+                KeyButton(
+                  expand: true,
+                  label: label,
+                  onPressed: () => go(start),
+                ),
             ],
           ),
         ),

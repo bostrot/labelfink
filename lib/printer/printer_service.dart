@@ -41,6 +41,7 @@ class PrinterState {
     this.printing = false,
     this.progress,
     this.last,
+    this.rests = const [],
     this.seeking = false,
   });
 
@@ -59,9 +60,14 @@ class PrinterState {
   /// Only while [printing].
   final PrintProgress? progress;
 
-  /// How the last job ended, until [PrinterService.forgetLast] or the next
-  /// job. Stays when the printer goes away. Never from the practice printer.
+  /// How the last job ended when nothing of it is left to print, until
+  /// [PrinterService.forgetLast] or the next job. Stays when the printer goes
+  /// away. Never from the practice printer.
   final PrintOutcome? last;
+
+  /// Jobs that ended among their labels, newest first. Each stays until its
+  /// rest is printed or [PrinterService.dropRest], whatever else is printed.
+  final List<PrintOutcome> rests;
 
   /// The printer is away and the app keeps trying to reach it.
   final bool seeking;
@@ -80,6 +86,7 @@ class PrinterState {
     bool? printing,
     PrintProgress? Function()? progress,
     PrintOutcome? Function()? last,
+    List<PrintOutcome>? rests,
     bool? seeking,
   }) => PrinterState(
     connection: connection ?? this.connection,
@@ -91,6 +98,7 @@ class PrinterState {
     printing: printing ?? this.printing,
     progress: progress == null ? this.progress : progress(),
     last: last == null ? this.last : last(),
+    rests: rests ?? this.rests,
     seeking: seeking ?? this.seeking,
   );
 }
@@ -107,6 +115,7 @@ class PrintJob {
     this.label,
   }) : pages = null,
        names = null,
+       _origin = null,
        start = 0;
 
   /// Labels that differ, such as numbered ones; each comes out once.
@@ -119,6 +128,7 @@ class PrintJob {
     this.names,
   }) : bitmap = pages.first,
        copies = pages.length,
+       _origin = null,
        start = 0;
 
   const PrintJob._({
@@ -131,6 +141,7 @@ class PrintJob {
     required this.label,
     required this.names,
     required this.start,
+    required this._origin,
   });
 
   /// The same job without its first [start] labels. Counting goes on where it
@@ -146,6 +157,7 @@ class PrintJob {
     label: label,
     names: names,
     start: start,
+    origin: origin,
   );
 
   final MonoBitmap bitmap;
@@ -155,6 +167,11 @@ class PrintJob {
 
   /// Labels of this job that came out earlier.
   final int start;
+  final PrintJob? _origin;
+
+  /// The job this one is the rest of, or itself.
+  PrintJob get origin => _origin ?? this;
+  bool get isRest => _origin != null;
 
   /// What the dots were made from, to find the way back to it.
   final LabelDocument? label;
@@ -202,7 +219,7 @@ class PrintException implements Exception {
     this.status = PrinterStatus.unknown,
     this.done = 0,
     this.total = 1,
-    this.doubt = false,
+    this.maybe = 0,
   ]);
 
   final PrintFailure failure;
@@ -212,8 +229,10 @@ class PrintException implements Exception {
   final int done;
   final int total;
 
-  /// Whether the one after them may have come out as well.
-  final bool doubt;
+  /// How many of the ones after them may have come out as well.
+  final int maybe;
+
+  bool get doubt => maybe > 0;
 
   @override
   String toString() =>
@@ -236,11 +255,13 @@ class PrintOutcome {
   int get total => job.copies;
   int get left => total - done;
 
-  /// Whether the label after [done] may have come out as well.
-  bool get doubt => problem?.doubt ?? false;
+  /// How many labels after [done] may have come out as well.
+  int get maybe => problem?.maybe ?? 0;
+  bool get doubt => maybe > 0;
 
   /// It ended somewhere among several labels, so there is a rest to print.
-  bool get hasRest => total > 1 && left > 0 && (done > 0 || doubt);
+  bool get hasRest =>
+      total > 1 && left > 0 && (done > 0 || doubt || job.isRest);
 }
 
 /// The printer as the screens see it.
@@ -271,11 +292,16 @@ abstract interface class PrinterService {
   /// Prints the copies one by one. Completes with the number of labels, those
   /// before [PrintJob.start] included, once the printer is ready again; fewer
   /// than asked for after [stopPrinting]. Throws [PrintException]. Nothing is
-  /// ever sent a second time. The end is kept in [PrinterState.last] too.
+  /// ever sent a second time. The end is kept in [PrinterState.last] or
+  /// [PrinterState.rests] too. An empty roll shows late, so a job that seemed
+  /// fine can still get a rest a few seconds after it.
   Future<int> print(PrintJob job);
 
-  /// The end of the last job was seen, or nobody wants its rest.
+  /// The end of the last job was seen.
   void forgetLast();
+
+  /// Nobody wants this rest any more.
+  void dropRest(PrintOutcome rest);
 
   /// Lets the label at work come out, then ends the job.
   void stopPrinting();

@@ -84,12 +84,18 @@ Future<int> _send(
 ) async {
   LabelDocument? saved() =>
       store.labels.value.where((other) => other.id == label.id).firstOrNull;
-  final before = job.start > 0 ? null : saved();
+  final before = job.isRest ? null : saved();
+  // Labels printed before are saved, so without it here it was deleted.
+  var known = job.isRest;
+  void look() => known = known || saved() != null;
+  look();
+  store.labels.addListener(look);
   // Practice keeps the label but never calls it printed.
   final practice = isPractice(service.state.value.printer);
   Future<void> remember() async {
     // A long job leaves time to change the label: keep that.
     final now = saved();
+    if (now == null && known) return;
     final newest = now == null || identical(now, before) ? label : now;
     await store.save(
       practice ? newest : newest.copyWith(printedAt: DateTime.now()),
@@ -101,10 +107,14 @@ Future<int> _send(
     if (done > job.start) await remember();
     return done;
   } on PrintException catch (problem) {
-    if (problem.done > job.start || problem.failure == PrintFailure.uncertain) {
+    if (problem.done > job.start ||
+        problem.doubt ||
+        problem.failure == PrintFailure.uncertain) {
       await remember();
     }
     rethrow;
+  } finally {
+    store.labels.removeListener(look);
   }
 }
 

@@ -3,10 +3,14 @@
   "restNext": "Ensuite : « {name} »",
   "restAsk": "« {name} » : est-elle sortie ?",
   "restAskHint": "L’application ne le sait pas. Regardez la dernière étiquette.",
-  "restYes": "Oui, imprimer le reste ({count})",
+  "restYes": "{count, plural, one{Oui, imprimer l’étiquette restante} other{Oui, imprimer les {count} restantes}}",
   "restYesAll": "Oui, c’était la dernière",
-  "restNo": "Non, imprimer le reste ({count})",
+  "restNo": "{count, plural, one{Non, imprimer l’étiquette restante} other{Non, imprimer les {count} restantes}}",
   "restKeepOpen": "Gardez l’application ouverte pendant l’impression",
   "restKeepOpenHint": "Sinon, elle s’arrête après quelques étiquettes.",
-  "restDismiss": "Fermer"
+  "restDismiss": "Fermer",
+  "restCountHint": "L’application ne le sait pas. Comptez les étiquettes sorties.",
+  "restMaybe": "Il manque peut-être de « {first} » à « {last} »",
+  "restFrom": "Continuer avec « {name} »",
+  "restAllOut": "Toutes sont sorties"
 }

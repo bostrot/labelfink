@@ -30,7 +30,7 @@
   "@restAskHint": {
     "description": "Advice for that question"
   },
-  "restYes": "Yes, print the remaining {count}",
+  "restYes": "{count, plural, one{Yes, print the remaining label} other{Yes, print the remaining {count}}}",
   "@restYes": {
     "description": "Answer: it came out, print the ones after it",
     "placeholders": {
@@ -43,7 +43,7 @@
   "@restYesAll": {
     "description": "Answer: it came out and was the last one"
   },
-  "restNo": "No, print the remaining {count}",
+  "restNo": "{count, plural, one{No, print the remaining label} other{No, print the remaining {count}}}",
   "@restNo": {
     "description": "Answer: it did not come out, print it and the ones after it",
     "placeholders": {
@@ -63,5 +63,34 @@
   "restDismiss": "Close",
   "@restDismiss": {
     "description": "Button: remove the note about the last job"
+  },
+  "restCountHint": "The app cannot tell. Count the labels that came out.",
+  "@restCountHint": {
+    "description": "Advice when all labels of the job look the same"
+  },
+  "restMaybe": "“{first}” to “{last}” may be missing",
+  "@restMaybe": {
+    "description": "The roll ran empty: these labels may not have come out; first and last are like Box 4",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "restFrom": "Go on with “{name}”",
+  "@restFrom": {
+    "description": "Button: print this label and the ones after it; name is like Box 4",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restAllOut": "All of them came out",
+  "@restAllOut": {
+    "description": "Button: every label of the job came out"
   }
 }
