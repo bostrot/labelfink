@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/core/model/label_document.dart';
 import 'package:labelfink/core/model/label_media.dart';
+import 'package:labelfink/design/label_view.dart';
 import 'package:labelfink/l10n/l10n.dart';
 import 'package:labelfink/printer/fake_transport.dart';
 import 'package:labelfink/printer/printer_service.dart';
@@ -63,6 +64,13 @@ void main() {
     await copies(tester, app, 3);
     await tap(tester, app, find.byType(Switch));
     expect(find.text('From “Box 1” to “Box 3”'), findsOneWidget);
+    expect(
+      [
+        for (final view in tester.widgetList<LabelView>(find.byType(LabelView)))
+          view.label.title,
+      ],
+      ['Box 1', 'Box 3'],
+    );
     await tester.enterText(find.byKey(const ValueKey('first-number')), '9');
     await app.settle(tester, 3);
     expect(find.text('From “Box 9” to “Box 11”'), findsOneWidget);

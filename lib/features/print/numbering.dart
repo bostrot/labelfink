@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/model/label_document.dart';
 import '../../core/model/label_element.dart';
 
@@ -13,8 +15,8 @@ class Numbering {
 
   static const int highest = 999999;
 
-  /// Null when there is no text to put a number on.
-  static Numbering? of(LabelDocument label) {
+  /// Null when there is no text to put a number on, or without [add] no number.
+  static Numbering? of(LabelDocument label, {bool add = true}) {
     TextElement? plain;
     for (final element in label.elements) {
       if (element is! TextElement) continue;
@@ -31,7 +33,7 @@ class Numbering {
       }
       plain ??= element;
     }
-    if (plain == null) return null;
+    if (plain == null || !add) return null;
     return Numbering._(plain.id, '${plain.text.trimRight()} ', 1, 1);
   }
 
@@ -56,4 +58,46 @@ class Numbering {
             : element,
     ],
   );
+}
+
+/// The numbers of a whole job. Of a label for both ends of a cable each end
+/// counts from its own number: `Port 1` and `Panel 13`, then `Port 2` and
+/// `Panel 14`. An end without a number stays as it is.
+class JobNumbering {
+  const JobNumbering._(this._ends);
+
+  /// Null when nothing on [label] can count.
+  static JobNumbering? of(LabelDocument label) {
+    final ends = label.ends;
+    final all = [
+      for (final end in ends) (end, Numbering.of(end, add: ends.length == 1)),
+    ];
+    return all.every((end) => end.$2 == null) ? null : JobNumbering._(all);
+  }
+
+  final List<(LabelDocument, Numbering?)> _ends;
+
+  /// The number the job starts with, on the first end that has one.
+  int get first => _ends.map((end) => end.$2).nonNulls.first.first;
+
+  /// Another start than [first] moves the numbers of the other end as far.
+  int _number(Numbering end, int start, int index) =>
+      math.max(0, end.first + start - first) + index;
+
+  /// Copy [index], counted from 0, of a job that starts with [start]: one
+  /// label, or one for each end. With what tells it apart, if it counts.
+  List<(LabelDocument, String?)> copy(int start, int index) => [
+    for (final (label, end) in _ends)
+      if (end == null)
+        (label, null)
+      else
+        (
+          end.apply(label, _number(end, start, index)),
+          end.name(_number(end, start, index)),
+        ),
+  ];
+
+  /// The numbers of that copy in words, such as `Port 2 · Panel 14`.
+  String name(int start, int index) =>
+      {for (final (_, name) in copy(start, index)) ?name}.join(' · ');
 }

@@ -18,8 +18,8 @@ import 'numbering.dart';
 /// Renders and prints [label], then remembers it among the recent ones.
 /// Returns how many labels came out; throws [PrintException].
 ///
-/// With [firstNumber] the copies count up from there, see [Numbering]. Of a
-/// label for both ends of a cable each copy is a pair.
+/// With [firstNumber] the copies count up from there, see
+/// [JobNumbering]. Of a label for both ends of a cable each copy is a pair.
 Future<int> printLabel(
   WidgetRef ref,
   LabelDocument label, {
@@ -35,10 +35,10 @@ Future<int> printLabel(
   final renderer = ref.read(rendererProvider);
   final dark = density ?? ref.read(settingsProvider).density;
   final ends = label.ends;
-  final counts = firstNumber != null && Numbering.of(label) != null;
+  final numbers = firstNumber == null ? null : JobNumbering.of(label);
   final drawing = ref.read(jobDrawingProvider);
   final PrintJob job;
-  if (!counts && ends.length == 1) {
+  if (numbers == null && ends.length == 1) {
     job = PrintJob(
       bitmap: await drawing.run((look) async {
         final page = await renderer.render(label);
@@ -54,14 +54,10 @@ Future<int> printLabel(
   } else {
     final all = [
       for (var i = 0; i < copies; i++)
-        for (final end in ends)
-          if ((counts ? Numbering.of(end) : null) case final numbering?)
-            (
-              numbering.apply(end, firstNumber! + i),
-              numbering.name(firstNumber + i),
-            )
-          else
-            (end, _words(end)),
+        for (final (page, name)
+            in numbers?.copy(firstNumber!, i) ??
+                [for (final end in ends) (end, null)])
+          (page, name ?? _words(page)),
     ];
     // All of them before the first one prints: nothing can fail half-way.
     final pages = await drawing.run((look) async {

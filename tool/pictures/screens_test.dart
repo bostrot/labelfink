@@ -402,7 +402,12 @@ void main() {
       await openCable(tester, app);
       await down(tester, app, 'One for each end');
       await tap(tester, app, find.text('One for each end'));
+      final other = find.byKey(const ValueKey('cable-other'));
+      await tester.ensureVisible(other);
+      await tester.enterText(other, 'Panel 13');
+      await app.settle(tester);
       await tap(tester, app, find.byKey(const ValueKey('cable-print')));
+      await tap(tester, app, find.byTooltip('More copies'));
       await tap(tester, app, find.byType(Switch));
     },
   );

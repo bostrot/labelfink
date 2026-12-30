@@ -37,12 +37,14 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   int _copies = 1;
   late int _density = ref.read(settingsProvider).density;
 
-  late final Numbering? _numbering = Numbering.of(widget.label);
+  late final JobNumbering? _numbering = JobNumbering.of(widget.label);
   late final _first = TextEditingController(text: '${_numbering?.first ?? 1}');
   bool _numbered = false;
 
-  /// What the picture shows: the first label.
-  late LabelDocument _shown = widget.label;
+  /// What the pictures show: the first copy, and the last one when it has
+  /// other numbers.
+  late List<LabelDocument> _shown = widget.label.ends;
+  List<LabelDocument> _last = const [];
 
   /// How a job of this label ended, when nothing of it is left to print. A
   /// job with a rest stays with the printer, also after this screen is gone.
@@ -106,11 +108,14 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     super.dispose();
   }
 
-  void _number({bool? on}) => setState(() {
+  void _number({bool? on, int? copies}) => setState(() {
     _numbered = on ?? _numbered;
-    _shown = _numbered
-        ? _numbering!.apply(widget.label, _firstNumber)
-        : widget.label;
+    _copies = copies ?? _copies;
+    List<LabelDocument> copy(int index) => [
+      for (final (label, _) in _numbering!.copy(_firstNumber, index)) label,
+    ];
+    _shown = _numbered ? copy(0) : widget.label.ends;
+    _last = _numbered && _copies > 1 ? copy(_copies - 1) : const [];
   });
 
   Future<void> _print({required bool anyRoll}) => _run(
@@ -239,30 +244,18 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                 horizontal: ReadingWidth.side(context),
               ),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Gap.screen,
-                    Gap.xl,
-                    Gap.screen,
-                    Gap.s,
-                  ),
-                  child: LabelView(label: _shown),
-                ),
-                if (_shown.ends case [_, final other])
+                const SizedBox(height: Gap.xl),
+                for (final label in _shown)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       Gap.screen,
-                      Gap.s,
+                      0,
                       Gap.screen,
                       Gap.s,
                     ),
-                    child: LabelView(
-                      label: _numbered
-                          ? Numbering.of(other)?.apply(other, _firstNumber) ??
-                                other
-                          : other,
-                    ),
+                    child: LabelView(label: label),
                   ),
+                if (_last.isNotEmpty) _lastCopy(context),
                 Text(
                   mediaName(l10n, widget.label.media),
                   textAlign: TextAlign.center,
@@ -420,6 +413,32 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     );
   }
 
+  /// Smaller, so that the choices below stay in sight.
+  Widget _lastCopy(BuildContext context) => Column(
+    children: [
+      Icon(Icons.more_vert_rounded, color: context.colors.inkSoft),
+      Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Gap.screen,
+          vertical: Gap.s,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: Gap.s,
+          children: [
+            for (final label in _last)
+              Flexible(
+                child: FractionallySizedBox(
+                  widthFactor: _last.length == 1 ? 0.5 : 1,
+                  child: LabelView(label: label),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+
   String? _restHint(PrintOutcome rest) {
     final l10n = context.l10n;
     // The question below names them.
@@ -518,7 +537,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
               value: _copies,
               lessLabel: l10n.printFewer,
               moreLabel: l10n.printMore,
-              onChanged: (value) => setState(() => _copies = value),
+              onChanged: (value) => _number(copies: value),
             ),
           ),
         ),
@@ -528,8 +547,8 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
               title: l10n.printNumber,
               subtitle: _numbered
                   ? l10n.printNumberRange(
-                      numbering.name(_firstNumber),
-                      numbering.name(_firstNumber + _copies - 1),
+                      numbering.name(_firstNumber, 0),
+                      numbering.name(_firstNumber, _copies - 1),
                     )
                   : null,
               trailing: Switch(

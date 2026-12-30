@@ -275,6 +275,46 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('each end counts from its own number, seen before printing', (
+    tester,
+  ) async {
+    List<String> pictures() => [
+      for (final view in tester.widgetList<LabelView>(find.byType(LabelView)))
+        view.label.title,
+    ];
+    final label = const CableDesign(
+      text: 'Port 1',
+      fold: CableFold(otherEnd: 'Panel 13'),
+    ).draw('a');
+    final app = await harness.openPrint(tester, label: label);
+    expect(pictures(), ['Port 1', 'Panel 13']);
+    await tap(tester, app, find.byTooltip('More copies'));
+    expect(pictures(), ['Port 1', 'Panel 13']);
+    await tap(tester, app, find.byType(Switch));
+    // The first and the last cable of the job.
+    expect(pictures(), ['Port 1', 'Panel 13', 'Port 2', 'Panel 14']);
+    expect(
+      find.text('From “Port 1 · Panel 13” to “Port 2 · Panel 14”'),
+      findsOneWidget,
+    );
+    await tap(tester, app, find.byTooltip('More copies'));
+    expect(pictures(), ['Port 1', 'Panel 13', 'Port 3', 'Panel 15']);
+    await tap(tester, app, find.byTooltip('Fewer copies'));
+    await tap(tester, app, find.text('Print 4 labels'));
+    await app.settle(tester, 220);
+    final wanted = await tester.runAsync(
+      () async => [
+        for (final text in ['Port 1', 'Panel 13', 'Port 2', 'Panel 14'])
+          (await harness.renderer().render(CableDesign(text: text).draw('b')))
+              .dots,
+      ],
+    );
+    expect([for (final p in app.printer.prints) p.bitmap.dots], wanted);
+    // The label itself stays as it was.
+    expect(app.store.labels.value.single.cable!.otherEnd, 'Panel 13');
+    await app.close(tester);
+  });
+
   testWidgets('comes back to this screen, or to the editor when changed', (
     tester,
   ) async {
