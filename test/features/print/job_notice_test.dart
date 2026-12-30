@@ -222,12 +222,15 @@ void main() {
       WidgetTester tester, {
       bool one = false,
       bool numbered = false,
+      FoundPrinter printer = const FoundPrinter(id: 'fake-p21', name: 'P21'),
     }) async {
       now = DateTime(2026);
       final app = await harness.openPrint(
         tester,
         label: LabelDocument.text('a', numbered ? 'Secret 1' : 'Secret'),
         now: () => now,
+        printer: printer,
+        transport: FakeTransport(printers: [printer]),
       );
       calls.clear();
       if (numbered) await tap(tester, app, find.byType(Switch), 1);
@@ -280,6 +283,7 @@ void main() {
       tester,
     ) async {
       final app = await startAndLeave(tester);
+      app.printer.status = PrinterStatus.lidOpen;
       now = now.add(const Duration(hours: 3));
       comeBack(tester);
       await app.until(tester, find.text('Not printed'));
@@ -287,12 +291,25 @@ void main() {
       expect(app.printer.prints, isEmpty);
       expect(app.store.labels.value, isEmpty);
       expect(told('show'), isEmpty);
+      // It does not hide what is in the way of the next one.
+      await tap(tester, app, find.text('Print 2 labels'), 30);
+      expect(app.printer.prints, isEmpty);
+      expect(find.text('Not printed'), findsNothing);
+      app.printer.status = PrinterStatus.ready;
+      await app.settle(tester, 40);
       // A new tap prints, and only what it says.
       await tap(tester, app, find.text('Print 2 labels'));
-      expect(find.text('Not printed'), findsNothing);
       await untilPrinted(tester, app, 2);
       await app.settle(tester, 80);
       expect(app.printer.prints, hasLength(2));
+      await app.close(tester);
+    });
+
+    testWidgets('practice says nothing', variant: _android, (tester) async {
+      final app = await startAndLeave(tester, printer: practicePrinter);
+      expect(told('end'), isEmpty);
+      comeBack(tester);
+      await app.settle(tester, 100);
       await app.close(tester);
     });
 
@@ -381,21 +398,30 @@ void main() {
     expect(app.settings.read().noticeAsked, isTrue);
     await tap(tester, app, find.byIcon(Icons.add_rounded).last, 1);
     await tap(tester, app, find.byIcon(Icons.print_rounded).last);
+    // The notification of a new job does not wait for the one before.
+    await app.until(tester, find.text('Label 1 of 3'));
+    expect(told('show', 'title').last, 'Label 1 of 3');
     await untilPrinted(tester, app, 4);
     expect(told('ask'), hasLength(1));
-    await app.settle(tester, 80);
+    await app.settle(tester, 120);
     await app.close(tester);
   });
 
-  testWidgets('without a question it may come later', variant: _android, (
+  testWidgets('asks again until there is an answer', variant: _android, (
     tester,
   ) async {
-    // Older than Android 13.
+    // Older than Android 13, or closed by a tap on the icon of the app.
     asks = false;
     final app = await start(tester, 2);
     expect(told('ask'), hasLength(1));
     expect(app.settings.read().noticeAsked, isFalse);
     await app.settle(tester, 120);
+    asks = true;
+    await tap(tester, app, find.text('Print 2 labels'));
+    await untilPrinted(tester, app, 4);
+    expect(told('ask'), hasLength(2));
+    expect(app.settings.read().noticeAsked, isTrue);
+    await app.settle(tester, 80);
     await app.close(tester);
   });
 

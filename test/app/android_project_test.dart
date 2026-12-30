@@ -57,6 +57,26 @@ void main() {
     expect(window, contains('android:launchMode="singleTask"'));
   });
 
+  test('a file it may not read does not end the app', () {
+    final open = File(
+      'android/app/src/main/kotlin/com/bostrot/labelfink/OpenFileActivity.kt',
+    ).readAsStringSync();
+    expect(
+      open,
+      matches(
+        RegExp(
+          r'try \{\s+startActivity\(.*?\} catch \(_: RuntimeException\) \{'
+          r'.*?startActivity\(toMain\(UNREADABLE\)\)',
+          dotAll: true,
+        ),
+      ),
+    );
+  });
+
+  test('a question that was closed counts as not asked', () {
+    expect(service, contains('answered(answers.isNotEmpty())'));
+  });
+
   test('nothing starts it but a job in an open app', () {
     expect(manifest, isNot(contains('<receiver')));
     expect(manifest, isNot(contains('BOOT_COMPLETED')));

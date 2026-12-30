@@ -66,7 +66,7 @@ class MainActivity : FlutterActivity() {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
-        if (PrintJob.onAnswer(this, requestCode)) return
+        if (PrintJob.onAnswer(this, requestCode, grantResults)) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 

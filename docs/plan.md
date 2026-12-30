@@ -167,7 +167,8 @@ A label takes about 5 seconds, so 99 take eight minutes.
   Android does not bring it back. Ten minutes without a new label end it too.
 - Its notification has no sound, a bar and Stop, which does the same as in the
   app. It never says what is on the label. The app asks for the permission at
-  the first such job, once; without it the job prints all the same.
+  the first such job, and again at the next one when the question was closed
+  without an answer; without it the job prints all the same.
 - Swiped away, the app without its window lives on until the job is over
   (`PrintJob` in `PrintJobService.kt`). Opening it again leads to the same job.
 - No picture is drawn on Android while the app is not in front (`inSight()`).

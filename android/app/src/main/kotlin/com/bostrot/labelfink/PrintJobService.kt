@@ -120,6 +120,9 @@ object PrintJob {
     private var activity: MainActivity? = null
     private var channel: MethodChannel? = null
 
+    /** Dart waits here for the answer to [ask]. */
+    private var question: MethodChannel.Result? = null
+
     private val isRunning get() = notification != null
 
     /** For a new window: the app that lost its own, not one that still has it. */
@@ -141,6 +144,7 @@ object PrintJob {
     fun detach(activity: MainActivity) {
         if (this.activity !== activity) return
         this.activity = null
+        answered(false)
         if (!isRunning) forgetEngine()
     }
 
@@ -176,7 +180,7 @@ object PrintJob {
                 manager(app).cancel(ENDED)
                 result.success(null)
             }
-            "ask" -> result.success(ask())
+            "ask" -> ask(result)
             else -> result.notImplemented()
         }
     }
@@ -281,19 +285,29 @@ object PrintJob {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
     }
 
-    /** Whether there was a question. Printing goes on, also after a no. */
-    private fun ask(): Boolean {
-        val activity = activity ?: return false
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    /** Tells whether somebody answered. Printing goes on, also after a no. */
+    private fun ask(result: MethodChannel.Result) {
+        val activity = activity ?: return result.success(false)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return result.success(false)
         val name = android.Manifest.permission.POST_NOTIFICATIONS
-        if (activity.checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED) return false
+        val allowed = activity.checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED
+        // One question at a time.
+        if (allowed || question != null) return result.success(false)
+        question = result
         activity.requestPermissions(arrayOf(name), QUESTION)
-        return true
+    }
+
+    private fun answered(really: Boolean) {
+        question?.success(really)
+        question = null
     }
 
     /** Whether this answer was for [ask]. */
-    fun onAnswer(app: Context, requestCode: Int): Boolean {
+    fun onAnswer(app: Context, requestCode: Int, answers: IntArray): Boolean {
         if (requestCode != QUESTION) return false
+        // Empty when the question was closed without an answer, as by a tap on
+        // the icon of the app. The next job asks again then.
+        answered(answers.isNotEmpty())
         // Android dropped the one from before the yes.
         notification?.takeIf { service != null }?.let { manager(app).notify(RUNNING, it) }
         return true

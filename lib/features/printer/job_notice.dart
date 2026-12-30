@@ -205,11 +205,12 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
     );
   }
 
-  /// Once, at the first job that needs it. The job does not wait for it.
+  /// At the first job that needs it, and again as long as nobody answered: the
+  /// question may be closed without. The job does not wait for it.
   Future<void> _ask() async {
     if (_away || ref.read(settingsProvider).noticeAsked) return;
-    final asked = await _tell<bool>('ask') ?? false;
-    if (!asked || !mounted) return;
+    final answered = await _tell<bool>('ask') ?? false;
+    if (!answered || !mounted) return;
     await ref
         .read(settingsProvider.notifier)
         .change((settings) => settings.copyWith(noticeAsked: true));
