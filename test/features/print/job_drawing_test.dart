@@ -14,12 +14,12 @@ void main() {
 
   void become(WidgetTester tester, List<AppLifecycleState> states) =>
       states.forEach(tester.binding.handleAppLifecycleStateChanged);
-  const away = [
+  const gone = [
     AppLifecycleState.inactive,
     AppLifecycleState.hidden,
     AppLifecycleState.paused,
   ];
-  const back = [
+  const returned = [
     AppLifecycleState.hidden,
     AppLifecycleState.inactive,
     AppLifecycleState.resumed,
@@ -30,6 +30,8 @@ void main() {
     WidgetTester tester,
     Duration time, {
     required bool leftBefore,
+    List<AppLifecycleState> away = gone,
+    List<AppLifecycleState> back = returned,
   }) async {
     become(tester, [AppLifecycleState.resumed]);
     final drawing = JobDrawing(now: () => now);
@@ -73,6 +75,43 @@ void main() {
       },
     );
   }
+
+  testWidgets('a split screen counts too', variant: _android, (tester) async {
+    for (final leftBefore in [false, true]) {
+      Future<bool> after(Duration time) => draw(
+        tester,
+        time,
+        leftBefore: leftBefore,
+        // In sight, but somebody uses the other half.
+        away: [AppLifecycleState.inactive],
+        back: [AppLifecycleState.resumed],
+      );
+      expect(await after(const Duration(seconds: 59)), isTrue);
+      expect(await after(const Duration(hours: 3)), isFalse);
+    }
+  });
+
+  testWidgets('counts from the first step out', variant: _android, (
+    tester,
+  ) async {
+    become(tester, [AppLifecycleState.resumed]);
+    final drawing = JobDrawing(now: () => now);
+    Object? end;
+    drawing
+        .run((look) async {
+          await Future<void>.delayed(const Duration(seconds: 1));
+          await inSight();
+          look();
+        })
+        .then<Object?>((_) => null, onError: (Object error) => end = error)
+        .ignore();
+    for (final state in [...gone, ...returned]) {
+      become(tester, [state]);
+      now = now.add(const Duration(seconds: 15));
+    }
+    await tester.pump(const Duration(seconds: 2));
+    expect(end, isA<PrintException>());
+  });
 
   testWidgets('an iPhone does as before', variant: _ios, (tester) async {
     expect(

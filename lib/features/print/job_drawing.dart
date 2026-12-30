@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../printer/ios_device.dart';
 import '../../printer/printer_service.dart';
-import '../printer/printer_keeper.dart';
 
 final jobDrawingProvider = Provider<JobDrawing>((ref) => JobDrawing());
 
 /// The time between Print and the first label: the labels are drawn.
 ///
-/// On Android that waits while the app is out of sight, see inSight(). A short
-/// look elsewhere does no harm. But nobody expects labels to come out by
+/// On Android that waits while the app is not in front, see inSight(): out of
+/// sight, or in a split screen while somebody uses the other half. A short look
+/// elsewhere does no harm. But nobody expects labels to come out by
 /// themselves when they open the app hours later.
 class JobDrawing {
   JobDrawing({DateTime Function()? now}) : _now = now ?? DateTime.now;
@@ -21,6 +21,10 @@ class JobDrawing {
   final DateTime Function() _now;
   int _running = 0;
 
+  /// The same as inSight() waits for.
+  static bool _inFront(AppLifecycleState? state) =>
+      state == null || state == AppLifecycleState.resumed;
+
   /// Whether a job waits for its labels.
   bool get isRunning => _running > 0;
 
@@ -30,7 +34,7 @@ class JobDrawing {
     if (!onAndroid) return work(() {});
     // The app may be gone already when this begins.
     final life = WidgetsBinding.instance.lifecycleState;
-    var left = isAway(life) ? _now() : null;
+    var left = _inFront(life) ? null : _now();
     var late = false;
     void check() {
       if (left case final left?) {
@@ -41,7 +45,7 @@ class JobDrawing {
     final listener = AppLifecycleListener(
       onStateChange: (state) {
         check();
-        left = isAway(state) ? left ?? _now() : null;
+        left = _inFront(state) ? null : left ?? _now();
       },
     );
     _running++;
