@@ -69,6 +69,9 @@ class LabelDocument {
     return '';
   }
 
+  /// False when the cable is so thick that nothing would come out.
+  bool get hasRoom => cable?.hasRoom(media) ?? true;
+
   /// The label for each end of a cable, or only this one.
   List<LabelDocument> get ends {
     final other = cable?.otherEnd;

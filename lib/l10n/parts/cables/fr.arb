@@ -21,7 +21,8 @@
   "cablesOtherHint": "Vide : le même texte",
   "cablesTurnBack": "Tourner le verso",
   "cablesTurnBackHint": "Pour lire en basculant le drapeau",
-  "cablesNoRoom": "Trop peu de place pour le texte. Enroulez l’étiquette ou prenez-en une plus longue.",
+  "cablesNoRoom": "Trop peu de place pour le texte",
+  "cablesNoRoomHint": "Enroulez l’étiquette ou prenez-en une plus longue.",
   "cablesTooLong": "Les lettres sont très petites. Mettez moins de texte ou pas d’image.",
   "cablesTooShort": "L’étiquette ne fait pas tout le tour de ce câble."
 }

@@ -21,7 +21,8 @@
   "cablesOtherHint": "Leer: derselbe Text",
   "cablesTurnBack": "Rückseite drehen",
   "cablesTurnBackHint": "Zum Lesen, wenn die Fahne gekippt wird",
-  "cablesNoRoom": "Zu wenig Platz für Text an diesem Kabel. Etikett herumwickeln oder ein längeres nehmen.",
+  "cablesNoRoom": "Zu wenig Platz für Text an diesem Kabel",
+  "cablesNoRoomHint": "Etikett herumwickeln oder ein längeres nehmen.",
   "cablesTooLong": "Die Schrift wird sehr klein. Weniger Text oder kein Bild nehmen.",
   "cablesTooShort": "Das Etikett reicht nicht ganz um dieses Kabel."
 }

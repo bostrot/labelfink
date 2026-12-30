@@ -237,6 +237,9 @@ enum PrintFailure {
   /// The app was left before the labels were drawn, and for too long to begin
   /// without a new tap. Nothing was sent.
   left,
+
+  /// A flag for a cable too thick for it would be empty. Nothing was sent.
+  noRoom,
 }
 
 class PrintException implements Exception {

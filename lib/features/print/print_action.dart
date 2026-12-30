@@ -28,6 +28,7 @@ Future<int> printLabel(
   int? firstNumber,
   bool anyRoll = false,
 }) async {
+  _needRoom(label);
   // Read first: the screen may be gone by the time the label is out.
   final service = ref.read(printerServiceProvider);
   final store = ref.read(labelStoreProvider);
@@ -102,12 +103,20 @@ Future<int> printRest(
   required int start,
   int? density,
   bool? anyRoll,
-}) => _send(
-  ref.read(printerServiceProvider),
-  ref.read(labelStoreProvider),
-  job.from(start, density: density, anyRoll: anyRoll),
-  job.label!,
-);
+}) async {
+  _needRoom(job.label!);
+  return _send(
+    ref.read(printerServiceProvider),
+    ref.read(labelStoreProvider),
+    job.from(start, density: density, anyRoll: anyRoll),
+    job.label!,
+  );
+}
+
+/// The one gate to the printer: an empty label must not count as printed.
+void _needRoom(LabelDocument label) {
+  if (!label.hasRoom) throw const PrintException(PrintFailure.noRoom);
+}
 
 Future<int> _send(
   PrinterService service,
@@ -197,6 +206,7 @@ String restQuestion(AppL10n l10n, PrintOutcome rest) {
   PrintFailure.uncertain => (l10n.printUncertain, l10n.printUncertainHint),
   PrintFailure.closed => (l10n.restClosed, l10n.printUncertainHint),
   PrintFailure.left => (l10n.noticeLeft, l10n.noticeLeftHint),
+  PrintFailure.noRoom => (l10n.cablesNoRoom, l10n.cablesNoRoomHint),
 };
 
 /// How a job ended, in one line and maybe a second one.

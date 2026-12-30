@@ -87,9 +87,13 @@
   "@cablesTurnBackHint": {
     "description": "Below that switch"
   },
-  "cablesNoRoom": "Too little room for text on this cable. Wrap the label round it, or use a longer one.",
+  "cablesNoRoom": "Too little room for text on this cable",
   "@cablesNoRoom": {
-    "description": "Warning: the cable is too thick for this label as a flag"
+    "description": "What is wrong, without a full stop"
+  },
+  "cablesNoRoomHint": "Wrap the label round it, or use a longer one.",
+  "@cablesNoRoomHint": {
+    "description": "What helps when a cable is too thick"
   },
   "cablesTooLong": "The letters get very small. Use fewer words or no picture.",
   "@cablesTooLong": {

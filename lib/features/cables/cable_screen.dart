@@ -323,7 +323,10 @@ class _CableScreenState extends ConsumerState<CableScreen> {
     final l10n = context.l10n;
     final flag = _fold.styleOn(_design.media) == CableStyle.flag;
     final (text, serious) = switch (_trouble) {
-      _Trouble.noRoom => (l10n.cablesNoRoom, true),
+      _Trouble.noRoom => (
+        '${l10n.cablesNoRoom}\n${l10n.cablesNoRoomHint}',
+        true,
+      ),
       _Trouble.small => (l10n.cablesTooLong, true),
       _ => (l10n.cablesTooShort, false),
     };

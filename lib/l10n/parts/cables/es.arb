@@ -21,7 +21,8 @@
   "cablesOtherHint": "Vacío: el mismo texto",
   "cablesTurnBack": "Girar el reverso",
   "cablesTurnBackHint": "Para leerla al volcar la bandera",
-  "cablesNoRoom": "Poco sitio para texto en este cable. Enrolla la etiqueta o usa una más larga.",
+  "cablesNoRoom": "Poco sitio para texto en este cable",
+  "cablesNoRoomHint": "Enrolla la etiqueta o usa una más larga.",
   "cablesTooLong": "La letra queda muy pequeña. Usa menos texto o quita el dibujo.",
   "cablesTooShort": "La etiqueta no da toda la vuelta a este cable."
 }

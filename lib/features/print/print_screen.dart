@@ -172,6 +172,9 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     required bool wrongRoll,
   }) {
     final l10n = context.l10n;
+    if (!widget.label.hasRoom) {
+      return (l10n.cablesNoRoom, l10n.cablesNoRoomHint);
+    }
     if (problem case PrintException(
       failure: PrintFailure.uncertain ||
           PrintFailure.closed ||
@@ -403,7 +406,9 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                           label: wrongRoll
                               ? l10n.printAnyway
                               : l10n.printCount(_copies * _ends),
-                          onPressed: () => _print(anyRoll: wrongRoll),
+                          onPressed: widget.label.hasRoom
+                              ? () => _print(anyRoll: wrongRoll)
+                              : null,
                         ),
                       ],
                     )

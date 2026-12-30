@@ -21,7 +21,8 @@
   "cablesOtherHint": "留空则文字相同",
   "cablesTurnBack": "背面倒转",
   "cablesTurnBackHint": "上下翻转标签时可正读",
-  "cablesNoRoom": "这根线缆上放不下文字。请改用环绕，或换更长的标签。",
+  "cablesNoRoom": "这根线缆上放不下文字",
+  "cablesNoRoomHint": "请改用环绕，或换更长的标签。",
   "cablesTooLong": "文字会很小。请减少文字或去掉图案。",
   "cablesTooShort": "标签不能完全绕这根线缆一圈。"
 }
