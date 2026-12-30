@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/core/model/cable_fold.dart';
 import 'package:labelfink/core/model/label_document.dart';
@@ -8,6 +10,8 @@ import 'package:labelfink/core/storage/label_check.dart';
 import 'package:labelfink/features/cables/cable_design.dart';
 import 'package:labelfink/features/editor/editor_controller.dart';
 import 'package:labelfink/features/editor/geometry.dart';
+import 'package:labelfink/features/templates/starter_templates.dart';
+import 'package:labelfink/l10n/l10n.dart';
 
 import '../support/harness.dart';
 
@@ -222,6 +226,23 @@ void main() {
       isNull,
     );
     expect(CableDesign.of(LabelDocument.text('a', 'Salt')), isNull);
+  });
+
+  test('a new cable label has room on every roll', () {
+    final l10n = lookupAppL10n(const Locale('en'));
+    for (final paper in LabelMedia.presets) {
+      final label = newCableLabel(l10n, paper);
+      expect(label.hasRoom, isTrue, reason: '${paper.lengthMm} mm');
+      expect(
+        label.cable!.style,
+        paper.lengthMm < 40 ? CableStyle.wrap : CableStyle.flag,
+        reason: '${paper.lengthMm} mm',
+      );
+      for (final template in labelTemplates(l10n)) {
+        final drawn = template.draw(paper);
+        expect(drawn.hasRoom, isTrue, reason: '${template.id} $paper');
+      }
+    }
   });
 
   test('can be drawn and read again on every roll, for every cable', () {

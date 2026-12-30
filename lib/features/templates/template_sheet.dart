@@ -250,12 +250,15 @@ class TemplateSheet {
     _text(text, _box(0, 40, _width, 52), align: InkAlign.center),
   ]);
 
-  /// Goes round a cable; the words are there more than once.
+  /// Goes round a cable; the words are there more than once. On a label too
+  /// short for a flag it starts wrapped.
   LabelDocument cable(String id, String? motif, String text, CableFold fold) =>
       CableDesign(
         text: text,
         motif: motif,
-        fold: fold,
+        fold: fold.hasRoom(media)
+            ? fold
+            : fold.copyWith(style: CableStyle.wrap),
         media: media,
         mirrored: mirrored,
       ).draw(id).copyWith(name: name);
