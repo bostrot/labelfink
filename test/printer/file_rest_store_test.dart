@@ -466,6 +466,8 @@ void main() {
           tester,
           at: Routes.home,
           labels: [labelOf('b')],
+          // Nothing else happens that could be the reason.
+          printer: null,
           rests: FileRestStore(folder),
         );
         expect(read().single.job.label!.id, 'b');
