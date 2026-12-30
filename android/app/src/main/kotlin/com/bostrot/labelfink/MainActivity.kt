@@ -51,6 +51,10 @@ class MainActivity : FlutterActivity() {
 
     private fun open(intent: Intent) {
         if (PrintJob.opened(intent)) return
+        if (intent.action == OpenFileActivity.UNREADABLE) {
+            files?.unreadable()
+            return
+        }
         val file = intent.data
         if (intent.action == Intent.ACTION_VIEW && file != null) files?.open(file)
     }

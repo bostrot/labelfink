@@ -37,5 +37,6 @@
   "savedFileKnown": "Ya tienes todas estas etiquetas.",
   "savedFileDamaged": "{count, plural, one{1 etiqueta está dañada.} other{{count} etiquetas están dañadas.}}",
   "savedFileWrong": "No es un archivo de Labelfink.",
+  "savedFileUnreadable": "No se ha podido leer el archivo.",
   "savedFailed": "No ha funcionado. Inténtalo de nuevo."
 }

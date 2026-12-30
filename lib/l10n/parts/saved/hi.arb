@@ -37,5 +37,6 @@
   "savedFileKnown": "ये सभी लेबल पहले से यहाँ हैं।",
   "savedFileDamaged": "{count, plural, one{{count} लेबल खराब है।} other{{count} लेबल खराब हैं।}}",
   "savedFileWrong": "यह Labelfink की फ़ाइल नहीं है।",
+  "savedFileUnreadable": "फ़ाइल पढ़ी नहीं जा सकी।",
   "savedFailed": "यह नहीं हो पाया। फिर कोशिश करें।"
 }

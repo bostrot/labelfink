@@ -37,5 +37,6 @@
   "savedFileKnown": "这些标签都已经有了。",
   "savedFileDamaged": "{count, plural, other{{count} 个标签已损坏。}}",
   "savedFileWrong": "这不是 Labelfink 文件。",
+  "savedFileUnreadable": "无法读取此文件。",
   "savedFailed": "操作失败，请重试。"
 }

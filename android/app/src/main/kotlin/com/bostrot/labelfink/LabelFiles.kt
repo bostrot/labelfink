@@ -98,6 +98,12 @@ class LabelFiles(private val activity: Activity, private val channel: MethodChan
         }
     }
 
+    /** There was one, but the other app did not let this one read it. */
+    fun unreadable() {
+        arrived.addLast(null)
+        channel.invokeMethod("arrived", null)
+    }
+
     fun close() = worker.shutdown()
 
     private fun attempt(work: () -> Unit): Boolean = try {

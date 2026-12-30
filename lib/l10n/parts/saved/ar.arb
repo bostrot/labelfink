@@ -37,5 +37,6 @@
   "savedFileKnown": "كل هذه الملصقات موجودة بالفعل.",
   "savedFileDamaged": "{count, plural, one{ملصق واحد تالف.} two{ملصقان تالفان.} few{{count} ملصقات تالفة.} many{{count} ملصقًا تالفًا.} other{{count} ملصق تالف.}}",
   "savedFileWrong": "هذا ليس ملف Labelfink.",
+  "savedFileUnreadable": "تعذّرت قراءة الملف.",
   "savedFailed": "لم ينجح ذلك. حاول مرة أخرى."
 }
