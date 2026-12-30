@@ -177,13 +177,15 @@ A label takes about 5 seconds, so 99 take eight minutes.
   Tap Print and leave before the labels are drawn, and a notification says that
   nothing is printed yet (`JobDrawing`). Back within a minute, the job starts;
   later it does not, and the app says so: nobody expects labels hours later.
-- The count in the notification may be 15 seconds old. Android builds the Stop
   The minute counts in a split screen too, while the other half is in use.
+- The count in the notification may be 15 seconds old. Android builds the Stop
   button anew with every update, and a tap at that moment is lost.
 - The app has one window only (`singleTask`). A second one would be a second
   app: both would offer the same rest, and Stop could reach the wrong one.
 - When the note about a job cannot be renewed, as on a full disk, it goes.
   After the app was closed no offer is better than one that prints labels twice.
+- What is left of a job holds a copy of the label, so it goes when the label is
+  deleted. Undo brings back the label, not the rest.
 - One label needs none of this: it is out within seconds. The practice printer
   does not either, as nothing is printed.
 - An iPhone cannot do this: "Keep the app open while printing" stays there.

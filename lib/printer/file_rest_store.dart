@@ -95,7 +95,10 @@ class FileRestStore implements RestStore {
     if (done < 0 || maybe < 0 || done + maybe > origin.copies) {
       throw FormatException('$done and $maybe of ${origin.copies}');
     }
-    final failure = PrintFailure.values.asNameMap()[at['failure']];
+    // An unknown reason, as from a newer version, must not make it sure.
+    final failure = at['failure'] == null && maybe == 0
+        ? null
+        : PrintFailure.values.asNameMap()[at['failure']] ?? PrintFailure.closed;
     final outcome = PrintOutcome(
       start == null ? origin : origin.from(start),
       done,

@@ -29,8 +29,8 @@ is the same and never goes online.
 | --- | --- |
 | Nearby devices (Android 12 and later) | Find the printer and print. Marked as "never for location" |
 | Bluetooth (before Android 12) | The same. The phone's own list of devices finds the printer, without the location permission |
-| Notifications (Android 13 and later) | Show how far a job with several labels is once you leave the app. Asked at the first such job. If you refuse, it prints all the same; Android then only lists the app among the active apps |
-| Keep working out of sight (Android) | So that this job goes on, only until its last label. Android grants it without a question |
+| Notifications (Android 13 and later) | Show how far a job with several labels is, from its first label on, also when you leave the app. Asked at the first such job. If you refuse, it prints all the same; Android then only lists the app among the active apps |
+| Keep working out of sight (Android) | So that this job goes on, until a few seconds after its last label: the app then looks once more whether the roll ran empty. Android grants it without a question |
 | Bluetooth (iPhone and iPad) | Find the printer and print |
 | Camera (iPhone and iPad) | Only when you take a photo for a label |
 | Add to Photos (iPhone and iPad) | Only when you save the picture of a label there |
@@ -49,9 +49,13 @@ only what you pick there and cannot look through the rest.
 
 ## Deleting
 
-Delete a label in the app, or remove the app: the phone or tablet then deletes
-everything the app stored, except what is in a backup of an iPhone or iPad. Files
-you shared or saved elsewhere stay where you put them.
+Delete a label in the app, and what was left to print of it goes too. If it is
+being printed just then, that goes when the job is over. Pictures that no label
+uses any more go at the next start of the app.
+
+Remove the app, and the phone or tablet deletes everything the app stored,
+except what is in a backup of an iPhone or iPad. Files you shared or saved
+elsewhere stay where you put them.
 
 ## Questions
 

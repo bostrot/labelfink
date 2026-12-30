@@ -4,7 +4,7 @@ import 'package:labelfink/app/routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:labelfink/core/model/label_document.dart';
 import 'package:labelfink/printer/fake_transport.dart';
-import 'package:labelfink/printer/printer_transport.dart';
+import 'package:labelfink/printer/printer_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +21,7 @@ extension OpenPrint on Harness {
     Size size = const Size(412, 892),
     ThemeMode theme = ThemeMode.light,
     DateTime Function()? now,
+    RestStore? rests,
   }) async {
     final app = await pump(
       tester,
@@ -31,6 +32,7 @@ extension OpenPrint on Harness {
       size: size,
       theme: theme,
       now: now,
+      rests: rests,
     );
     unawaited(
       tester

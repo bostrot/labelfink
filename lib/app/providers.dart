@@ -80,9 +80,52 @@ final printerServiceProvider = Provider<PrinterService>((ref) {
     ref.watch(printerTransportProvider),
     store: ref.watch(restStoreProvider),
   );
-  ref.onDispose(service.dispose);
+  final forget = _dropDeleted(service, ref.watch(labelStoreProvider).labels);
+  ref.onDispose(() {
+    forget();
+    service.dispose();
+  });
   return service;
 });
+
+/// With a label goes what was left to print of it: a rest holds a copy.
+/// Returns what ends this.
+VoidCallback _dropDeleted(
+  PrinterService service,
+  ValueListenable<List<LabelDocument>> labels,
+) {
+  Set<String> saved() => {for (final label in labels.value) label.id};
+  var before = saved();
+  final gone = {
+    // Deleted during its job, and the app was closed before the end of it.
+    for (final rest in service.state.value.rests)
+      if (rest.job.label case final label? when !before.contains(label.id))
+        label.id,
+  };
+  void drop() {
+    for (final rest in service.state.value.rests) {
+      if (gone.contains(rest.job.label?.id)) service.dropRest(rest);
+    }
+  }
+
+  void look() {
+    final now = saved();
+    gone
+      ..addAll(before.difference(now))
+      ..removeAll(now);
+    before = now;
+    drop();
+  }
+
+  drop();
+  labels.addListener(look);
+  // A job may end after its label was deleted.
+  service.state.addListener(drop);
+  return () {
+    labels.removeListener(look);
+    service.state.removeListener(drop);
+  };
+}
 
 class _Printer extends _ListenableNotifier<PrinterState> {
   @override

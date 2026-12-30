@@ -183,6 +183,33 @@ void main() {
     expect(lines.join(), isNot(contains('Secret')));
   });
 
+  test('an unknown reason leaves the labels in question', () {
+    FileRestStore(folder).keep(
+      PrintOutcome(
+        copies(5),
+        2,
+        const PrintException(
+          PrintFailure.uncertain,
+          PrinterStatus.unknown,
+          2,
+          5,
+          1,
+        ),
+      ),
+    );
+    final file = Directory('${folder.path}/jobs')
+        .listSync()
+        .whereType<File>()
+        .singleWhere((file) => file.path.endsWith('.at'));
+    final text = file.readAsStringSync();
+    for (final reason in ['"someday"', 'null', '7']) {
+      file.writeAsStringSync(text.replaceFirst('"uncertain"', reason));
+      final rest = read().single;
+      expect((rest.done, rest.maybe), (2, 1), reason: reason);
+      expect(rest.problem!.failure, PrintFailure.closed);
+    }
+  });
+
   group('when the note cannot be written any more', () {
     File note() =>
         Directory('${folder.path}/jobs')
@@ -196,12 +223,30 @@ void main() {
       store.keep(PrintOutcome(job, 2));
       // In the way of the new note, as a full disk would be.
       final block = Directory('${note().path}.new')..createSync();
+      final lines = <String?>[];
+      final before = debugPrint;
+      debugPrint = (line, {wrapWidth}) => lines.add(line);
+      addTearDown(() => debugPrint = before);
       store.keep(PrintOutcome(job, 8));
+      debugPrint = before;
+      // Only what kind of error it was.
+      expect(lines, ['The rest is not kept: FileSystemException']);
       // Never "2 of 9": labels 3 to 8 would come twice.
       expect(FileRestStore(folder).rests, isEmpty);
       if (block.existsSync()) block.deleteSync();
       store.keep(PrintOutcome(job, 8));
       expect(read().single.done, 8);
+    });
+
+    test('half a file does not stay', () {
+      final store = FileRestStore(folder);
+      final job = copies(9);
+      store.keep(PrintOutcome(job, 2));
+      // Written, but it cannot take its place.
+      final at = note()..deleteSync();
+      Directory('${at.path}/x').createSync(recursive: true);
+      store.keep(PrintOutcome(job, 8));
+      expect(files(), ['at']);
     });
 
     test('also when nothing can be deleted', () {
@@ -262,6 +307,8 @@ void main() {
           // Never said to be out when it may not be, never lost.
           expect(rest.done, lessThan(out));
           expect(rest.done + rest.maybe, out);
+          // The one before it is only just out: the roll may have been empty.
+          if (out > 1) expect(rest.maybe, greaterThan(1));
           expect(rest.job.names![rest.done], 'Box ${rest.done + 1}');
         }
         await until(tester, () => !service.state.value.printing);
@@ -374,6 +421,77 @@ void main() {
       expect(app.printer.prints, hasLength(3));
       expect(files(), isEmpty);
       await app.close(tester);
+    });
+
+    group('a deleted label takes its rest along,', () {
+      LabelDocument labelOf(String id) => LabelDocument.text(id, 'Box');
+      PrintJob of(String id) => PrintJob(
+        bitmap: page(3),
+        media: LabelMedia.standard,
+        copies: 5,
+        label: labelOf(id),
+      );
+
+      testWidgets('on the screen and on the disk', (tester) async {
+        FileRestStore(folder)
+          ..keep(PrintOutcome(of('a'), 2))
+          ..keep(PrintOutcome(of('b'), 3));
+        expect(files(), hasLength(4));
+        final app = await harness.pump(
+          tester,
+          at: Routes.home,
+          labels: [labelOf('a'), labelOf('b')],
+          rests: FileRestStore(folder),
+        );
+        // Changing a label is no reason.
+        await app.store.save(labelOf('a').copyWith(name: 'New'));
+        await app.settle(tester);
+        expect(read(), hasLength(2));
+        await app.store.delete('a');
+        await app.settle(tester);
+        expect(read().single.job.label!.id, 'b');
+        final context = tester.element(find.byType(Scaffold).last);
+        final state = ProviderScope.containerOf(context).read(printerProvider);
+        expect(state.rests.single.job.label!.id, 'b');
+        await app.close(tester);
+      });
+
+      testWidgets('also when it was deleted before the app closed', (
+        tester,
+      ) async {
+        FileRestStore(folder)
+          ..keep(PrintOutcome(of('a'), 2))
+          ..keep(PrintOutcome(of('b'), 3));
+        final app = await harness.pump(
+          tester,
+          at: Routes.home,
+          labels: [labelOf('b')],
+          rests: FileRestStore(folder),
+        );
+        expect(read().single.job.label!.id, 'b');
+        await app.close(tester);
+      });
+
+      testWidgets('also when it is deleted while it prints', (tester) async {
+        final app = await harness.openPrint(
+          tester,
+          rests: FileRestStore(folder),
+        );
+        for (var i = 0; i < 3; i++) {
+          await tap(tester, app, find.byTooltip('More copies'), 1);
+        }
+        await tap(tester, app, find.text('Print 4 labels'));
+        await app.until(tester, find.text('Label 2 of 4'));
+        await app.store.delete('a');
+        await tap(tester, app, find.text('Stop after this label'));
+        await app.until(tester, find.text('Print 4 labels'));
+        await app.settle(tester, 120);
+        expect(app.printer.prints.length, inInclusiveRange(1, 3));
+        expect(app.store.labels.value, isEmpty);
+        expect(files(), isEmpty);
+        expect(find.textContaining('Print the remaining'), findsNothing);
+        await app.close(tester);
+      });
     });
 
     Future<TestApp> printFour(WidgetTester tester) async {
