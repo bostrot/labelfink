@@ -291,6 +291,25 @@ void main() {
     expect(words('Desk'), ['Router', 'Desk']);
   });
 
+  test('another roll in the editor: still a cable label', () {
+    for (final paper in LabelMedia.presets) {
+      final editor = EditorController(
+        const CableDesign(
+          text: 'TV',
+          motif: 'cables-plug',
+          fold: CableFold(thicknessMm: 9),
+          media: LabelMedia(widthMm: 14, lengthMm: 50),
+        ).draw('a').copyWith(name: 'Mine', pinned: true),
+      )..setMedia(paper);
+      final design = CableDesign.of(editor.label);
+      expect(design?.media, paper, reason: '${paper.lengthMm} mm');
+      expect(design?.fold.thicknessMm, 9);
+      expect(editor.label.name, 'Mine');
+      expect(editor.label.pinned, isTrue);
+      editor.dispose();
+    }
+  });
+
   test('the editor keeps things in the first half', () {
     final editor = EditorController(const CableDesign(text: 'TV').draw('a'));
     expect(editor.area.width, 76);

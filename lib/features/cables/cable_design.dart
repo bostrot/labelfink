@@ -133,11 +133,12 @@ class CableDesign {
     String? text,
     String? Function()? motif,
     CableFold? fold,
+    LabelMedia? media,
   }) => CableDesign(
     text: text ?? this.text,
     motif: motif == null ? this.motif : motif(),
     fold: fold ?? this.fold,
-    media: media,
+    media: media ?? this.media,
     mirrored: mirrored,
   );
 }

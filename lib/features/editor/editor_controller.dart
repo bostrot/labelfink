@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_element.dart';
 import '../../core/model/label_media.dart';
+import '../cables/cable_design.dart';
 import 'geometry.dart';
 
 enum AlignTo { left, centerX, right, top, centerY, bottom, fill }
@@ -387,6 +388,12 @@ class EditorController extends ChangeNotifier {
   }
 
   static LabelDocument _onPaper(LabelDocument label, LabelMedia media) {
+    // Nothing was moved by hand yet: laid out anew it can still be opened as
+    // a cable label, where thickness and kind can be changed.
+    if (CableDesign.of(label)?.copyWith(media: media) case final design?) {
+      final drawn = design.draw(label.id);
+      return label.copyWith(media: media, elements: drawn.elements);
+    }
     final oldSafe = safeArea(label.media, label.cable);
     final newSafe = safeArea(media, label.cable);
     bool fills(LabelElement element) {
