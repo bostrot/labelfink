@@ -41,6 +41,7 @@ bool _hasAll(LabelDocument label, List<String> words) {
   final text = plainLetters(
     [
       label.name,
+      ?label.cable?.otherEnd,
       for (final element in label.elements)
         switch (element) {
           TextElement(:final text) => text,
