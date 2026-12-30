@@ -28,7 +28,9 @@ class JobDrawing {
   /// [PrintException] when the app was left for longer than [patience].
   Future<T> run<T>(Future<T> Function(VoidCallback look) work) async {
     if (!onAndroid) return work(() {});
-    DateTime? left;
+    // The app may be gone already when this begins.
+    final life = WidgetsBinding.instance.lifecycleState;
+    var left = isAway(life) ? _now() : null;
     var late = false;
     void check() {
       if (left case final left?) {
@@ -36,7 +38,7 @@ class JobDrawing {
       }
     }
 
-    final life = AppLifecycleListener(
+    final listener = AppLifecycleListener(
       onStateChange: (state) {
         check();
         left = isAway(state) ? left ?? _now() : null;
@@ -51,7 +53,7 @@ class JobDrawing {
       });
     } finally {
       _running--;
-      life.dispose();
+      listener.dispose();
     }
   }
 }
