@@ -331,14 +331,29 @@ void main() {
       await app.close(tester);
     });
 
-    testWidgets('so does one deleted before its rest', (tester) async {
+    testWidgets('deleted before its rest, it takes that along', (tester) async {
       final app = await start(tester, 2);
       await tap(tester, app, find.text('Stop after this label'));
-      await app.settle(tester, 60);
+      await app.until(tester, find.text('Print the remaining label'));
       await app.store.delete('a');
-      await tap(tester, app, find.text('Print the remaining label'));
       await app.settle(tester, 60);
-      expect(app.printer.prints, hasLength(2));
+      expect(find.text('Print the remaining label'), findsNothing);
+      expect(app.printer.prints, hasLength(1));
+      expect(app.store.labels.value, isEmpty);
+      await app.close(tester);
+    });
+
+    testWidgets('deleted while its rest prints, it stays deleted', (
+      tester,
+    ) async {
+      final app = await start(tester, 3);
+      await tap(tester, app, find.text('Stop after this label'));
+      await app.until(tester, find.text('Print the remaining 2'));
+      await tap(tester, app, find.text('Print the remaining 2'));
+      await app.until(tester, find.text('Label 2 of 3'));
+      await app.store.delete('a');
+      await app.settle(tester, 150);
+      expect(app.printer.prints, hasLength(3));
       expect(app.store.labels.value, isEmpty);
       await app.close(tester);
     });
