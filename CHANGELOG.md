@@ -8,6 +8,9 @@ is also the release note on GitHub.
 - The screen stays on while labels print
 - When a job ends early, the app offers to print the rest, with the right next
   number
+- On Android a job with several labels goes on when you leave the app, with a
+  silent notification
+- What is left of a job is still offered after the app was closed
 - A running job and how it ended show on the first screen too
 
 ## 0.1.1

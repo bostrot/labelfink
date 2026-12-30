@@ -164,8 +164,10 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     required bool wrongRoll,
   }) {
     final l10n = context.l10n;
-    if (problem?.failure == PrintFailure.uncertain) {
-      return printProblem(l10n, problem!, printer.media);
+    if (problem case PrintException(
+      failure: PrintFailure.uncertain || PrintFailure.closed,
+    )) {
+      return printProblem(l10n, problem, printer.media);
     }
     if (printer.connection == PrinterConnection.connecting) return null;
     if (!printer.isConnected) return awayWords(l10n, printer);

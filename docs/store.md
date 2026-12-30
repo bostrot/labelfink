@@ -26,7 +26,7 @@ Every answer below rests on these facts. When one changes, change the answers.
 
 | Fact | Where to see it |
 | --- | --- |
-| No internet permission on Android | `AndroidManifest.xml`; `tool/permissions.dart` fails a release that asks for more than Bluetooth |
+| No internet permission on Android | `AndroidManifest.xml`; `tool/permissions.dart` fails a release that asks for more than `PRIVACY.md` lists |
 | No server, no analytics, no crash reports, no ads, no purchases | `pubspec.yaml` has no such package; nothing in `lib/` opens a web connection |
 | Bluetooth only finds the printer and prints | `lib/printer/`; `BLUETOOTH_SCAN` is marked `neverForLocation` |
 | Labels, pictures, settings and the printer's address stay on the phone | `lib/core/storage/`; `allowBackup="false"` |
@@ -46,6 +46,7 @@ Every answer below rests on these facts. When one changes, change the answers.
 | Data safety: collects or shares user data? | **No** | Data that stays on the phone does not count as collected. Printing and sharing are started by the user |
 | Data safety: encrypted in transit, can be deleted? | Not asked after "No" | |
 | Government, finance, health, news app | No to each | Medicine labels are plain text, no medical function |
+| Foreground service, type connected device | Yes: "Continuous Data Transfer to an External Device". Needs a text and a video | A job with several labels goes on out of sight, `PrintJobService.kt` |
 | Advertising ID | No | The permission is not there |
 
 ## App Store Connect

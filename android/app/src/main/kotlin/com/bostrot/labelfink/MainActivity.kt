@@ -1,5 +1,6 @@
 package com.bostrot.labelfink
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -11,8 +12,15 @@ class MainActivity : FlutterActivity() {
     private val devicePicker by lazy { DevicePicker(this) }
     private var files: LabelFiles? = null
 
+    // A job that outlived its window: the same app again, not a new one.
+    override fun provideFlutterEngine(context: Context): FlutterEngine? =
+        PrintJob.engineWithoutWindow()
+
+    override fun shouldDestroyEngineWithHost() = !PrintJob.needs(flutterEngine)
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        PrintJob.attach(this, flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, DevicePicker.CHANNEL).setMethodCallHandler(devicePicker)
         // The other end is lib/printer/screen_light.dart. Needs no permission.
@@ -42,13 +50,24 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun open(intent: Intent) {
+        if (PrintJob.opened(intent)) return
         val file = intent.data
         if (intent.action == Intent.ACTION_VIEW && file != null) files?.open(file)
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        PrintJob.detach(this)
         files?.close()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (PrintJob.onAnswer(this, requestCode)) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     @Deprecated("Deprecated in Java")

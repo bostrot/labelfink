@@ -2,13 +2,16 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/model/label_document.dart';
 import '../design/theme.dart';
 import '../features/editor/tools/image/picture_source.dart';
 import '../features/home/new_label.dart';
+import '../features/printer/job_notice.dart';
 import '../features/printer/printer_keeper.dart';
 import '../features/saved/file_arrived.dart';
 import '../features/saved/label_files.dart';
 import '../l10n/l10n.dart';
+import '../printer/printer_service.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'routes.dart';
@@ -57,6 +60,24 @@ class _LabelfinkAppState extends ConsumerState<LabelfinkApp> {
     _router.go(Routes.saved);
   }
 
+  /// A notification was tapped: to the running job, or to how it ended.
+  void _openJob() {
+    final printer = ref.read(printerServiceProvider).state.value;
+    final outcome = printer.last ?? printer.rests.firstOrNull;
+    final label = (printer.job ?? outcome?.job)?.label;
+    // Its end was seen already, or the job is not from a label.
+    if (label == null) return;
+    final now = _router.state;
+    if (now.uri.path == Routes.print) {
+      final shown = switch (now.extra) {
+        final PrintOutcome rest => rest.job.label,
+        final extra => extra,
+      };
+      if (shown is LabelDocument && shown.id == label.id) return;
+    }
+    _router.push(Routes.print, extra: printer.job == null ? outcome : label);
+  }
+
   @override
   void dispose() {
     _router.dispose();
@@ -86,7 +107,12 @@ class _LabelfinkAppState extends ConsumerState<LabelfinkApp> {
       routerConfig: _router,
       builder: (context, child) => AnnotatedRegion(
         value: _systemBars(Theme.of(context)),
-        child: PrinterKeeper(child: _LanguageReporter(child: child!)),
+        child: PrinterKeeper(
+          child: JobNotice(
+            onOpen: _openJob,
+            child: _LanguageReporter(child: child!),
+          ),
+        ),
       ),
     );
   }

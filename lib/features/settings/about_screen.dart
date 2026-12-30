@@ -65,6 +65,7 @@ class PrivacyScreen extends StatelessWidget {
           (l10n.aboutStaysTitle, l10n.aboutStays),
           (l10n.aboutOfflineTitle, onIos ? l10n.iosOffline : l10n.aboutOffline),
           (l10n.aboutBluetoothTitle, l10n.aboutBluetooth),
+          if (onAndroid) (l10n.noticePrivacyTitle, l10n.noticePrivacy),
           (l10n.aboutPicturesTitle, l10n.aboutPictures),
           (l10n.aboutSharingTitle, l10n.aboutSharing),
           (l10n.aboutGoneTitle, onIos ? l10n.iosGone : l10n.aboutGone),

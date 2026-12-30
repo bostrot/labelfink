@@ -12,5 +12,6 @@
   "restCountHint": "O app não sabe. Conte as etiquetas que saíram.",
   "restMaybe": "Talvez faltem de “{first}” a “{last}”",
   "restFrom": "Continuar com “{name}”",
-  "restAllOut": "Todas saíram"
+  "restAllOut": "Todas saíram",
+  "restClosed": "O app foi fechado enquanto imprimia"
 }

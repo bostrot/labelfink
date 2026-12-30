@@ -40,7 +40,9 @@ class PrinterState {
     this.config,
     this.printing = false,
     this.progress,
+    this.job,
     this.last,
+    this.outcome,
     this.rests = const [],
     this.settling = false,
     this.seeking = false,
@@ -61,10 +63,17 @@ class PrinterState {
   /// Only while [printing].
   final PrintProgress? progress;
 
+  /// The one at work, only while [printing].
+  final PrintJob? job;
+
   /// How the last job ended when nothing of it is left to print, until
   /// [PrinterService.forgetLast] or the next job. Stays when the printer goes
   /// away. Never from the practice printer.
   final PrintOutcome? last;
+
+  /// How the last job ended, whether somebody saw it or not, until the next
+  /// one. Never from the practice printer.
+  final PrintOutcome? outcome;
 
   /// Jobs that ended among their labels, newest first. Each stays until its
   /// rest is printed or [PrinterService.dropRest], whatever else is printed.
@@ -89,7 +98,9 @@ class PrinterState {
     PrinterConfig? config,
     bool? printing,
     PrintProgress? Function()? progress,
+    PrintJob? Function()? job,
     PrintOutcome? Function()? last,
+    PrintOutcome? Function()? outcome,
     List<PrintOutcome>? rests,
     bool? settling,
     bool? seeking,
@@ -102,7 +113,9 @@ class PrinterState {
     config: config ?? this.config,
     printing: printing ?? this.printing,
     progress: progress == null ? this.progress : progress(),
+    job: job == null ? this.job : job(),
     last: last == null ? this.last : last(),
+    outcome: outcome == null ? this.outcome : outcome(),
     rests: rests ?? this.rests,
     settling: settling ?? this.settling,
     seeking: seeking ?? this.seeking,
@@ -217,6 +230,9 @@ enum PrintFailure {
   /// The connection broke or no answer came. Labels may have come out, so
   /// the app never sends the job again by itself.
   uncertain,
+
+  /// The app was closed in the middle of the job, see [RestStore].
+  closed,
 }
 
 class PrintException implements Exception {
@@ -268,6 +284,20 @@ class PrintOutcome {
   /// It ended somewhere among several labels, so there is a rest to print.
   bool get hasRest =>
       total > 1 && left > 0 && (done > 0 || doubt || job.isRest);
+}
+
+/// Remembers rests for when the app is closed. Never fails: printing goes on
+/// without it.
+abstract interface class RestStore {
+  /// From the times before, newest first.
+  List<PrintOutcome> get rests;
+
+  /// How [rest] would have to be offered if the app were closed right now.
+  /// Replaces what was kept of the same job.
+  void keep(PrintOutcome rest);
+
+  /// Nothing of [job] is left to offer.
+  void drop(PrintJob job);
 }
 
 /// The printer as the screens see it.

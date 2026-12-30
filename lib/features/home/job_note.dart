@@ -66,26 +66,12 @@ class JobNote extends ConsumerWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final label = last.job.label;
-    final problem = last.problem;
-    final reason = problem == null
-        ? null
-        : printProblem(l10n, problem, printer.media);
-    final partly = l10n.printPartly(last.done, last.total);
-    final (icon, color, title, how) = switch (reason) {
-      (final title, final hint) => (
-        Icons.error_outline_rounded,
-        colors.face,
-        title,
-        last.hasRest ? partly : hint,
-      ),
-      null when last.left == 0 => (
-        Icons.check_circle_rounded,
-        colors.good,
-        l10n.printDone,
-        null,
-      ),
-      null => (Icons.stop_circle_outlined, null, l10n.printStopped, partly),
-    };
+    final (title, how) = outcomeWords(l10n, last, printer.media);
+    final (icon, color) = last.problem != null
+        ? (Icons.error_outline_rounded, colors.face)
+        : last.left == 0
+        ? (Icons.check_circle_rounded, colors.good)
+        : (Icons.stop_circle_outlined, null);
     // Two of them must not look the same.
     final next = last.job.names?.elementAtOrNull(last.done);
     final lines = [

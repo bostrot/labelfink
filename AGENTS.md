@@ -49,7 +49,8 @@ One `flutter test` per checkout at a time. Clean up with `flutter clean`.
   for the one main action of a screen.
 - `start` and `end`, never `left` and `right`, except on the label itself.
 - No text in code. Short, plain words.
-- No internet permission, no new permission at all, no tracking.
+- No internet permission, no permission beyond those in `PRIVACY.md`, no
+  tracking.
 - Never print twice by itself. Never send `INITIALPRINTER`.
 - Tests use `test/support/harness.dart` and `FakeTransport`. Never connect to
   a real printer from a build machine.

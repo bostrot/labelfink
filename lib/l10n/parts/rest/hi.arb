@@ -12,5 +12,6 @@
   "restCountHint": "ऐप को पता नहीं। निकले हुए लेबल गिनें।",
   "restMaybe": "“{first}” से “{last}” तक शायद नहीं निकले",
   "restFrom": "“{name}” से आगे छापें",
-  "restAllOut": "सभी निकल गए"
+  "restAllOut": "सभी निकल गए",
+  "restClosed": "छपाई के दौरान ऐप बंद हो गया"
 }

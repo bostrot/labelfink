@@ -10,7 +10,7 @@ import 'package:labelfink/core/render/label_renderer.dart';
 import 'package:labelfink/core/storage/label_store.dart';
 import 'package:labelfink/core/storage/settings_store.dart';
 import 'package:labelfink/printer/fake_transport.dart';
-import 'package:labelfink/printer/printer_transport.dart';
+import 'package:labelfink/printer/printer_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,6 +60,7 @@ class Harness {
     FoundPrinter? printer = const FoundPrinter(id: 'fake-p21', name: 'P21'),
     List<LabelDocument> labels = const [],
     FakeTransport? transport,
+    RestStore? rests,
     Size size = const Size(412, 892),
     double pixels = 2,
     Widget Function(Widget app)? wrap,
@@ -90,6 +91,7 @@ class Harness {
         fontCatalogProvider.overrideWithValue(
           FontCatalog(rootBundle, fonts.everything),
         ),
+        restStoreProvider.overrideWithValue(rests),
         printerTransportProvider.overrideWithValue(fake),
       ],
       child: LabelfinkApp(initialLocation: at),

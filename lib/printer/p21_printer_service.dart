@@ -32,7 +32,8 @@ class P21PrinterService implements PrinterService {
       Duration(seconds: 30),
     ],
     this.retryLimit = 20,
-  });
+    this.store,
+  }) : _state = ValueNotifier(PrinterState(rests: store?.rests ?? const []));
 
   final PrinterTransport _transport;
   final Duration openTimeout;
@@ -65,9 +66,10 @@ class P21PrinterService implements PrinterService {
   final List<Duration> retryDelays;
   final int retryLimit;
 
-  final ValueNotifier<PrinterState> _state = ValueNotifier(
-    const PrinterState(),
-  );
+  /// For rests that outlive the app; without one they do not.
+  final RestStore? store;
+
+  final ValueNotifier<PrinterState> _state;
   PrinterLink? _link;
   // ignore: cancel_subscriptions, _drop does.
   StreamSubscription<Uint8List>? _incoming;
@@ -152,6 +154,7 @@ class P21PrinterService implements PrinterService {
               connection: PrinterConnection.connecting,
               printer: printer,
               last: state.last,
+              outcome: state.outcome,
               rests: state.rests,
               settling: state.settling,
             ),
@@ -283,6 +286,7 @@ class P21PrinterService implements PrinterService {
     _change(
       (state) => PrinterState(
         last: state.last,
+        outcome: state.outcome,
         rests: state.rests,
         settling: state.settling,
       ),
@@ -469,7 +473,9 @@ class P21PrinterService implements PrinterService {
       (state) => state.copyWith(
         printing: true,
         progress: () => PrintProgress(job.start, job.copies),
+        job: () => job,
         last: practice ? null : () => null,
+        outcome: () => null,
         rests: [
           for (final rest in state.rests)
             if (!identical(rest.job.origin, job.origin)) rest,
@@ -497,26 +503,66 @@ class P21PrinterService implements PrinterService {
       if (!practice && outcome != null) _keepOutcome(outcome!);
       if (outcome != null && _fresh.any((label) => label.isOf(job))) {
         _settle(outcome);
+      } else {
+        _forgetNote(job);
       }
-      _change((state) => state.copyWith(printing: false, progress: () => null));
+      _change(
+        (state) => state.copyWith(
+          printing: false,
+          progress: () => null,
+          job: () => null,
+        ),
+      );
       if (_link != null) _schedule(settleTime);
     }
   }
 
-  void _keepOutcome(PrintOutcome outcome) => _change(
-    (state) => outcome.hasRest
-        ? state.copyWith(
-            last: identical(state.last?.job.origin, outcome.job.origin)
-                ? () => null
-                : null,
-            rests: [
-              outcome,
-              for (final rest in state.rests)
-                if (!identical(rest.job.origin, outcome.job.origin)) rest,
-            ],
-          )
-        : state.copyWith(last: () => outcome),
-  );
+  void _keepOutcome(PrintOutcome outcome) {
+    if (outcome.hasRest) store?.keep(outcome);
+    final origin = outcome.job.origin;
+    _change(
+      (state) => outcome.hasRest
+          ? state.copyWith(
+              outcome: () => outcome,
+              last: identical(state.last?.job.origin, origin)
+                  ? () => null
+                  : null,
+              rests: [
+                outcome,
+                for (final rest in state.rests)
+                  if (!identical(rest.job.origin, origin)) rest,
+              ],
+            )
+          : state.copyWith(outcome: () => outcome, last: () => outcome),
+    );
+  }
+
+  /// Before label [done] is sent: what to ask should the app be closed.
+  void _note(PrintJob job, int done) {
+    if (job.copies == 1 || isPractice(_state.value.printer)) return;
+    final sure = _oldestFresh(job, done);
+    store?.keep(
+      PrintOutcome(
+        job,
+        sure,
+        PrintException(
+          PrintFailure.closed,
+          PrinterStatus.unknown,
+          sure,
+          job.copies,
+          done - sure + 1,
+        ),
+      ),
+    );
+  }
+
+  /// [job] is over; what is left of it stays noted.
+  void _forgetNote(PrintJob job) {
+    final left = _state.value.rests.any(
+      (rest) => identical(rest.job.origin, job.origin),
+    );
+    if (!left) store?.drop(job);
+  }
 
   /// Empty, or someone is at the printer: the roll may be another one the
   /// next time it is ready.
@@ -545,7 +591,9 @@ class P21PrinterService implements PrinterService {
     // Two jobs in a row: what is still open of the first stays in question.
     if (ended != null && _ended != null) _tooLate();
     _lookLimit?.cancel();
+    final before = _ended;
     _ended = ended;
+    if (before != null) _forgetNote(before.job);
     if (ended != null) _lookLimit = Timer(lookLimit, _tooLate);
     _change((state) => state.copyWith(settling: ended != null));
   }
@@ -560,33 +608,36 @@ class P21PrinterService implements PrinterService {
     final ended = _ended;
     if (ended == null) return;
     final sure = _sureOf(ended.job, ended.done);
-    _settle(null);
-    if (sure == ended.done || ended.total == 1) return;
-    _keepOutcome(
-      PrintOutcome(
-        ended.job,
-        sure,
-        PrintException(
-          why,
-          status,
+    if (sure < ended.done && ended.total > 1) {
+      _keepOutcome(
+        PrintOutcome(
+          ended.job,
           sure,
-          ended.total,
-          ended.done - sure + ended.maybe,
+          PrintException(
+            why,
+            status,
+            sure,
+            ended.total,
+            ended.done - sure + ended.maybe,
+          ),
         ),
-      ),
-    );
+      );
+    }
+    // Last: whoever waits for the end gets the right one.
+    _settle(null);
   }
 
   /// How many of [done] labels came out for sure; the others are no longer
   /// waited for.
   int _sureOf(PrintJob job, int done) {
-    var sure = done;
-    for (final label in _fresh) {
-      if (label.isOf(job)) sure = math.min(sure, label.index);
-    }
+    final sure = _oldestFresh(job, done);
     _forgetFresh((label) => label.isOf(job));
     return sure;
   }
+
+  int _oldestFresh(PrintJob job, int done) => _fresh
+      .where((label) => label.isOf(job))
+      .fold(done, (sure, label) => math.min(sure, label.index));
 
   void _forgetFresh(bool Function(_Fresh label) which) =>
       _fresh.removeWhere((label) {
@@ -601,6 +652,7 @@ class P21PrinterService implements PrinterService {
       _forgetFresh((label) => label.isOf(rest.job));
       _settle(null);
     }
+    store?.drop(rest.job);
     _change(
       (state) => state.copyWith(
         rests: [
@@ -669,6 +721,7 @@ class P21PrinterService implements PrinterService {
           throw failure(PrintFailure.printer, before);
         }
         if (_stop) break;
+        _note(job, done);
         _buffer.clear();
         sent = true;
         maybe = 1;

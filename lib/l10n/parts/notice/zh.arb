@@ -1,0 +1,6 @@
+{
+  "noticeChannel": "打印",
+  "noticeStop": "停止",
+  "noticePrivacyTitle": "打印时的通知",
+  "noticePrivacy": "打印较多标签时离开应用，会有一条无声通知显示进度。不允许通知也能照常打印，Android 只会在活动应用中列出本应用。"
+}

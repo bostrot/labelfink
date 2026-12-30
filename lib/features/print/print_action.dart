@@ -84,7 +84,7 @@ Future<int> _send(
 ) async {
   LabelDocument? saved() =>
       store.labels.value.where((other) => other.id == label.id).firstOrNull;
-  final before = job.isRest ? null : saved();
+  var before = job.isRest ? null : saved();
   // Labels printed before are saved, so without it here it was deleted.
   var known = job.isRest;
   void look() => known = known || saved() != null;
@@ -102,6 +102,18 @@ Future<int> _send(
     );
   }
 
+  // Several labels: not only at the end. The app may be closed before, and
+  // what is left of the job is no use without its label. And not in between:
+  // that draws a new preview just when people leave the app, see inSight().
+  final early = job.copies > 1 && !known;
+  if (early) {
+    try {
+      await store.save(label);
+      before = saved();
+    } on Object catch (error) {
+      debugPrint('Label not saved yet: $error');
+    }
+  }
   try {
     final done = await service.print(job);
     if (done > job.start) await remember();
@@ -111,6 +123,9 @@ Future<int> _send(
         problem.doubt ||
         problem.failure == PrintFailure.uncertain) {
       await remember();
+    } else if (early && before != null && identical(saved(), before)) {
+      // Nothing was printed: as if it had never been here.
+      await store.delete(label.id);
     }
     rethrow;
   } finally {
@@ -147,7 +162,24 @@ String restQuestion(AppL10n l10n, PrintOutcome rest) {
   ),
   PrintFailure.printer => statusWords(l10n, problem.status),
   PrintFailure.uncertain => (l10n.printUncertain, l10n.printUncertainHint),
+  PrintFailure.closed => (l10n.restClosed, l10n.printUncertainHint),
 };
+
+/// How a job ended, in one line and maybe a second one.
+(String, String?) outcomeWords(
+  AppL10n l10n,
+  PrintOutcome outcome,
+  LabelMedia? roll,
+) {
+  final partly = l10n.printPartly(outcome.done, outcome.total);
+  if (outcome.problem case final problem?) {
+    final (title, hint) = printProblem(l10n, problem, roll);
+    return (title, outcome.hasRest ? partly : hint);
+  }
+  return outcome.left == 0
+      ? (l10n.printDone, null)
+      : (l10n.printStopped, partly);
+}
 
 void showPrintProblem(BuildContext context, PrintException problem) {
   final roll = ProviderScope.containerOf(

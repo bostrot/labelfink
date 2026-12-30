@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'in_sight.dart';
 import '../model/label_element.dart';
 import 'mono_bitmap.dart';
 
@@ -201,6 +202,7 @@ class GreyPicture {
       height: height,
       pixelFormat: ui.PixelFormat.rgba8888,
     );
+    await inSight();
     final codec = await descriptor.instantiateCodec();
     final frame = await codec.getNextFrame();
     codec.dispose();

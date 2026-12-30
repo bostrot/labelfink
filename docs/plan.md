@@ -33,9 +33,10 @@ some printers have only BLE, and none is known to have only classic.
 `flutter_blue_plus` is out: its licence asks companies for money, which does
 not fit an open source app.
 
-Permissions: Bluetooth only. Android 12 and later asks once for "Nearby
-devices", with the promise not to use it for location. Before that the system's
-own picker finds the printer. The release has no internet permission.
+Permissions: Bluetooth, and on Android what a long job needs to go on out of
+sight; `PRIVACY.md` has every one with its reason. Android 12 and later asks
+once for "Nearby devices", with the promise not to use it for location. Before
+that the system's own picker finds the printer. The release has no internet permission.
 
 ## iPhone and iPad
 
@@ -143,8 +144,9 @@ A label takes about 5 seconds, so 99 take eight minutes.
   while the printer is away. The print screen of that label shows it; the first
   screen shows it when nobody saw it there.
 - What is left of a job (`PrinterState.rests`) stays until it is printed or
-  closed, whatever else is printed. Known limit: it is only in memory, so it is
-  gone once the app was closed or the system ended it.
+  closed, whatever else is printed. `FileRestStore` writes it down before every
+  label, so it is offered at the next start when the app was closed or ended in
+  the middle. The label that was at work is then in question.
 - "Print the remaining" prints the dots that were made for the job, from the
   next label on. So numbers neither repeat nor go missing.
 - When the connection broke or the printer stopped in the middle of a label,
@@ -158,6 +160,24 @@ A label takes about 5 seconds, so 99 take eight minutes.
   question: a needless question is better than a missing label. The same goes
   for a lid opened, or any other trouble, before they are sure: there may be a
   new roll in when the printer is ready again.
+- On Android a job with several labels goes on when somebody leaves the app,
+  switches the screen off or swipes the app away. `PrintJobService` is a
+  foreground service of the type "connected device". It starts with the job,
+  while the app is in sight, and ends with it; nothing else starts it, and
+  Android does not bring it back. Ten minutes without a new label end it too.
+- Its notification has no sound, a bar and Stop, which does the same as in the
+  app. It never says what is on the label. The app asks for the permission at
+  the first such job, once; without it the job prints all the same.
+- Swiped away, the app without its window lives on until the job is over
+  (`PrintJob` in `PrintJobService.kt`). Opening it again leads to the same job.
+- No picture is drawn on Android while the app is not in front (`inSight()`).
+  Flutter 3.50 on OpenGL ES ended the app, and the job with it, when a preview
+  was on its way as the window went. The service does not help against that.
+  Tap Print and leave before the labels are drawn, and the job starts when the
+  app is back.
+- One label needs none of this: it is out within seconds. The practice printer
+  does not either, as nothing is printed.
+- An iPhone cannot do this: "Keep the app open while printing" stays there.
 - Open: on an iPhone the time out of sight is tight for labels of 75 mm. By
   calculation 15 seconds, one long label and the last look come close to the
   30 seconds iOS gives. Not measured; without that look the app asks.

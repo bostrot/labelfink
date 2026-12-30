@@ -1,0 +1,6 @@
+{
+  "noticeChannel": "Impresión",
+  "noticeStop": "Parar",
+  "noticePrivacyTitle": "Notificación al imprimir",
+  "noticePrivacy": "Si sales de la app durante un trabajo largo, una notificación sin sonido muestra cuánto lleva. Si no la permites, imprime igual y Android solo muestra la app entre las activas."
+}

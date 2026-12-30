@@ -1,0 +1,18 @@
+{
+  "noticeChannel": "Printing",
+  "@noticeChannel": {
+    "description": "Name of the kind of notification in the Android settings"
+  },
+  "noticeStop": "Stop",
+  "@noticeStop": {
+    "description": "Button in the notification: stop after the label at work"
+  },
+  "noticePrivacyTitle": "Notification while printing",
+  "@noticePrivacyTitle": {
+    "description": "Heading in the privacy text, Android only"
+  },
+  "noticePrivacy": "When you leave the app during a long job, a silent notification shows how far it is. If you do not allow it, the job prints all the same, and Android only lists the app among the active ones.",
+  "@noticePrivacy": {
+    "description": "Text below it. Android lists running apps under the notifications, called active apps"
+  }
+}

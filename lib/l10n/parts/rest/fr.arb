@@ -12,5 +12,6 @@
   "restCountHint": "L’application ne le sait pas. Comptez les étiquettes sorties.",
   "restMaybe": "Il manque peut-être de « {first} » à « {last} »",
   "restFrom": "Continuer avec « {name} »",
-  "restAllOut": "Toutes sont sorties"
+  "restAllOut": "Toutes sont sorties",
+  "restClosed": "L’application a été fermée pendant l’impression"
 }

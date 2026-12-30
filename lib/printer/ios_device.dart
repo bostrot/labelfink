@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Whether iPhone and iPad rules apply. Tests can change the platform.
 bool get onIos => defaultTargetPlatform == TargetPlatform.iOS;
+bool get onAndroid => defaultTargetPlatform == TargetPlatform.android;
 
 /// The few things only iOS has; the other end is AppDelegate.swift. Does
 /// nothing anywhere else.

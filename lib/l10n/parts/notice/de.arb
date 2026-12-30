@@ -1,0 +1,6 @@
+{
+  "noticeChannel": "Drucken",
+  "noticeStop": "Anhalten",
+  "noticePrivacyTitle": "Mitteilung beim Drucken",
+  "noticePrivacy": "Verlässt du die App während eines langen Auftrags, zeigt eine stille Mitteilung, wie weit er ist. Erlaubst du sie nicht, druckt die App genauso, und Android führt sie nur unter den aktiven Apps auf."
+}

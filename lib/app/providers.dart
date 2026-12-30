@@ -11,7 +11,7 @@ import '../printer/p21_printer_service.dart';
 import '../printer/printer_service.dart';
 import '../printer/printer_transport.dart';
 
-// The first five are handed in by main() or by a test.
+// The first ones are handed in by main() or by a test.
 
 final settingsStoreProvider = Provider<SettingsStore>(
   (ref) => throw UnimplementedError('settingsStoreProvider'),
@@ -32,6 +32,9 @@ final fontCatalogProvider = Provider<FontCatalog>(
 final printerTransportProvider = Provider<PrinterTransport>(
   (ref) => throw UnimplementedError('printerTransportProvider'),
 );
+
+/// None in tests that do not ask for one.
+final restStoreProvider = Provider<RestStore?>((ref) => null);
 
 class SettingsController extends Notifier<AppSettings> {
   @override
@@ -73,7 +76,10 @@ final labelsProvider = NotifierProvider<_Labels, List<LabelDocument>>(
 );
 
 final printerServiceProvider = Provider<PrinterService>((ref) {
-  final service = P21PrinterService(ref.watch(printerTransportProvider));
+  final service = P21PrinterService(
+    ref.watch(printerTransportProvider),
+    store: ref.watch(restStoreProvider),
+  );
   ref.onDispose(service.dispose);
   return service;
 });
