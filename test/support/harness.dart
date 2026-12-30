@@ -141,6 +141,7 @@ class TestApp {
       quiet = _fonts.loading == 0 ? quiet + 1 : 0;
       await settle(tester, 1);
     }
+    expect(_fonts.loading, 0, reason: 'a font never arrived');
     await tester.pump(const Duration(minutes: 5));
   }
 }

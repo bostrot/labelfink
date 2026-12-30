@@ -139,6 +139,37 @@ void main() {
       expect(right.dots, left.dots);
     });
 
+    test('wrapped, the words read from the bottom up', () async {
+      const fold = CableFold(style: CableStyle.wrap, thicknessMm: 12);
+      final dots = await harness.renderer().render(
+        const CableDesign(text: 'L', fold: fold).draw('a'),
+      );
+      var (top, bottom, left, right) = (96, -1, 320, -1);
+      final ink = [
+        for (var y = 0; y < 96; y++)
+          for (var x = 0; x < fold.panelDots(media); x++)
+            if (dots.isInk(x, y)) (x, y),
+      ];
+      for (final (x, y) in ink) {
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+        if (x < left) left = x;
+        if (x > right) right = x;
+      }
+      // An L that fell over to its left: the stem lies below, the foot
+      // stands up on the right.
+      int near(bool Function(int x, int y) edge) =>
+          ink.where((dot) => edge(dot.$1, dot.$2)).length;
+      expect(
+        near((x, y) => y > bottom - 3),
+        greaterThan(2 * near((x, y) => y < top + 3)),
+      );
+      expect(
+        near((x, y) => x > right - 3),
+        greaterThan(1.3 * near((x, y) => x < left + 3)),
+      );
+    });
+
     test('wrapped, every part is the same', () async {
       const fold = CableFold(style: CableStyle.wrap);
       final dots = await harness.renderer().render(
