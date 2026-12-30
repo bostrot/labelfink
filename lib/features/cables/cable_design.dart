@@ -22,12 +22,13 @@ class CableDesign {
 
   /// Reads a label made by [draw]. Null when it was changed in the editor:
   /// its elements could not be laid out again without losing that.
-  static CableDesign? of(LabelDocument label) {
+  /// Without a picture nothing tells whether it is [mirrored].
+  static CableDesign? of(LabelDocument label, {bool mirrored = false}) {
     final fold = label.cable;
     if (fold == null) return null;
     final texts = label.elements.whereType<TextElement>();
     final motifs = label.elements.whereType<MotifElement>();
-    for (final mirrored in [false, true]) {
+    for (final mirrored in [mirrored, !mirrored]) {
       final design = CableDesign(
         text: texts.firstOrNull?.text ?? '',
         motif: motifs.firstOrNull?.motifId,

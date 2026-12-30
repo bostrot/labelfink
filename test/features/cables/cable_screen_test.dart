@@ -315,6 +315,40 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('in Arabic a new picture comes on the right', (tester) async {
+    const long = LabelMedia(widthMm: 14, lengthMm: 75);
+    final label = const CableDesign(
+      text: 'راوتر',
+      media: long,
+      mirrored: true,
+    ).draw('a');
+    final app = await harness.pump(
+      tester,
+      at: Routes.home,
+      language: 'ar',
+      labels: [label],
+    );
+    final onLabel = find.byWidgetPredicate(
+      (widget) => widget is LabelView && widget.label.id == 'a',
+    );
+    await tap(tester, app, onLabel.first, 12);
+    expect(find.byType(CableScreen), findsOneWidget);
+    final plug = harness.motifs.nameOf('cables-plug', 'ar');
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is Tooltip && widget.message == plug,
+      ),
+    );
+    await app.settle(tester, 3);
+    final elements = tester
+        .widget<LabelView>(find.byType(LabelView))
+        .label
+        .elements;
+    expect(elements, hasLength(2));
+    expect(elements.first.box.x, greaterThan(elements.last.box.x));
+    await app.close(tester);
+  });
+
   testWidgets('comes back to this screen, or to the editor when changed', (
     tester,
   ) async {

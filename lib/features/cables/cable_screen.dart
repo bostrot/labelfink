@@ -40,7 +40,14 @@ enum _Trouble { none, noRoom, small, short }
 
 class _CableScreenState extends ConsumerState<CableScreen> {
   late CableDesign _design =
-      CableDesign.of(widget.label) ??
+      CableDesign.of(
+        widget.label,
+        mirrored:
+            context
+                .getInheritedWidgetOfExactType<Directionality>()
+                ?.textDirection ==
+            TextDirection.rtl,
+      ) ??
       CableDesign(text: '', media: widget.label.media);
   late LabelDocument _label = widget.label;
   late LabelDocument _saved = widget.label;
