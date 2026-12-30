@@ -44,10 +44,12 @@
         android:supportsRtl="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- One window only: a second one would be a second app, and both would
+             offer the same rest of a print job. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"

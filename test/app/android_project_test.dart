@@ -49,6 +49,14 @@ void main() {
     expect(own, contains('android:foregroundServiceType="connectedDevice"'));
   });
 
+  test('the app has one window only', () {
+    final window = RegExp(
+      r'<activity\s+android:name="\.MainActivity"(.*?)>',
+      dotAll: true,
+    ).firstMatch(manifest)![1];
+    expect(window, contains('android:launchMode="singleTask"'));
+  });
+
   test('nothing starts it but a job in an open app', () {
     expect(manifest, isNot(contains('<receiver')));
     expect(manifest, isNot(contains('BOOT_COMPLETED')));

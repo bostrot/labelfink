@@ -56,6 +56,8 @@ void main() {
       printer: printer,
       language: language,
     );
+    // Once at the start, for the job before; see below.
+    calls.clear();
     for (var i = 1; i < count; i++) {
       await tap(tester, app, find.byIcon(Icons.add_rounded).last, 1);
     }
@@ -122,19 +124,42 @@ void main() {
       },
     ]);
     await untilEnd(tester, app);
-    expect(told('show', 'title'), [
-      'Label 1 of 3',
-      'Label 2 of 3',
-      'Label 3 of 3',
-      'Label 3 of 3',
-    ]);
-    expect(told('show', 'done'), [0, 1, 2, 3]);
-    // Nothing is left to stop at the last one.
-    expect(told('show', 'stop'), ['Stop', 'Stop', null, null]);
+    // Nothing is left to stop at the last one, and that shows at once.
+    expect(told('show', 'title'), ['Label 1 of 3', 'Label 3 of 3']);
+    expect(told('show', 'done'), [0, 2]);
+    expect(told('show', 'stop'), ['Stop', null]);
     // The app is in front and says it itself.
     expect(told('end', 'title'), [null]);
     await app.close(tester);
   });
+
+  testWidgets(
+    'a new number comes at most every 15 seconds',
+    variant: _android,
+    (tester) async {
+      final app = await start(tester, 12);
+      final times = <Duration>[];
+      final titles = <Object?>[];
+      final began = tester.binding.clock.now();
+      while (told('end').isEmpty) {
+        await app.settle(tester, 1);
+        final shown = told('show', 'title');
+        if (shown.length == titles.length) continue;
+        titles.add(shown.last);
+        times.add(tester.binding.clock.now().difference(began));
+      }
+      expect(app.printer.prints, hasLength(12));
+      // The last label, which cannot be stopped, does not wait.
+      for (var i = 2; i < times.length - 2; i++) {
+        final pause = times[i] - times[i - 1];
+        expect(pause.inMilliseconds, inInclusiveRange(14800, 15400));
+      }
+      // It never stands still for good.
+      expect(titles.toSet().length, greaterThan(3));
+      expect(titles.last, 'Label 12 of 12');
+      await app.close(tester);
+    },
+  );
 
   testWidgets('goes on out of sight and says how it ended', variant: _android, (
     tester,
@@ -160,7 +185,6 @@ void main() {
     leave(tester);
     await untilEnd(tester, app);
     expect(app.printer.prints, hasLength(3));
-    expect(told('show', 'done'), contains(3));
     expect(told('end', 'title'), ['No labels left']);
     expect(told('end', 'text'), ['2 of 3 labels printed']);
     comeBack(tester);
@@ -187,6 +211,109 @@ void main() {
     await untilPrinted(tester, app, 5);
     await app.settle(tester, 60);
     expect(app.printer.prints, hasLength(5));
+    await app.close(tester);
+  });
+
+  group('left right after Print', () {
+    var now = DateTime(2026);
+
+    /// Print, and gone before anything is drawn.
+    Future<TestApp> startAndLeave(
+      WidgetTester tester, {
+      bool one = false,
+      bool numbered = false,
+    }) async {
+      now = DateTime(2026);
+      final app = await harness.openPrint(
+        tester,
+        label: LabelDocument.text('a', numbered ? 'Secret 1' : 'Secret'),
+        now: () => now,
+      );
+      calls.clear();
+      if (numbered) await tap(tester, app, find.byType(Switch), 1);
+      if (!one) await tap(tester, app, find.byIcon(Icons.add_rounded).last, 1);
+      // On the way out already, or the only picture may still get through.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.tap(find.byIcon(Icons.print_rounded).last);
+      leave(tester);
+      await app.settle(tester, 40);
+      expect(app.printer.prints, isEmpty);
+      return app;
+    }
+
+    for (final one in [true, false]) {
+      testWidgets('says that it waits, one: $one', variant: _android, (
+        tester,
+      ) async {
+        final app = await startAndLeave(tester, one: one);
+        expect(told('end'), [
+          {
+            'channel': 'Printing',
+            'title': 'Not printed yet',
+            'text':
+                'You left before the labels were ready. '
+                'Open the app to go on.',
+          },
+        ]);
+        now = now.add(const Duration(seconds: 50));
+        comeBack(tester);
+        expect(told('clear'), hasLength(1));
+        await untilPrinted(tester, app, one ? 1 : 2);
+        await app.settle(tester, 80);
+        await app.close(tester);
+      });
+    }
+
+    testWidgets('numbered labels do not come later', variant: _android, (
+      tester,
+    ) async {
+      final app = await startAndLeave(tester, numbered: true);
+      now = now.add(const Duration(minutes: 1));
+      comeBack(tester);
+      await app.until(tester, find.text('Not printed'));
+      await app.settle(tester, 80);
+      expect(app.printer.prints, isEmpty);
+      await app.close(tester);
+    });
+
+    testWidgets('after a minute nothing prints by itself', variant: _android, (
+      tester,
+    ) async {
+      final app = await startAndLeave(tester);
+      now = now.add(const Duration(hours: 3));
+      comeBack(tester);
+      await app.until(tester, find.text('Not printed'));
+      await app.settle(tester, 80);
+      expect(app.printer.prints, isEmpty);
+      expect(app.store.labels.value, isEmpty);
+      expect(told('show'), isEmpty);
+      // A new tap prints, and only what it says.
+      await tap(tester, app, find.text('Print 2 labels'));
+      expect(find.text('Not printed'), findsNothing);
+      await untilPrinted(tester, app, 2);
+      await app.settle(tester, 80);
+      expect(app.printer.prints, hasLength(2));
+      await app.close(tester);
+    });
+
+    testWidgets('nothing waits, nothing is said', variant: _android, (
+      tester,
+    ) async {
+      final app = await harness.pump(tester, at: Routes.home);
+      calls.clear();
+      leave(tester);
+      await app.settle(tester, 40);
+      expect(calls, isEmpty);
+      comeBack(tester);
+      await app.close(tester);
+    });
+  });
+
+  testWidgets('an old result goes when the app is opened', variant: _android, (
+    tester,
+  ) async {
+    final app = await harness.pump(tester, at: Routes.home);
+    expect(told('clear'), hasLength(1));
     await app.close(tester);
   });
 

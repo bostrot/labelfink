@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../printer/ios_device.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
+import '../print/job_drawing.dart';
 import '../print/print_action.dart';
 import 'printer_keeper.dart';
 
@@ -40,12 +41,25 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
   /// What the notification shows; the printer changes more often than that.
   Object? _shown;
 
+  /// Text and button of it.
+  Object? _words;
+
+  /// Android builds the button anew each time, and a tap at that moment is
+  /// lost. So a new number alone waits for this.
+  static const _calm = Duration(seconds: 15);
+  Timer? _quiet;
+
+  /// Runs while the app is away and may have to say that a job waits.
+  Timer? _waiting;
+
   @override
   void initState() {
     super.initState();
     if (!onAndroid) return;
     _away = isAway(WidgetsBinding.instance.lifecycleState);
     _life = AppLifecycleListener(onStateChange: _moved);
+    // How a job ended before the app was closed: the app says it itself.
+    if (!_away) unawaited(_tell('clear'));
     // Not through a provider: those wait for the next picture on the screen,
     // and there is none while the app is out of sight.
     _service.state.addListener(_look);
@@ -70,6 +84,8 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
   void dispose() {
     if (_life case final life?) {
       life.dispose();
+      _quiet?.cancel();
+      _waiting?.cancel();
       _service.state.removeListener(_look);
       JobNotice.channel.setMethodCallHandler(null);
     }
@@ -80,8 +96,33 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
     final away = isAway(state);
     if (away == _away) return;
     _away = away;
-    // The app itself says how it ended.
-    if (!away) unawaited(_tell('clear'));
+    _waiting?.cancel();
+    if (away) {
+      // Not at once: the last label may just be done.
+      _waiting = Timer.periodic(const Duration(seconds: 1), (_) => _wait());
+    } else {
+      // The app itself says how it ended.
+      unawaited(_tell('clear'));
+    }
+  }
+
+  /// Somebody tapped Print and left before the labels were drawn. Out of sight
+  /// they cannot be, see [JobDrawing].
+  void _wait() {
+    // The one before is not over yet.
+    if (_job != null) return;
+    _waiting?.cancel();
+    if (!ref.read(jobDrawingProvider).isRunning ||
+        isPractice(_service.state.value.printer)) {
+      return;
+    }
+    unawaited(
+      _tell('end', {
+        'channel': _l10n.noticeChannel,
+        'title': _l10n.noticeWaits,
+        'text': _l10n.noticeWaitsHint,
+      }),
+    );
   }
 
   void _look() {
@@ -93,6 +134,7 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
       if (_job case final before?) _end(before, state);
       _job = job;
       _shown = null;
+      _quiet?.cancel();
       _show(state);
       if (_isLong(job)) unawaited(_ask());
       return;
@@ -101,6 +143,7 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
     if (mine == null) return;
     if (state.printing || state.settling) return _show(state);
     _job = null;
+    _quiet?.cancel();
     _end(mine, state);
   }
 
@@ -120,7 +163,12 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
         progress.current < progress.total;
     final now = (progress.done, progress.stopping, canStop);
     if (now == _shown) return;
+    final words = (progress.stopping, canStop);
+    if (words == _words && (_quiet?.isActive ?? false)) return;
     _shown = now;
+    _words = words;
+    _quiet?.cancel();
+    _quiet = Timer(_calm, _look);
     unawaited(
       _tell('show', {
         'channel': _l10n.noticeChannel,

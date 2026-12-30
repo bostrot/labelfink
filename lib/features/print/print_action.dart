@@ -11,6 +11,7 @@ import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
 import '../editor/media_picker.dart';
 import '../printer/printer_words.dart';
+import 'job_drawing.dart';
 import 'numbering.dart';
 
 /// Renders and prints [label], then remembers it among the recent ones.
@@ -31,10 +32,15 @@ Future<int> printLabel(
   final renderer = ref.read(rendererProvider);
   final dark = density ?? ref.read(settingsProvider).density;
   final numbering = firstNumber == null ? null : Numbering.of(label);
+  final drawing = ref.read(jobDrawingProvider);
   final PrintJob job;
   if (numbering == null) {
     job = PrintJob(
-      bitmap: await renderer.render(label),
+      bitmap: await drawing.run((look) async {
+        final page = await renderer.render(label);
+        look();
+        return page;
+      }),
       media: label.media,
       copies: copies,
       density: dark,
@@ -43,10 +49,16 @@ Future<int> printLabel(
     );
   } else {
     // All of them before the first one prints: nothing can fail half-way.
-    final pages = <MonoBitmap>[
-      for (var i = 0; i < copies; i++)
-        await renderer.render(numbering.apply(label, firstNumber! + i)),
-    ];
+    final pages = await drawing.run((look) async {
+      final pages = <MonoBitmap>[];
+      for (var i = 0; i < copies; i++) {
+        pages.add(
+          await renderer.render(numbering.apply(label, firstNumber! + i)),
+        );
+        look();
+      }
+      return pages;
+    });
     job = PrintJob.series(
       pages,
       media: label.media,
@@ -163,6 +175,7 @@ String restQuestion(AppL10n l10n, PrintOutcome rest) {
   PrintFailure.printer => statusWords(l10n, problem.status),
   PrintFailure.uncertain => (l10n.printUncertain, l10n.printUncertainHint),
   PrintFailure.closed => (l10n.restClosed, l10n.printUncertainHint),
+  PrintFailure.left => (l10n.noticeLeft, l10n.noticeLeftHint),
 };
 
 /// How a job ended, in one line and maybe a second one.

@@ -49,6 +49,9 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   PrintOutcome? _seen;
   bool _sending = false;
 
+  /// The last tap on Print came to nothing, see [PrintFailure.left].
+  PrintException? _left;
+
   /// On an iPhone a job this long does not end by itself in the time the app
   /// has left once it is out of sight.
   static const _long = 4;
@@ -142,6 +145,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     setState(() {
       _sending = true;
       _seen = null;
+      _left = null;
     });
     try {
       await job();
@@ -151,6 +155,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
       }
     } on PrintException catch (error) {
       debugPrint('$error');
+      if (error.failure == PrintFailure.left) _left = error;
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -165,7 +170,9 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   }) {
     final l10n = context.l10n;
     if (problem case PrintException(
-      failure: PrintFailure.uncertain || PrintFailure.closed,
+      failure: PrintFailure.uncertain ||
+          PrintFailure.closed ||
+          PrintFailure.left,
     )) {
       return printProblem(l10n, problem, printer.media);
     }
@@ -210,7 +217,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     final outcome = seen ?? rest;
     final trouble = busy
         ? null
-        : _trouble(printer, outcome?.problem, wrongRoll: wrongRoll);
+        : _trouble(printer, _left ?? outcome?.problem, wrongRoll: wrongRoll);
     final practice = printer.isConnected && isPractice(printer.printer);
     // Certain what comes next: one key, no question.
     final next = rest == null || rest.doubt ? null : rest;

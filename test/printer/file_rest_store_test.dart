@@ -131,6 +131,92 @@ void main() {
     expect(files(), ['at', 'json']);
   });
 
+  test('broken ones hide no other, in whatever order they come', () {
+    final store = FileRestStore(folder);
+    for (var count = 3; count < 8; count++) {
+      store.keep(PrintOutcome(copies(count), 1));
+    }
+    final jobs = Directory('${folder.path}/jobs');
+    final whole = {
+      for (final file in jobs.listSync().whereType<File>())
+        file.path: file.readAsStringSync(),
+    };
+    final names = [
+      for (final path in whole.keys)
+        if (path.endsWith('.json')) path.replaceFirst(RegExp(r'json$'), ''),
+    ];
+    // Each once: the order of the files is up to the disk.
+    for (final broken in names) {
+      whole.forEach((path, text) => File(path).writeAsStringSync(text));
+      File('${broken}json').writeAsStringSync('{"copies": ');
+      expect(read(), hasLength(4));
+      expect(files(), hasLength(8));
+    }
+  });
+
+  test('a damaged one does not put its text into the log', () {
+    FileRestStore(folder).keep(
+      PrintOutcome(
+        PrintJob(
+          bitmap: page(3),
+          media: LabelMedia.standard,
+          copies: 3,
+          label: LabelDocument.text('a', 'Secret'),
+        ),
+        1,
+      ),
+    );
+    final file = Directory('${folder.path}/jobs')
+        .listSync()
+        .whereType<File>()
+        .singleWhere((file) => file.path.endsWith('.json'));
+    final text = file.readAsStringSync();
+    final at = text.indexOf('Secret') + 'Secret'.length;
+    file.writeAsStringSync('${text.substring(0, at)}\n${text.substring(at)}');
+    final lines = <String?>[];
+    final before = debugPrint;
+    debugPrint = (line, {wrapWidth}) => lines.add(line);
+    addTearDown(() => debugPrint = before);
+    expect(read(), isEmpty);
+    debugPrint = before;
+    expect(lines, isNotEmpty);
+    expect(lines.join(), isNot(contains('Secret')));
+  });
+
+  group('when the note cannot be written any more', () {
+    File note() =>
+        Directory('${folder.path}/jobs')
+            .listSync()
+            .whereType<File>()
+            .singleWhere((file) => file.path.endsWith('.at'));
+
+    test('the old one goes, and a new one may come', () {
+      final store = FileRestStore(folder);
+      final job = copies(9);
+      store.keep(PrintOutcome(job, 2));
+      // In the way of the new note, as a full disk would be.
+      final block = Directory('${note().path}.new')..createSync();
+      store.keep(PrintOutcome(job, 8));
+      // Never "2 of 9": labels 3 to 8 would come twice.
+      expect(FileRestStore(folder).rests, isEmpty);
+      if (block.existsSync()) block.deleteSync();
+      store.keep(PrintOutcome(job, 8));
+      expect(read().single.done, 8);
+    });
+
+    test('also when nothing can be deleted', () {
+      final store = FileRestStore(folder);
+      final job = copies(9);
+      store.keep(PrintOutcome(job, 2));
+      final jobs = '${folder.path}/jobs';
+      Process.runSync('chmod', ['555', jobs]);
+      addTearDown(() => Process.runSync('chmod', ['755', jobs]));
+      store.keep(PrintOutcome(job, 8));
+      Process.runSync('chmod', ['755', jobs]);
+      expect(read().where((rest) => rest.done != 8), isEmpty);
+    });
+  });
+
   test('a full disk or no folder does not stop the job', () {
     File('${folder.path}/jobs').writeAsStringSync('in the way');
     final store = FileRestStore(folder);

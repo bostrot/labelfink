@@ -27,29 +27,29 @@ class FileRestStore implements RestStore {
   late final List<PrintOutcome> rests = _read();
 
   List<PrintOutcome> _read() {
+    final names = <String>{};
     final found = <(int, PrintOutcome)>[];
     try {
       if (!_folder.existsSync()) return const [];
       for (final file in _folder.listSync().whereType<File>()) {
-        final name = p.basenameWithoutExtension(file.path);
-        if (p.extension(file.path) == '.at') {
-          // The app was closed between the two files of a job.
-          if (!_file(name, 'json').existsSync()) file.deleteSync();
-          continue;
-        }
-        if (p.extension(file.path) != '.json') {
-          file.deleteSync();
-          continue;
-        }
-        try {
-          found.add(_readOne(name));
-        } on Object catch (error) {
-          debugPrint('A rest cannot be read: $error');
-          _delete(name);
+        // Half written, or none of ours: no kind that [_readOne] looks for.
+        if (!const {'.json', '.at'}.contains(p.extension(file.path))) {
+          _remove(file);
+        } else {
+          names.add(p.basenameWithoutExtension(file.path));
         }
       }
     } on FileSystemException catch (error) {
       debugPrint('Rests are not there: $error');
+    }
+    for (final name in names) {
+      try {
+        found.add(_readOne(name));
+      } on Object catch (error) {
+        // Not the error itself: it quotes the file, and so the label.
+        debugPrint('A rest cannot be read: ${error.runtimeType}');
+        _delete(name);
+      }
     }
     found.sort((a, b) => b.$1.compareTo(a.$1));
     return [for (final (_, rest) in found) rest];
@@ -134,7 +134,10 @@ class FileRestStore implements RestStore {
         'time': now,
       });
     } on Object catch (error) {
-      debugPrint('The rest is not kept: $error');
+      debugPrint('The rest is not kept: ${error.runtimeType}');
+      // The note from before would offer labels that are out by now. The next
+      // one begins anew.
+      drop(job);
     }
   }
 
@@ -165,10 +168,17 @@ class FileRestStore implements RestStore {
 
   void _delete(String name) {
     // The pages first: without them the other one means nothing.
-    for (final kind in ['json', 'at']) {
+    _remove(_file(name, 'json'));
+    _remove(_file(name, 'at'));
+  }
+
+  static void _remove(File file) {
+    try {
+      if (file.existsSync()) file.deleteSync();
+    } on FileSystemException {
       try {
-        final file = _file(name, kind);
-        if (file.existsSync()) file.deleteSync();
+        // An empty one offers nothing either.
+        file.writeAsBytesSync(const []);
       } on FileSystemException catch (error) {
         debugPrint('A rest stays: $error');
       }
@@ -180,9 +190,16 @@ class FileRestStore implements RestStore {
 
   /// Writes next to it and renames: closed half way, the old one is intact.
   static void _write(File file, Map<String, Object?> content) {
-    File('${file.path}.new')
-      ..writeAsStringSync(jsonEncode(content), flush: true)
-      ..renameSync(file.path);
+    final next = File('${file.path}.new');
+    try {
+      next
+        ..writeAsStringSync(jsonEncode(content), flush: true)
+        ..renameSync(file.path);
+    } on Object {
+      // Half a file only takes room.
+      _remove(next);
+      rethrow;
+    }
   }
 
   /// [MonoBitmap.packForHead] fills whole bytes, so the height comes back

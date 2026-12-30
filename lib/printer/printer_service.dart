@@ -233,6 +233,10 @@ enum PrintFailure {
 
   /// The app was closed in the middle of the job, see [RestStore].
   closed,
+
+  /// The app was left before the labels were drawn, and for too long to begin
+  /// without a new tap. Nothing was sent.
+  left,
 }
 
 class PrintException implements Exception {

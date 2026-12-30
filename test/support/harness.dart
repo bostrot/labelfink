@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:labelfink/features/print/job_drawing.dart';
 import 'package:labelfink/app/app.dart';
 import 'package:labelfink/app/providers.dart';
 import 'package:labelfink/core/catalog/font_catalog.dart';
@@ -61,6 +62,7 @@ class Harness {
     List<LabelDocument> labels = const [],
     FakeTransport? transport,
     RestStore? rests,
+    DateTime Function()? now,
     Size size = const Size(412, 892),
     double pixels = 2,
     Widget Function(Widget app)? wrap,
@@ -92,6 +94,7 @@ class Harness {
           FontCatalog(rootBundle, fonts.everything),
         ),
         restStoreProvider.overrideWithValue(rests),
+        jobDrawingProvider.overrideWithValue(JobDrawing(now: now)),
         printerTransportProvider.overrideWithValue(fake),
       ],
       child: LabelfinkApp(initialLocation: at),

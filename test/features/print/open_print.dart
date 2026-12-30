@@ -20,6 +20,7 @@ extension OpenPrint on Harness {
     String language = 'en',
     Size size = const Size(412, 892),
     ThemeMode theme = ThemeMode.light,
+    DateTime Function()? now,
   }) async {
     final app = await pump(
       tester,
@@ -29,6 +30,7 @@ extension OpenPrint on Harness {
       language: language,
       size: size,
       theme: theme,
+      now: now,
     );
     unawaited(
       tester

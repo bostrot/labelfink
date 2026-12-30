@@ -58,7 +58,8 @@ class FileLabelStore implements ExactLabelStore {
     try {
       return readLabel(jsonDecode(await file.readAsString()));
     } on Object catch (error) {
-      debugPrint('Skipped a label that cannot be read: $error');
+      // Not the error itself: it quotes the text of the label.
+      debugPrint('Skipped a label that cannot be read: ${error.runtimeType}');
       return null;
     }
   }

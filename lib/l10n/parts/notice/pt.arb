@@ -2,5 +2,9 @@
   "noticeChannel": "Impressão",
   "noticeStop": "Parar",
   "noticePrivacyTitle": "Notificação ao imprimir",
-  "noticePrivacy": "Se você sair do app durante um trabalho longo, uma notificação sem som mostra o andamento. Sem a permissão, ele imprime do mesmo jeito, e o Android só mostra o app entre os ativos."
+  "noticePrivacy": "Se você sair do app durante um trabalho longo, uma notificação sem som mostra o andamento. Sem a permissão, ele imprime do mesmo jeito, e o Android só mostra o app entre os ativos.",
+  "noticeWaits": "Ainda não impresso",
+  "noticeWaitsHint": "Você saiu antes de as etiquetas ficarem prontas. Abra o app para continuar.",
+  "noticeLeft": "Não impresso",
+  "noticeLeftHint": "Você saiu do app antes de as etiquetas ficarem prontas. Imprima de novo."
 }
