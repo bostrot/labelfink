@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/model/cable_fold.dart';
@@ -67,8 +69,8 @@ class CableDesign {
     final picture = motif == null
         ? 0.0
         : wide
-        ? (width * 0.34).clamp(0.0, height).clamp(0.0, 72.0).floorToDouble()
-        : (height * 0.38).clamp(0.0, width).floorToDouble();
+        ? _upTo(math.min(height, 72), width * 0.34)
+        : _upTo(width, height * 0.38);
     final beside = motif == null ? 0.0 : picture + _gap;
 
     ElementBox place(double x, double y, double w, double h) {
@@ -121,6 +123,11 @@ class CableDesign {
       ],
     );
   }
+
+  /// [size] in whole dots, but not more than [most]. That is below 0 when a
+  /// thick cable leaves nothing of the label.
+  static double _upTo(double most, double size) =>
+      math.max(0.0, math.min(size, most)).floorToDouble();
 
   CableDesign copyWith({
     String? text,

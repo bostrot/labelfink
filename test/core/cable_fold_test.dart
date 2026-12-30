@@ -224,6 +224,29 @@ void main() {
     expect(CableDesign.of(LabelDocument.text('a', 'Salt')), isNull);
   });
 
+  test('can be drawn and read again on every roll, for every cable', () {
+    const short = LabelMedia(widthMm: 14, lengthMm: 15);
+    for (final paper in [...LabelMedia.presets, short, _roll]) {
+      for (var mm = 1.0; mm <= CableFold.thickestMm; mm++) {
+        for (final style in CableStyle.values) {
+          for (final motif in [null, 'cables-network']) {
+            final fold = CableFold(style: style, thicknessMm: mm);
+            final label = CableDesign(
+              text: 'TV',
+              motif: motif,
+              fold: fold,
+              media: paper,
+            ).draw('a');
+            final why = '${paper.lengthMm} mm, $style, $mm mm, $motif';
+            final again = CableDesign.of(readLabel(label.toJson()));
+            expect(again?.fold, fold, reason: why);
+            expect(again?.motif, motif, reason: why);
+          }
+        }
+      }
+    }
+  });
+
   test('impossible numbers from a file do no harm', () {
     final json = const CableDesign(text: 'TV').draw('a').toJson();
     json['cable'] = {'style': 'knot', 'thickness': -5};

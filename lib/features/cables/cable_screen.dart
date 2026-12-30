@@ -102,9 +102,13 @@ class _CableScreenState extends ConsumerState<CableScreen> {
   }
 
   void _change(CableDesign design) {
+    // Both or none: what is printed is what the screen says.
+    final label = design
+        .draw(widget.label.id)
+        .copyWith(name: widget.label.name);
     setState(() {
       _design = design;
-      _label = design.draw(widget.label.id).copyWith(name: widget.label.name);
+      _label = label;
     });
     unawaited(_check());
   }

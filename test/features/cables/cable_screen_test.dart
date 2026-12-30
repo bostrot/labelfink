@@ -1,13 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/app/routes.dart';
 import 'package:labelfink/core/model/cable_fold.dart';
+import 'package:labelfink/core/model/label_media.dart';
 import 'package:labelfink/core/render/mono_bitmap.dart';
+import 'package:labelfink/design/keys.dart';
+import 'package:labelfink/design/label_view.dart';
 import 'package:labelfink/features/cables/cable_design.dart';
 import 'package:labelfink/features/cables/cable_drawing.dart';
 import 'package:labelfink/features/cables/cable_screen.dart';
 import 'package:labelfink/features/editor/editor_screen.dart';
 import 'package:labelfink/features/home/home_screen.dart';
 import 'package:labelfink/features/print/print_screen.dart';
+import 'package:labelfink/features/saved/saved_screen.dart';
 import 'package:labelfink/l10n/l10n.dart';
 import 'package:labelfink/printer/fake_transport.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,6 +143,90 @@ void main() {
       expect(now.widget.focusNode.hasFocus, isTrue);
       expect(tester.testTextInput.isVisible, isTrue);
     }
+    await app.close(tester);
+  });
+
+  testWidgets('a very thick cable: what is typed is what is printed', (
+    tester,
+  ) async {
+    final app = await harness.pump(tester, at: Routes.cable);
+    Future<void> show(Finder what, double step) async {
+      await tester.scrollUntilVisible(
+        what,
+        step,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(what);
+      await tester.pump();
+    }
+
+    // Past 11 mm nothing is left of a flag; the picture stays chosen.
+    for (var i = 0; i < 8; i++) {
+      await tap(tester, app, find.byTooltip('Thicker'), 1);
+    }
+    expect(find.text('14'), findsOneWidget);
+    await show(find.byType(LabelView), -150);
+    await tester.enterText(field, 'Boiler');
+    await app.settle(tester, 3);
+    expect(
+      tester.widget<LabelView>(find.byType(LabelView)).label.title,
+      'Boiler',
+    );
+    expect(tester.widget<KeyButton>(print).onPressed, isNull);
+    await show(find.text('Flag'), 150);
+    await tap(tester, app, find.text('Wrap round').last);
+    await tap(tester, app, print, 12);
+    await tester.tap(find.text('Print 1 label'));
+    await app.settle(tester, 50);
+    final wanted = await tester.runAsync(
+      () => harness.renderer().render(
+        const CableDesign(
+          text: 'Boiler',
+          motif: 'cables-network',
+          fold: CableFold(style: CableStyle.wrap, thicknessMm: 14),
+        ).draw('b'),
+      ),
+    );
+    expect(app.printer.prints.single.bitmap.dots, wanted!.dots);
+    expect(app.store.labels.value.single.title, 'Boiler');
+    await app.close(tester);
+  });
+
+  testWidgets('a saved flag without room can be opened', (tester) async {
+    // As the editor leaves it after a change to a shorter roll.
+    final label = const CableDesign(
+      text: 'Pump',
+      motif: 'cables-plug',
+      fold: CableFold(thicknessMm: 9),
+      media: LabelMedia(widthMm: 14, lengthMm: 50),
+    ).draw('a').copyWith(media: const LabelMedia(widthMm: 14, lengthMm: 30));
+    for (final (path, screen) in [
+      (Routes.home, HomeScreen),
+      (Routes.saved, SavedScreen),
+    ]) {
+      final app = await harness.pump(tester, at: path, labels: [label]);
+      expect(find.byType(screen), findsOneWidget);
+      final entry = find.byWidgetPredicate(
+        (widget) => widget is LabelView && widget.label.id == 'a',
+      );
+      await tap(tester, app, entry.first, 12);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(screen), findsNothing);
+      await app.close(tester);
+    }
+  });
+
+  testWidgets('a very short roll does not stop the first screen', (
+    tester,
+  ) async {
+    final app = await harness.pump(
+      tester,
+      at: Routes.home,
+      transport: FakeTransport()
+        ..tag = [1, 0x12, 3, 0, 3, 1, 0x12, 0x12, 0x15, 22, 15, 14],
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Cable label'), findsOneWidget);
     await app.close(tester);
   });
 
