@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'in_sight.dart';
+
 /// A picture of black dots, one byte per dot (1 = black).
 ///
 /// The screen and the printer both start from this, so they cannot differ.
@@ -96,6 +98,7 @@ class MonoBitmap {
       height: height,
       pixelFormat: ui.PixelFormat.rgba8888,
     );
+    await inSight();
     final codec = await descriptor.instantiateCodec();
     final frame = await codec.getNextFrame();
     codec.dispose();

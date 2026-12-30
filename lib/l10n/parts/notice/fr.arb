@@ -1,0 +1,10 @@
+{
+  "noticeChannel": "Impression",
+  "noticeStop": "Arrêter",
+  "noticePrivacyTitle": "Notification pendant l’impression",
+  "noticePrivacy": "Si vous quittez l’application pendant une longue impression, une notification silencieuse montre où elle en est. Sans votre accord, l’impression se fait quand même et Android affiche seulement l’application parmi celles qui sont actives.",
+  "noticeWaits": "Pas encore imprimé",
+  "noticeWaitsHint": "L’application a été quittée avant que les étiquettes soient prêtes. Ouvrez-la pour continuer.",
+  "noticeLeft": "Pas imprimé",
+  "noticeLeftHint": "L’application a été quittée avant que les étiquettes soient prêtes. Imprimez à nouveau."
+}

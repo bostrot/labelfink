@@ -7,12 +7,22 @@ import '../../app/providers.dart';
 import '../../printer/ios_device.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
+import '../../printer/screen_light.dart';
+
+/// Whether nobody can see the app.
+bool isAway(AppLifecycleState? state) => switch (state) {
+  AppLifecycleState.hidden ||
+  AppLifecycleState.paused ||
+  AppLifecycleState.detached => true,
+  _ => false,
+};
 
 /// Keeps the connection to the known printer while the app is in sight, and
 /// leaves the printer alone while it is not. Shows only its [child].
 ///
 /// iOS stops an app soon after it went out of sight. A label on its way is
-/// finished first, and no further one is begun when time runs out.
+/// finished first, and no further one is begun when time runs out. So the
+/// screen stays on while a job runs: locking counts as out of sight.
 class PrinterKeeper extends ConsumerStatefulWidget {
   const PrinterKeeper({required this.child, super.key});
 
@@ -26,11 +36,12 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
   late final AppLifecycleListener _life;
   bool _away = false;
   Timer? _timeIsUp;
+  bool _lit = false;
 
   @override
   void initState() {
     super.initState();
-    _life = AppLifecycleListener(onShow: _keep, onHide: _rest);
+    _life = AppLifecycleListener(onStateChange: _moved);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -57,8 +68,16 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
     }
   }
 
+  /// Not onShow: it stays silent when a job outlived the window on Android
+  /// and the app gets a new one.
+  void _moved(AppLifecycleState state) {
+    final away = isAway(state);
+    if (away == _away) return;
+    _away = away;
+    away ? _rest() : _keep();
+  }
+
   void _rest() {
-    _away = true;
     final service = ref.read(printerServiceProvider)..rest();
     if (!onIos || !service.state.value.printing) return;
     _timeIsUp?.cancel();
@@ -67,8 +86,9 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
 
   void _keep() {
     if (!mounted) return;
-    _away = false;
     _timeIsUp?.cancel();
+    // A new window knows nothing of it.
+    if (_lit) unawaited(ScreenLight.keepOn(on: true));
     final printer = ref.read(settingsProvider).printer;
     if (printer != null) ref.read(printerServiceProvider).keep(printer);
   }
@@ -77,15 +97,23 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
   void dispose() {
     _life.dispose();
     _timeIsUp?.cancel();
+    if (_lit) unawaited(ScreenLight.keepOn(on: false));
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen(printerProvider.select((state) => state.printing), (_, now) {
-      unawaited(now ? IosDevice.beginPrinting() : IosDevice.endPrinting());
+      _lit = now;
+      unawaited(ScreenLight.keepOn(on: now));
       if (!now) _timeIsUp?.cancel();
     });
+    // The roll is looked at once more after the job.
+    ref.listen(
+      printerProvider.select((state) => state.printing || state.settling),
+      (_, now) =>
+          unawaited(now ? IosDevice.beginPrinting() : IosDevice.endPrinting()),
+    );
     return widget.child;
   }
 }

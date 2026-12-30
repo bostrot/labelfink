@@ -25,6 +25,9 @@ const double _canvas = 108;
 const double _shown = 72;
 const double _safe = 66;
 
+/// The part of the canvas in the notification icon.
+const double _notice = 60;
+
 void main() {
   final svg = File('tool/brand/finch.svg').readAsStringSync();
   final background = _shapes(svg, 'background');
@@ -39,6 +42,7 @@ void main() {
   final texts = {
     '$_res/drawable/ic_finch.xml': _vector(finch),
     '$_res/drawable/ic_finch_mono.xml': _vector(mono),
+    '$_res/drawable/ic_notice.xml': _vector(mono, small: true),
     '$_res/mipmap-anydpi-v26/ic_launcher.xml': _adaptive,
     '$_res/values/colors.xml': _colors({
       'icon_background': background.single.fill!,
@@ -345,14 +349,22 @@ const _head =
     '<!-- Made by tool/brand/icons_test.dart; do not edit. -->\n';
 const _android = 'xmlns:android="http://schemas.android.com/apk/res/android"';
 
-String _vector(List<_Shape> shapes) {
+/// [small] is for the bar at the top of the phone: 24 dp and hardly a margin.
+String _vector(List<_Shape> shapes, {bool small = false}) {
+  final side = small ? 24 : 108;
+  const from = (_canvas - _notice) / 2;
   final out = StringBuffer(
     '$_head<vector $_android\n'
-    '    android:width="108dp"\n'
-    '    android:height="108dp"\n'
-    '    android:viewportWidth="108"\n'
-    '    android:viewportHeight="108">\n',
+    '    android:width="${side}dp"\n'
+    '    android:height="${side}dp"\n'
+    '    android:viewportWidth="${(small ? _notice : _canvas).round()}"\n'
+    '    android:viewportHeight="${(small ? _notice : _canvas).round()}">\n',
   );
+  if (small) {
+    out.writeln(
+      '    <group android:translateX="-$from" android:translateY="-$from">',
+    );
+  }
   for (final shape in shapes) {
     out.writeln('    <path');
     if (shape.fill case final color?) {
@@ -368,6 +380,7 @@ String _vector(List<_Shape> shapes) {
     }
     out.writeln('        android:pathData="${shape.data}" />');
   }
+  if (small) out.writeln('    </group>');
   return '$out</vector>\n';
 }
 

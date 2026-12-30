@@ -5,11 +5,13 @@ import '../../app/providers.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_media.dart';
 import '../../core/render/mono_bitmap.dart';
+import '../../core/storage/label_store.dart';
 import '../../l10n/l10n.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
 import '../editor/media_picker.dart';
 import '../printer/printer_words.dart';
+import 'job_drawing.dart';
 import 'numbering.dart';
 
 /// Renders and prints [label], then remembers it among the recent ones.
@@ -30,46 +32,132 @@ Future<int> printLabel(
   final renderer = ref.read(rendererProvider);
   final dark = density ?? ref.read(settingsProvider).density;
   final numbering = firstNumber == null ? null : Numbering.of(label);
+  final drawing = ref.read(jobDrawingProvider);
   final PrintJob job;
   if (numbering == null) {
     job = PrintJob(
-      bitmap: await renderer.render(label),
+      bitmap: await drawing.run((look) async {
+        final page = await renderer.render(label);
+        look();
+        return page;
+      }),
       media: label.media,
       copies: copies,
       density: dark,
       anyRoll: anyRoll,
+      label: label,
     );
   } else {
     // All of them before the first one prints: nothing can fail half-way.
-    final pages = <MonoBitmap>[
-      for (var i = 0; i < copies; i++)
-        await renderer.render(numbering.apply(label, firstNumber! + i)),
-    ];
+    final pages = await drawing.run((look) async {
+      final pages = <MonoBitmap>[];
+      for (var i = 0; i < copies; i++) {
+        pages.add(
+          await renderer.render(numbering.apply(label, firstNumber! + i)),
+        );
+        look();
+      }
+      return pages;
+    });
     job = PrintJob.series(
       pages,
       media: label.media,
       density: dark,
       anyRoll: anyRoll,
+      label: label,
+      names: [
+        for (var i = 0; i < copies; i++) numbering.name(firstNumber! + i),
+      ],
     );
   }
+  return _send(service, store, job, label);
+}
+
+/// Prints what is left of a job that ended early, from label [start] on,
+/// counted from 0.
+Future<int> printRest(
+  WidgetRef ref,
+  PrintJob job, {
+  required int start,
+  int? density,
+  bool? anyRoll,
+}) => _send(
+  ref.read(printerServiceProvider),
+  ref.read(labelStoreProvider),
+  job.from(start, density: density, anyRoll: anyRoll),
+  job.label!,
+);
+
+Future<int> _send(
+  PrinterService service,
+  LabelStore store,
+  PrintJob job,
+  LabelDocument label,
+) async {
+  LabelDocument? saved() =>
+      store.labels.value.where((other) => other.id == label.id).firstOrNull;
+  var before = job.isRest ? null : saved();
+  // Labels printed before are saved, so without it here it was deleted.
+  var known = job.isRest;
+  void look() => known = known || saved() != null;
+  look();
+  store.labels.addListener(look);
   // Practice keeps the label but never calls it printed.
   final practice = isPractice(service.state.value.printer);
   Future<void> remember() async {
+    // A long job leaves time to change the label: keep that.
+    final now = saved();
+    if (now == null && known) return;
+    final newest = now == null || identical(now, before) ? label : now;
     await store.save(
-      practice ? label : label.copyWith(printedAt: DateTime.now()),
+      practice ? newest : newest.copyWith(printedAt: DateTime.now()),
     );
   }
 
+  // Several labels: not only at the end. The app may be closed before, and
+  // what is left of the job is no use without its label. And not in between:
+  // that draws a new preview just when people leave the app, see inSight().
+  final early = job.copies > 1 && !known;
+  if (early) {
+    try {
+      await store.save(label);
+      before = saved();
+    } on Object catch (error) {
+      debugPrint('Label not saved yet: $error');
+    }
+  }
   try {
     final done = await service.print(job);
-    if (done > 0) await remember();
+    if (done > job.start) await remember();
     return done;
   } on PrintException catch (problem) {
-    if (problem.done > 0 || problem.failure == PrintFailure.uncertain) {
+    if (problem.done > job.start ||
+        problem.doubt ||
+        problem.failure == PrintFailure.uncertain) {
       await remember();
+    } else if (early && before != null && identical(saved(), before)) {
+      // Nothing was printed: as if it had never been here.
+      await store.delete(label.id);
     }
     rethrow;
+  } finally {
+    store.labels.removeListener(look);
   }
+}
+
+/// How label [index] of a job is called, counted from 0.
+String labelName(AppL10n l10n, PrintJob job, int index) =>
+    job.names?[index] ?? l10n.printProgress(index + 1, job.copies);
+
+/// Asks about the labels of [rest] that may have come out.
+String restQuestion(AppL10n l10n, PrintOutcome rest) {
+  final first = labelName(l10n, rest.job, rest.done);
+  return rest.maybe == 1
+      ? l10n.restAsk(first)
+      : l10n.restMaybe(
+          first,
+          labelName(l10n, rest.job, rest.done + rest.maybe - 1),
+        );
 }
 
 /// Title and advice for a print that did not work. [roll] is the one in the
@@ -86,7 +174,25 @@ Future<int> printLabel(
   ),
   PrintFailure.printer => statusWords(l10n, problem.status),
   PrintFailure.uncertain => (l10n.printUncertain, l10n.printUncertainHint),
+  PrintFailure.closed => (l10n.restClosed, l10n.printUncertainHint),
+  PrintFailure.left => (l10n.noticeLeft, l10n.noticeLeftHint),
 };
+
+/// How a job ended, in one line and maybe a second one.
+(String, String?) outcomeWords(
+  AppL10n l10n,
+  PrintOutcome outcome,
+  LabelMedia? roll,
+) {
+  final partly = l10n.printPartly(outcome.done, outcome.total);
+  if (outcome.problem case final problem?) {
+    final (title, hint) = printProblem(l10n, problem, roll);
+    return (title, outcome.hasRest ? partly : hint);
+  }
+  return outcome.left == 0
+      ? (l10n.printDone, null)
+      : (l10n.printStopped, partly);
+}
 
 void showPrintProblem(BuildContext context, PrintException problem) {
   final roll = ProviderScope.containerOf(

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-/// Fails when a release would ask for more than Bluetooth. Packages can add
-/// permissions without anybody noticing.
+/// Fails when a release would ask for more than PRIVACY.md lists. Packages can
+/// add permissions without anybody noticing.
 ///
 ///     (cd android && ./gradlew :app:processReleaseMainManifest)
 ///     dart run tool/permissions.dart
@@ -10,6 +10,11 @@ const _allowed = {
   'android.permission.BLUETOOTH_ADMIN',
   'android.permission.BLUETOOTH_CONNECT',
   'android.permission.BLUETOOTH_SCAN',
+  // A print job that goes on out of sight; see PrintJobService.kt.
+  'android.permission.FOREGROUND_SERVICE',
+  'android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE',
+  'android.permission.POST_NOTIFICATIONS',
+  'android.permission.WAKE_LOCK',
   // Made up by androidx for the app itself; Android never shows it.
   'com.bostrot.labelfink.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION',
 };

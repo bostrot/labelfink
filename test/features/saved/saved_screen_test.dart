@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/app/routes.dart';
 import 'package:labelfink/core/model/label_document.dart';
@@ -33,6 +33,7 @@ class FakeFiles implements LabelFiles {
   final List<(String, List<int>)> saved = [];
   bool backsOut = false;
   final List<List<int>> opened = [];
+  bool unreadable = false;
   void Function()? arrived;
 
   @override
@@ -44,8 +45,13 @@ class FakeFiles implements LabelFiles {
   }
 
   @override
-  Future<Stream<List<int>>?> takeOpened() async =>
-      opened.isEmpty ? null : Stream.value(opened.removeAt(0));
+  Future<Stream<List<int>>?> takeOpened() async {
+    if (unreadable) {
+      unreadable = false;
+      throw PlatformException(code: 'unreadable');
+    }
+    return opened.isEmpty ? null : Stream.value(opened.removeAt(0));
+  }
 
   @override
   void listen(void Function() arrived) => this.arrived = arrived;
@@ -276,6 +282,23 @@ void main() {
     await app.settle(tester, 60);
     expect(find.text('All of these labels are here already.'), findsOneWidget);
     expect(files.opened, isEmpty);
+    await app.close(tester);
+  });
+
+  testWidgets('a file that may not be read is said', (tester) async {
+    final app = await harness.pump(tester, at: Routes.home, labels: labels);
+    files.unreadable = true;
+    files.arrived!();
+    await app.settle(tester);
+    expect(find.text('The file could not be read.'), findsOneWidget);
+    // It is in the way of no other.
+    files
+      ..unreadable = true
+      ..opened.add(utf8.encode('x'));
+    files.arrived!();
+    await app.settle(tester, 60);
+    expect(files.opened, isEmpty);
+    expect(find.text('This is not a Labelfink file.'), findsOneWidget);
     await app.close(tester);
   });
 

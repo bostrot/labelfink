@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import '../../core/render/in_sight.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_media.dart';
 import '../../core/render/label_renderer.dart';
@@ -26,6 +27,7 @@ Future<Uint8List> labelPicture(
       ui.Paint()..filterQuality = ui.FilterQuality.none,
     );
   final picture = recorder.endRecording();
+  await inSight();
   final image = await picture.toImage(
     bitmap.width * scale,
     (bitmap.height + 2 * strip) * scale,

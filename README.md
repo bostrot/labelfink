@@ -40,7 +40,8 @@
 ## Privacy
 
 Labels stay on your device. The app never goes online. It asks for Bluetooth, to
-reach the printer; an iPhone also asks before you take a photo for a label.
+reach the printer. Android also asks whether it may show how far a long print
+job is, an iPhone before you take a photo for a label.
 
 ## Printers
 

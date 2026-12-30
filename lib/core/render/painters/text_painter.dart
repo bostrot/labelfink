@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../in_sight.dart';
 import '../../model/label_element.dart';
 import '../label_renderer.dart';
 import '../mono_bitmap.dart';
@@ -628,6 +629,7 @@ Future<Uint8List> _alphaOf(
   int height,
 ) async {
   final picture = recorder.endRecording();
+  await inSight();
   final image = await picture.toImage(width, height);
   picture.dispose();
   final data = Uint8List.sublistView((await image.toByteData())!);

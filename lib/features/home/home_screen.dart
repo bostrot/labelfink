@@ -17,6 +17,7 @@ import '../editor/media_picker.dart';
 import '../print/print_action.dart';
 import '../printer/printer_words.dart';
 import '../templates/starter_templates.dart';
+import 'job_note.dart';
 import 'new_label.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -54,6 +55,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            const JobNote(),
             const QuickLabel(),
             const SizedBox(height: Gap.l),
             Padding(
@@ -158,12 +160,18 @@ class _QuickLabelState extends ConsumerState<QuickLabel> {
       return;
     }
     FocusScope.of(context).unfocus();
+    final service = ref.read(printerServiceProvider);
     try {
       await printLabel(ref, label);
       messenger.showSnackBar(SnackBar(content: Text(done)));
       if (mounted) setState(_field.clear);
     } on PrintException catch (problem) {
       if (mounted) showPrintProblem(context, problem);
+    } finally {
+      // Said above; no need to say it again in [JobNote].
+      if (service.state.value.last?.job.label?.id == label.id) {
+        service.forgetLast();
+      }
     }
   }
 

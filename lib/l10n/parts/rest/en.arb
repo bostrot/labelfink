@@ -1,0 +1,100 @@
+{
+  "restPrint": "{count, plural, one{Print the remaining label} other{Print the remaining {count}}}",
+  "@restPrint": {
+    "description": "Button: print the labels of a job that ended early",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restNext": "Next: “{name}”",
+  "@restNext": {
+    "description": "Which numbered label is printed next; name is like Box 4",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restAsk": "Did “{name}” come out?",
+  "@restAsk": {
+    "description": "Question: nobody knows whether this label was printed; name is like Box 4 or Label 4 of 12",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restAskHint": "The app cannot tell. Look at the last label.",
+  "@restAskHint": {
+    "description": "Advice for that question"
+  },
+  "restYes": "{count, plural, one{Yes, print the remaining label} other{Yes, print the remaining {count}}}",
+  "@restYes": {
+    "description": "Answer: it came out, print the ones after it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restYesAll": "Yes, that was the last one",
+  "@restYesAll": {
+    "description": "Answer: it came out and was the last one"
+  },
+  "restNo": "{count, plural, one{No, print the remaining label} other{No, print the remaining {count}}}",
+  "@restNo": {
+    "description": "Answer: it did not come out, print it and the ones after it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restKeepOpen": "Keep the app open while printing",
+  "@restKeepOpen": {
+    "description": "Shown on iPhone and iPad during a long job"
+  },
+  "restKeepOpenHint": "Otherwise it stops after a few labels.",
+  "@restKeepOpenHint": {
+    "description": "Why"
+  },
+  "restDismiss": "Close",
+  "@restDismiss": {
+    "description": "Button: remove the note about the last job"
+  },
+  "restCountHint": "The app cannot tell. Count the labels that came out.",
+  "@restCountHint": {
+    "description": "Advice when all labels of the job look the same"
+  },
+  "restMaybe": "“{first}” to “{last}” may be missing",
+  "@restMaybe": {
+    "description": "The roll ran empty: these labels may not have come out; first and last are like Box 4",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "restFrom": "Go on with “{name}”",
+  "@restFrom": {
+    "description": "Button: print this label and the ones after it; name is like Box 4",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restAllOut": "All of them came out",
+  "@restAllOut": {
+    "description": "Button: every label of the job came out"
+  },
+  "restClosed": "The app was closed while printing",
+  "@restClosed": {
+    "description": "What happened: the phone or somebody closed the app in the middle of a job"
+  }
+}

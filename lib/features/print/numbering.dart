@@ -44,6 +44,10 @@ class Numbering {
 
   String text(int number) => '$_before${'$number'.padLeft(_digits, '0')}';
 
+  /// The same on one line, to talk about it.
+  String name(int number) =>
+      text(number).trim().replaceAll(RegExp(r'\s+'), ' ');
+
   LabelDocument apply(LabelDocument label, int number) => label.copyWith(
     elements: [
       for (final element in label.elements)

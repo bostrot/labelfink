@@ -161,6 +161,10 @@
   "@savedFileWrong": {
     "description": "The chosen file is not from this app"
   },
+  "savedFileUnreadable": "The file could not be read.",
+  "@savedFileUnreadable": {
+    "description": "Another app handed over a file, but not the permission to read it, or the file is gone"
+  },
   "savedFailed": "That did not work. Please try again.",
   "@savedFailed": {
     "description": "Sharing, opening or saving did not work"

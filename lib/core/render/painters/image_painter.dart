@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import '../in_sight.dart';
 import '../../model/label_element.dart';
 import '../dither.dart';
 import '../label_renderer.dart';
@@ -41,6 +42,7 @@ Future<GreyPicture> readPicture(Uint8List bytes) async {
       throw const PictureTooLarge();
     }
     final scale = _longestSide / math.max(width, height);
+    await inSight();
     codec = scale < 1
         ? await descriptor.instantiateCodec(
             targetWidth: math.max(1, (width * scale).round()),
@@ -158,6 +160,7 @@ class ImagePainter implements ElementPainter<ImageElement> {
         ui.Paint()..filterQuality = ui.FilterQuality.low,
       );
     final record = recorder.endRecording();
+    await inSight();
     final image = await record.toImage(across, down);
     record.dispose();
     upright.dispose();

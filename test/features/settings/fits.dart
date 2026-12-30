@@ -70,6 +70,7 @@ void testSettingsFit(List<String> languages) {
         l10n.aboutStays,
         l10n.aboutOffline,
         l10n.aboutBluetooth,
+        l10n.noticePrivacy,
         l10n.aboutPictures,
         l10n.aboutSharing,
         l10n.aboutGone,

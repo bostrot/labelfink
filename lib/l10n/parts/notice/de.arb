@@ -1,0 +1,10 @@
+{
+  "noticeChannel": "Drucken",
+  "noticeStop": "Anhalten",
+  "noticePrivacyTitle": "Mitteilung beim Drucken",
+  "noticePrivacy": "Verlässt du die App während eines langen Auftrags, zeigt eine stille Mitteilung, wie weit er ist. Erlaubst du sie nicht, druckt die App genauso, und Android führt sie nur unter den aktiven Apps auf.",
+  "noticeWaits": "Noch nicht gedruckt",
+  "noticeWaitsHint": "Du hast die App verlassen, bevor die Etiketten fertig waren. Öffne sie, dann geht es weiter.",
+  "noticeLeft": "Nicht gedruckt",
+  "noticeLeftHint": "Du hast die App verlassen, bevor die Etiketten fertig waren. Drucke es nochmal."
+}

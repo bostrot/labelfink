@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -194,8 +195,16 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
 
   /// Files that other apps opened with this one.
   Future<void> _openArrived() async {
-    while (true) {
-      final file = await LabelFiles.instance.takeOpened();
+    final l10n = context.l10n;
+    while (mounted) {
+      final Stream<List<int>>? file;
+      try {
+        file = await LabelFiles.instance.takeOpened();
+      } on PlatformException catch (error) {
+        if (error.code != 'unreadable') rethrow;
+        _say(l10n.savedFileUnreadable);
+        continue;
+      }
       if (file == null) return;
       await _add(file);
     }

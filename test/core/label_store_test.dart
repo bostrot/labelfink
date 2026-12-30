@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/core/model/label_document.dart';
 import 'package:labelfink/core/model/label_element.dart';
@@ -35,6 +35,25 @@ void main() {
     File('${folder.path}/labels/bad.json').writeAsStringSync('{');
     await store.open();
     expect(store.labels.value.single.title, 'good');
+  });
+
+  test('a broken file does not put its text into the log', () async {
+    final store = FileLabelStore(folder);
+    await store.open();
+    await store.save(LabelDocument.text('a', 'Secret'));
+    final file = File('${folder.path}/labels/a.json');
+    final text = file.readAsStringSync();
+    final at = text.indexOf('Secret') + 'Secret'.length;
+    file.writeAsStringSync('${text.substring(0, at)}\n${text.substring(at)}');
+    final lines = <String?>[];
+    final before = debugPrint;
+    debugPrint = (line, {wrapWidth}) => lines.add(line);
+    addTearDown(() => debugPrint = before);
+    await store.open();
+    debugPrint = before;
+    expect(store.labels.value, isEmpty);
+    expect(lines, isNotEmpty);
+    expect(lines.join(), isNot(contains('Secret')));
   });
 
   test('the same picture is kept once', () async {

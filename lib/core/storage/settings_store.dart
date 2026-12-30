@@ -16,6 +16,7 @@ class AppSettings {
     this.printer,
     this.introDone = false,
     this.labelSort = LabelSort.changed,
+    this.noticeAsked = false,
   });
 
   final ThemeMode themeMode;
@@ -31,6 +32,9 @@ class AppSettings {
   final bool introDone;
   final LabelSort labelSort;
 
+  /// Android's question about notifications came up once.
+  final bool noticeAsked;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     String? Function()? language,
@@ -38,6 +42,7 @@ class AppSettings {
     FoundPrinter? Function()? printer,
     bool? introDone,
     LabelSort? labelSort,
+    bool? noticeAsked,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     language: language == null ? this.language : language(),
@@ -45,6 +50,7 @@ class AppSettings {
     printer: printer == null ? this.printer : printer(),
     introDone: introDone ?? this.introDone,
     labelSort: labelSort ?? this.labelSort,
+    noticeAsked: noticeAsked ?? this.noticeAsked,
   );
 }
 
@@ -71,6 +77,7 @@ class SettingsStore {
       labelSort:
           LabelSort.values.asNameMap()[_prefs.getString('labelSort')] ??
           LabelSort.changed,
+      noticeAsked: _prefs.getBool('noticeAsked') ?? false,
     );
   }
 
@@ -85,6 +92,7 @@ class SettingsStore {
       text('printerName', settings.printer?.name),
       _prefs.setInt('density', settings.density),
       _prefs.setBool('introDone', settings.introDone),
+      _prefs.setBool('noticeAsked', settings.noticeAsked),
     ]);
   }
 }

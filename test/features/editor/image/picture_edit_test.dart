@@ -18,6 +18,8 @@ GreyPicture _picture(int width, int height, num Function(int x, int y) grey) =>
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('picture', () {
     test('turning right four times changes nothing', () {
       final picture = _picture(3, 2, (x, y) => x * 10 + y);

@@ -20,6 +20,7 @@ import '../features/settings/settings_screen.dart';
 import '../features/start/start_screen.dart';
 import '../features/templates/templates_screen.dart';
 import '../l10n/l10n.dart';
+import '../printer/printer_service.dart';
 import 'routes.dart';
 
 GoRouter createRouter({required String initialLocation}) {
@@ -60,8 +61,13 @@ GoRouter createRouter({required String initialLocation}) {
       ),
       GoRoute(
         path: Routes.print,
-        builder: (context, state) =>
-            PrintScreen(label: label(context, state.extra)),
+        builder: (context, state) => switch (state.extra) {
+          final PrintOutcome rest => PrintScreen(
+            label: rest.job.label!,
+            rest: rest,
+          ),
+          final extra => PrintScreen(label: label(context, extra)),
+        },
       ),
       GoRoute(
         path: Routes.templates,

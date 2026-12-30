@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/render/in_sight.dart';
+import '../core/storage/label_check.dart';
 import '../app/providers.dart';
 import '../core/model/label_document.dart';
 import '../core/model/label_element.dart';
@@ -62,10 +64,13 @@ class _LabelViewState extends ConsumerState<LabelView> {
   @override
   void didUpdateWidget(LabelView old) {
     super.didUpdateWidget(old);
-    if (!identical(old.label, widget.label) || old.inHand != widget.inHand) {
-      _schedule();
-    }
+    if (old.inHand != widget.inHand || !_looksLike(old.label)) _schedule();
   }
+
+  /// Saving, pinning and printing change a label but not its dots.
+  bool _looksLike(LabelDocument old) =>
+      identical(old, widget.label) ||
+      labelContent(old) == labelContent(widget.label);
 
   void _schedule() {
     _next = widget.label;
@@ -298,6 +303,7 @@ class _Hand {
       height: onWhite.height,
       pixelFormat: ui.PixelFormat.rgba8888,
     );
+    await inSight();
     final codec = await descriptor.instantiateCodec();
     final frame = await codec.getNextFrame();
     codec.dispose();

@@ -37,5 +37,6 @@
   "savedFileKnown": "Vous avez déjà toutes ces étiquettes.",
   "savedFileDamaged": "{count, plural, one{{count} étiquette est abîmée.} other{{count} étiquettes sont abîmées.}}",
   "savedFileWrong": "Ce n’est pas un fichier Labelfink.",
+  "savedFileUnreadable": "Le fichier n’a pas pu être lu.",
   "savedFailed": "Cela n’a pas marché. Réessayez."
 }

@@ -13,6 +13,7 @@ import 'core/catalog/font_catalog.dart';
 import 'core/catalog/motif_catalog.dart';
 import 'core/storage/file_label_store.dart';
 import 'core/storage/settings_store.dart';
+import 'printer/file_rest_store.dart';
 import 'printer/transports.dart';
 
 Future<void> main() async {
@@ -37,6 +38,7 @@ Future<void> main() async {
         labelStoreProvider.overrideWithValue(store),
         motifCatalogProvider.overrideWithValue(motifs),
         fontCatalogProvider.overrideWithValue(fonts),
+        restStoreProvider.overrideWithValue(FileRestStore(folder)),
         printerTransportProvider.overrideWithValue(createTransport()),
       ],
       child: const LabelfinkApp(),

@@ -34,7 +34,7 @@ For something large, open an issue first so we can agree on the shape.
 Small, with a sentence on what changes for the person using the app. Write the
 test with the change.
 
-- No new permission, no internet, no tracking, no ads.
+- No permission beyond those in `PRIVACY.md`, no internet, no tracking, no ads.
 - Pictures, fonts and code only with a licence that fits AGPL-3.0 **and** the
   app stores: MIT, BSD, Apache-2.0, OFL or your own work. Code of others under
   the GPL or AGPL cannot go in, because the App Store's terms do not allow it.

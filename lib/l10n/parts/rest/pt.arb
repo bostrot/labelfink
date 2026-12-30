@@ -1,0 +1,17 @@
+{
+  "restPrint": "{count, plural, one{Imprimir a que falta} other{Imprimir as {count} que faltam}}",
+  "restNext": "A seguir: “{name}”",
+  "restAsk": "“{name}” saiu?",
+  "restAskHint": "O app não sabe. Veja a última etiqueta.",
+  "restYes": "{count, plural, one{Sim, imprimir a que falta} other{Sim, imprimir as {count} que faltam}}",
+  "restYesAll": "Sim, era a última",
+  "restNo": "{count, plural, one{Não, imprimir a que falta} other{Não, imprimir as {count} que faltam}}",
+  "restKeepOpen": "Deixe o app aberto enquanto imprime",
+  "restKeepOpenHint": "Senão, ele para após algumas etiquetas.",
+  "restDismiss": "Fechar",
+  "restCountHint": "O app não sabe. Conte as etiquetas que saíram.",
+  "restMaybe": "Talvez faltem de “{first}” a “{last}”",
+  "restFrom": "Continuar com “{name}”",
+  "restAllOut": "Todas saíram",
+  "restClosed": "O app foi fechado enquanto imprimia"
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tool/brand/icons_test.dart; do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group android:translateX="-24.0" android:translateY="-24.0">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M46.72 45.65C47.15 37.82 51.94 31.73 59.77 31.73C61.94 31.73 63.94 32.16 65.68 32.95C60.64 34.77 58.2 38.25 57.42 42.6C56.55 46.52 54.55 49.22 50.63 50C47.59 50.61 46.11 49.13 46.72 45.65Z" />
+    <path
+        android:fillColor="#ffffff"
+        android:fillType="evenOdd"
+        android:pathData="M68.64 34.6C72.12 37.21 74.12 41.3 74.12 46.52C74.12 48.26 74.04 50 73.77 51.74C67.16 53.48 60.9 50.69 60.64 44.34C60.46 39.99 63.6 35.9 68.64 34.6ZM67.95 41.12A2.35 2.35 0 1 1 67.95 45.82A2.35 2.35 0 1 1 67.95 41.12Z" />
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M76.12 43.21L80.65 46.08L76.12 48.69Z" />
+    <path
+        android:fillColor="#ffffff"
+        android:fillType="evenOdd"
+        android:pathData="M59.33 55.65C60.64 64.79 54.55 70.27 45.85 70.27C42.37 70.27 39.76 69.14 36.89 69.4L31.06 73.05L27.14 66.96L41.5 54.35C46.72 50.43 58.46 49.13 59.33 55.65ZM56.29 57.39C56.98 62.61 52.37 65.92 46.28 65.92L41.06 65.92C44.11 63.48 46.28 59.57 50.2 57.22C52.63 55.74 55.85 55.22 56.29 57.39Z" />
+    <path
+        android:strokeColor="#ffffff"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M72.47 56.52C71.08 67.83 63.68 74.36 52.37 74.36C48.02 74.36 44.54 73.66 41.93 72.18" />
+    </group>
+</vector>

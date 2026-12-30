@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'in_sight.dart';
 import '../catalog/font_catalog.dart';
 import '../catalog/motif_catalog.dart';
 import '../model/label_document.dart';
@@ -92,6 +93,7 @@ class InkLabelRenderer implements LabelRenderer {
       canvas.restore();
     }
     final picture = recorder.endRecording();
+    await inSight();
     final image = await picture.toImage(width, height);
     picture.dispose();
     final data = await image.toByteData();
