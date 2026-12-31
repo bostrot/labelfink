@@ -24,6 +24,9 @@ abstract interface class LabelRenderer {
   /// cable label words never break.
   Future<TextFit?> fit(LabelElement element, {bool onCable = false});
 
+  /// Gets [texts] ready for [fit]: a long list takes much less time then.
+  Future<void> prepare(Iterable<TextElement> texts, {bool onCable = false});
+
   /// How high the capitals are, for font size 1.
   Future<double> capital(InkTextStyle style);
 }
@@ -126,6 +129,10 @@ class InkLabelRenderer implements LabelRenderer {
       _ => null,
     };
   }
+
+  @override
+  Future<void> prepare(Iterable<TextElement> texts, {bool onCable = false}) =>
+      measureWords(texts, _context(null, wholeWords: onCable));
 
   @override
   Future<double> capital(InkTextStyle style) =>

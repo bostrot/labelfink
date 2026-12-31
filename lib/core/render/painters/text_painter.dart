@@ -1,13 +1,14 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../in_sight.dart';
 import '../../model/label_element.dart';
+import '../../model/label_series.dart';
 import '../label_renderer.dart';
 import '../mono_bitmap.dart';
 import 'text_dots.dart';
@@ -158,11 +159,46 @@ Future<TextFit> _fitOf(
   if (_fits[key] case final known?) return known;
   await context.fonts.ensureLoaded(style.fontId, text: text);
   final setter = _Setter(text, style, space, rtl, context);
-  final fit = await setter.fit();
+  final (fit, dots) = await setter.fit();
+  if (dots != null && fit.whole) _keepDots(key, dots);
   while (_fits.length >= 2000) {
     _fits.remove(_fits.keys.first);
   }
   return _fits[key] = fit;
+}
+
+/// The dots of texts that fit, the latest last. A long list is measured first
+/// and drawn later: no need to set every text twice.
+final _set = <Object, _Dots>{};
+
+void _keepDots(Object key, _Dots dots) {
+  _set.remove(key);
+  _set[key] = dots;
+  if (_set.length > 2 * LabelSeries.most) _set.remove(_set.keys.first);
+}
+
+/// Looks at all words of [elements] in a few pictures. One by one, each text
+/// would need a picture of its own, and those take long on a phone.
+Future<void> measureWords(
+  Iterable<TextElement> elements,
+  RenderContext context,
+) async {
+  final alike = <Object, (_Setter, Set<String>)>{};
+  for (final TextElement(:text, :style) in elements) {
+    if (text.trim().isEmpty) continue;
+    final rtl = isRtlText(text) ?? false;
+    await context.fonts.ensureLoaded(style.fontId, text: text);
+    final (_, words) = alike.putIfAbsent((
+      style.fontId,
+      style.bold,
+      style.italic,
+      rtl,
+    ), () => (_Setter('', style, ui.Size.zero, rtl, context), {'H'}));
+    words.addAll(_Setter._words(text));
+  }
+  for (final (setter, words) in alike.values) {
+    await setter._measure(words);
+  }
 }
 
 /// How high the capitals of a font are, for font size 1.
@@ -223,11 +259,18 @@ Future<void> _paintText(
     return;
   }
 
-  final key = (base != null, _keyOf(text, style, space, context, rtl: rtl));
+  final words = _keyOf(text, style, space, context, rtl: rtl);
+  final key = (base != null, words);
   var done = _done.remove(key);
   if (done == null) {
-    final (block, dots) = await setter.set();
-    block.dispose();
+    final _Dots dots;
+    if (_set[words] case final known?) {
+      dots = known;
+    } else {
+      final (block, fresh) = await setter.set();
+      block.dispose();
+      dots = fresh;
+    }
     if (dots.bitmap.width == 0) return;
     done = (dots: dots, image: await dots.bitmap.toImage(ink: color));
     // Another label may have drawn the same words meanwhile.
@@ -368,13 +411,16 @@ class _Setter {
     color: color,
   );
 
-  Future<TextFit> fit() async {
+  /// With the dots, unless there is far too much text.
+  Future<(TextFit, _Dots?)> fit() async {
     final least = style.autoFit ? _smallest.toDouble() : style.size;
     await _measure({..._words(text), 'H'});
-    if (_farTooLong(least)) return TextFit(least, whole: false, lines: 2);
+    if (_farTooLong(least)) {
+      return (TextFit(least, whole: false, lines: 2), null);
+    }
     final (block, dots) = await set();
     block.dispose();
-    return TextFit(
+    final fit = TextFit(
       block._size,
       whole: holds(dots),
       broken: block.broken,
@@ -383,6 +429,7 @@ class _Setter {
       down: dots.top + dots.bitmap.height - dots.base,
       space: space.height,
     );
+    return (fit, dots);
   }
 
   Future<(_Block, _Dots)> set() async {
@@ -792,6 +839,10 @@ class _Block {
   void dispose() => _painter.dispose();
 }
 
+/// How many pictures of letters were made. They are what takes long.
+@visibleForTesting
+int picturesMade = 0;
+
 /// Ends [recorder] and returns how much of each dot is covered.
 Future<Uint8List> _alphaOf(
   ui.PictureRecorder recorder,
@@ -800,6 +851,7 @@ Future<Uint8List> _alphaOf(
 ) async {
   final picture = recorder.endRecording();
   await inSight();
+  picturesMade++;
   final image = await picture.toImage(width, height);
   picture.dispose();
   final data = Uint8List.sublistView((await image.toByteData())!);

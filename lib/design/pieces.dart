@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
@@ -28,6 +30,55 @@ class SectionTitle extends StatelessWidget {
         if (action != null)
           TextButton(onPressed: onAction, child: Text(action!)),
       ],
+    ),
+  );
+}
+
+/// Shows that labels are being worked out. Only two steps a second: a bar in
+/// motion takes turns with the labels, which made them ten times slower.
+class WaitBar extends StatefulWidget {
+  const WaitBar({super.key});
+
+  @override
+  State<WaitBar> createState() => _WaitBarState();
+}
+
+class _WaitBarState extends State<WaitBar> {
+  static const _places = 6;
+
+  late final Timer _steps = Timer.periodic(
+    const Duration(milliseconds: 500),
+    (_) => setState(() => _place = (_place + 1) % _places),
+  );
+  int _place = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _steps;
+  }
+
+  @override
+  void dispose() {
+    _steps.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ColoredBox(
+      color: context.colors.line,
+      child: SizedBox(
+        height: Gap.xs,
+        child: Align(
+          alignment: AlignmentDirectional(2 * _place / (_places - 1) - 1, 0),
+          child: FractionallySizedBox(
+            widthFactor: 1 / _places,
+            heightFactor: 1,
+            child: ColoredBox(color: context.colors.teal),
+          ),
+        ),
+      ),
     ),
   );
 }

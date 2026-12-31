@@ -398,17 +398,7 @@ class WorkBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: Gap.s),
-    child: SizedBox(
-      height: Gap.xs,
-      child: isOn
-          ? ExcludeSemantics(
-              child: LinearProgressIndicator(
-                color: context.colors.teal,
-                backgroundColor: context.colors.line,
-              ),
-            )
-          : null,
-    ),
+    child: SizedBox(height: Gap.xs, child: isOn ? const WaitBar() : null),
   );
 }
 

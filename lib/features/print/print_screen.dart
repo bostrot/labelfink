@@ -844,12 +844,7 @@ class _PreparingRow extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       SheetRow(icon: Icons.print_rounded, title: context.l10n.printPreparing),
-      ExcludeSemantics(
-        child: LinearProgressIndicator(
-          color: context.colors.teal,
-          backgroundColor: context.colors.line,
-        ),
-      ),
+      const WaitBar(),
     ],
   );
 }

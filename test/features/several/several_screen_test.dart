@@ -5,6 +5,7 @@ import 'package:labelfink/core/model/label_element.dart';
 import 'package:labelfink/core/model/label_series.dart';
 import 'package:labelfink/core/render/label_pages.dart';
 import 'package:labelfink/design/label_view.dart';
+import 'package:labelfink/design/pieces.dart';
 import 'package:labelfink/features/editor/label_canvas.dart';
 import 'package:labelfink/features/several/several_screen.dart';
 import 'package:labelfink/printer/fake_transport.dart';
@@ -93,11 +94,13 @@ void main() {
       renderer: slow.over,
     );
     await type(tester, app, 'Salt\nPepper');
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(WaitBar), findsOneWidget);
+    // Nothing is drawn between its steps: that would slow the labels down.
+    expect(tester.binding.hasScheduledFrame, isFalse);
     await type(tester, app, 'Rice\nBeans\nWorcestershire sauce');
     slow.go();
     await app.settle(tester, 20);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(WaitBar), findsNothing);
     List<String?> shown() => [
       for (final view in tester.widgetList<LabelView>(find.byType(LabelView)))
         view.semanticLabel,
@@ -106,11 +109,11 @@ void main() {
     // Not only the first time.
     slow.stop();
     await tap(tester, app, find.text('Automatic'), 5);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(WaitBar), findsOneWidget);
     expect(shown(), hasLength(3), reason: 'the ones before stay');
     slow.go();
     await app.settle(tester);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(WaitBar), findsNothing);
     await app.close(tester);
   });
 
