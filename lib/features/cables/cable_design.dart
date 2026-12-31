@@ -18,6 +18,7 @@ class CableDesign {
     this.fold = const CableFold(),
     this.media = LabelMedia.standard,
     this.mirrored = false,
+    this.size,
   });
 
   /// Reads a label made by [draw]. Null when it was changed in the editor:
@@ -26,7 +27,10 @@ class CableDesign {
   static CableDesign? of(LabelDocument label, {bool mirrored = false}) {
     final fold = label.cable;
     if (fold == null) return null;
+    // Several cables have a screen of their own.
+    if (label.series.others.isNotEmpty) return null;
     final texts = label.elements.whereType<TextElement>();
+    final style = texts.firstOrNull?.style;
     final motifs = label.elements.whereType<MotifElement>();
     for (final mirrored in [mirrored, !mirrored]) {
       final design = CableDesign(
@@ -35,8 +39,11 @@ class CableDesign {
         fold: fold,
         media: label.media,
         mirrored: mirrored,
+        size: style == null || style.autoFit ? null : style.size,
       );
-      final drawn = design.draw(label.id).copyWith(name: label.name);
+      final drawn = design
+          .draw(label.id)
+          .copyWith(name: label.name, series: label.series);
       if (labelContent(drawn) == labelContent(label)) return design;
     }
     return null;
@@ -57,6 +64,11 @@ class CableDesign {
 
   /// Reads from right to left: the picture comes first on the right.
   final bool mirrored;
+
+  /// Font size in dots; null for as large as fits.
+  final double? size;
+
+  static const _style = InkTextStyle(fontId: 'oswald', size: 88, bold: true);
 
   LabelDocument draw(String id) {
     final motif = this.motif;
@@ -114,10 +126,7 @@ class CableDesign {
           box: wide
               ? place(beside, 0, width - beside, height)
               : place(0, beside, width, height - beside),
-          style: InkTextStyle(
-            fontId: 'oswald',
-            size: 88,
-            bold: true,
+          style: (size == null ? _style : _style.fixedAt(size!)).copyWith(
             align: wide && motif != null ? InkAlign.start : InkAlign.center,
           ),
         ),
@@ -135,11 +144,13 @@ class CableDesign {
     String? Function()? motif,
     CableFold? fold,
     LabelMedia? media,
+    double? Function()? size,
   }) => CableDesign(
     text: text ?? this.text,
     motif: motif == null ? this.motif : motif(),
     fold: fold ?? this.fold,
     media: media ?? this.media,
     mirrored: mirrored,
+    size: size == null ? this.size : size(),
   );
 }

@@ -256,7 +256,7 @@ void main() {
     );
     expect(find.text('Print 2 labels'), findsOneWidget);
     await tap(tester, app, find.byTooltip('More copies'));
-    await tap(tester, app, find.byType(Switch));
+    await tap(tester, app, find.byType(Switch).first);
     await tester.tap(find.text('Print 4 labels'));
     await app.settle(tester, 120);
     expect(app.printer.prints, hasLength(4));
@@ -290,7 +290,7 @@ void main() {
     expect(pictures(), ['Port 1', 'Panel 13']);
     await tap(tester, app, find.byTooltip('More copies'));
     expect(pictures(), ['Port 1', 'Panel 13']);
-    await tap(tester, app, find.byType(Switch));
+    await tap(tester, app, find.byType(Switch).first);
     // The first and the last cable of the job.
     expect(pictures(), ['Port 1', 'Panel 13', 'Port 2', 'Panel 14']);
     expect(

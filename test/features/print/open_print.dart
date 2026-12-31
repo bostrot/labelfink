@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:labelfink/app/routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:labelfink/core/model/label_document.dart';
+import 'package:labelfink/core/render/label_renderer.dart';
 import 'package:labelfink/printer/fake_transport.dart';
 import 'package:labelfink/printer/printer_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,7 @@ extension OpenPrint on Harness {
     ThemeMode theme = ThemeMode.light,
     DateTime Function()? now,
     RestStore? rests,
+    LabelRenderer Function(LabelRenderer real)? renderer,
   }) async {
     final app = await pump(
       tester,
@@ -33,6 +35,7 @@ extension OpenPrint on Harness {
       theme: theme,
       now: now,
       rests: rests,
+      renderer: renderer,
     );
     unawaited(
       tester

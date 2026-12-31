@@ -2,6 +2,8 @@
   "printTitle": "打印",
   "printAction": "打印",
   "printCount": "打印 {count} 张",
+  "printPreparing": "正在准备标签…",
+  "printCancel": "取消",
   "printRunning": "正在打印…",
   "printCopies": "份数",
   "printFewer": "减少份数",

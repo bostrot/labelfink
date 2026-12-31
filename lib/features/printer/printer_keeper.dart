@@ -8,6 +8,7 @@ import '../../printer/ios_device.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
 import '../../printer/screen_light.dart';
+import '../print/job_drawing.dart';
 
 /// Whether nobody can see the app.
 bool isAway(AppLifecycleState? state) => switch (state) {
@@ -22,7 +23,8 @@ bool isAway(AppLifecycleState? state) => switch (state) {
 ///
 /// iOS stops an app soon after it went out of sight. A label on its way is
 /// finished first, and no further one is begun when time runs out. So the
-/// screen stays on while a job runs: locking counts as out of sight.
+/// screen stays on from the tap on Print until the job is over: locking counts
+/// as out of sight.
 class PrinterKeeper extends ConsumerStatefulWidget {
   const PrinterKeeper({required this.child, super.key});
 
@@ -37,11 +39,13 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
   bool _away = false;
   Timer? _timeIsUp;
   bool _lit = false;
+  late final JobDrawing _drawing = ref.read(jobDrawingProvider);
 
   @override
   void initState() {
     super.initState();
     _life = AppLifecycleListener(onStateChange: _moved);
+    _drawing.awake.addListener(_light);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -66,6 +70,16 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
     if (mounted && ref.read(settingsProvider).printer == printer && !_away) {
       service.keep(printer);
     }
+  }
+
+  /// On from the tap on Print until the job is over.
+  void _light() {
+    final now =
+        ref.read(printerServiceProvider).state.value.printing ||
+        _drawing.awake.value > 0;
+    if (now == _lit) return;
+    _lit = now;
+    unawaited(ScreenLight.keepOn(on: now));
   }
 
   /// Not onShow: it stays silent when a job outlived the window on Android
@@ -96,6 +110,7 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
   @override
   void dispose() {
     _life.dispose();
+    _drawing.awake.removeListener(_light);
     _timeIsUp?.cancel();
     if (_lit) unawaited(ScreenLight.keepOn(on: false));
     super.dispose();
@@ -104,8 +119,7 @@ class _PrinterKeeperState extends ConsumerState<PrinterKeeper> {
   @override
   Widget build(BuildContext context) {
     ref.listen(printerProvider.select((state) => state.printing), (_, now) {
-      _lit = now;
-      unawaited(ScreenLight.keepOn(on: now));
+      _light();
       if (!now) _timeIsUp?.cancel();
     });
     // The roll is looked at once more after the job.

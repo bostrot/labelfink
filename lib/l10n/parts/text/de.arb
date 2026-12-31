@@ -1,10 +1,21 @@
 {
-  "textSpacing": "Größe und Abstand",
+  "textSpacing": "Abstand",
   "textFill": "So groß wie möglich",
   "textSize": "Buchstabenhöhe",
   "textLetters": "Abstand der Buchstaben",
   "textLines": "Abstand der Zeilen",
   "textMm": "{value} mm",
   "textLess": "{what}: weniger",
-  "textMore": "{what}: mehr"
+  "textMore": "{what}: mehr",
+  "textSizeTitle": "Textgröße",
+  "textAuto": "Automatisch",
+  "textSame": "Gleiche Größe auf allen Etiketten",
+  "textSameShort": "Überall gleich",
+  "textSameHint": "So groß, wie der längste Text es zulässt",
+  "textFixed": "Feste Größe",
+  "textTooLarge": "Der Text passt in dieser Größe nicht.",
+  "textTooLong": "Zu viel Text für dieses Etikett. Nimm weniger Wörter.",
+  "textMakeFit": "Passend machen",
+  "textSmaller": "Kleiner als die anderen, damit es passt",
+  "textTiny": "Die Buchstaben werden sehr klein. Nimm weniger Wörter."
 }

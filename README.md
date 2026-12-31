@@ -27,6 +27,8 @@
 
 - **Quick**: open, type, print. Three taps at most.
 - **What you see is what you get**: the preview shows the exact dots.
+- **Many labels in one go**: one line for each, with the same letter size on all
+  of them if you like.
 - **Design**: text, motifs, photos, QR codes and barcodes, frames, dates.
 - **More than 1,300 motifs and 40 fonts**, found in your language.
 - **67 templates** for the kitchen, cables, moving, the office, children, the

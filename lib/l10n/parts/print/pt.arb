@@ -2,6 +2,8 @@
   "printTitle": "Imprimir",
   "printAction": "Imprimir",
   "printCount": "{count, plural, one{Imprimir 1 etiqueta} other{Imprimir {count} etiquetas}}",
+  "printPreparing": "Preparando as etiquetas…",
+  "printCancel": "Cancelar",
   "printRunning": "Imprimindo…",
   "printCopies": "Cópias",
   "printFewer": "Menos cópias",

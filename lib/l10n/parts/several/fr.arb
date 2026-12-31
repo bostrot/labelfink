@@ -1,0 +1,10 @@
+{
+  "severalTitle": "Plusieurs étiquettes",
+  "severalWords": "Une ligne par étiquette",
+  "severalWhich": "Quel texte change ?",
+  "severalCount": "{count, plural, one{{count} étiquette} other{{count} étiquettes}}",
+  "severalNotFit": "{count, plural, one{Le texte ne tient pas sur {count} étiquette} other{Le texte ne tient pas sur {count} étiquettes}}",
+  "severalMore": "{names} et {count} de plus",
+  "severalMakeFit": "Ajuster",
+  "severalMost": "{count} étiquettes au maximum à la fois"
+}

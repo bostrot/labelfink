@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_element.dart';
 import '../../core/model/label_media.dart';
+import '../../core/render/label_pages.dart';
 import '../../core/render/mono_bitmap.dart';
 import '../../core/storage/label_store.dart';
 import '../../l10n/l10n.dart';
@@ -18,8 +19,12 @@ import 'numbering.dart';
 /// Renders and prints [label], then remembers it among the recent ones.
 /// Returns how many labels came out; throws [PrintException].
 ///
-/// With [firstNumber] the copies count up from there, see
-/// [JobNumbering]. Of a label for both ends of a cable each copy is a pair.
+/// With [firstNumber] the copies count up from there, see [JobNumbering]. Of a
+/// label for both ends of a cable each copy is a pair, of a list all of it.
+///
+/// Until [onReady] nothing is sent, and [cancel] ends it with
+/// [PrintCancelled]. Somebody who knows the [pages] already need not have them
+/// worked out again.
 Future<int> printLabel(
   WidgetRef ref,
   LabelDocument label, {
@@ -27,6 +32,35 @@ Future<int> printLabel(
   int? density,
   int? firstNumber,
   bool anyRoll = false,
+  Future<List<LabelPage>> Function()? pages,
+  Future<void>? cancel,
+  VoidCallback? onReady,
+}) => ref
+    .read(jobDrawingProvider)
+    .keepAwake(
+      () => _printLabel(
+        ref,
+        label,
+        copies: copies,
+        density: density,
+        firstNumber: firstNumber,
+        anyRoll: anyRoll,
+        pages: pages,
+        cancel: cancel,
+        onReady: onReady,
+      ),
+    );
+
+Future<int> _printLabel(
+  WidgetRef ref,
+  LabelDocument label, {
+  required int copies,
+  required int? density,
+  required int? firstNumber,
+  required bool anyRoll,
+  required Future<List<LabelPage>> Function()? pages,
+  required Future<void>? cancel,
+  required VoidCallback? onReady,
 }) async {
   _needRoom(label);
   // Read first: the screen may be gone by the time the label is out.
@@ -34,50 +68,76 @@ Future<int> printLabel(
   final store = ref.read(labelStoreProvider);
   final renderer = ref.read(rendererProvider);
   final dark = density ?? ref.read(settingsProvider).density;
-  final ends = label.ends;
-  final numbers = firstNumber == null ? null : JobNumbering.of(label);
   final drawing = ref.read(jobDrawingProvider);
-  final PrintJob job;
-  if (numbers == null && ends.length == 1) {
-    job = PrintJob(
-      bitmap: await drawing.run((look) async {
-        final page = await renderer.render(label);
-        look();
-        return page;
-      }),
-      media: label.media,
-      copies: copies,
-      density: dark,
-      anyRoll: anyRoll,
-      label: label,
-    );
-  } else {
-    final all = [
-      for (var i = 0; i < copies; i++)
-        for (final (page, name)
-            in numbers?.copy(firstNumber!, i) ??
-                [for (final end in ends) (end, null)])
-          (page, name ?? _words(page)),
-    ];
-    // All of them before the first one prints: nothing can fail half-way.
-    final pages = await drawing.run((look) async {
-      final pages = <MonoBitmap>[];
-      for (final (page, _) in all) {
-        pages.add(await renderer.render(page));
-        look();
-      }
-      return pages;
-    });
-    job = PrintJob.series(
-      pages,
-      media: label.media,
-      density: dark,
-      anyRoll: anyRoll,
-      label: label,
-      names: _tellApart([for (final (_, name) in all) name]),
-    );
-  }
+  final counts = firstNumber != null && numbersOf(label) != null;
+  final parts = jobParts(label, copies: copies, firstNumber: firstNumber);
+  // All of them before the first one prints: nothing can fail half-way.
+  final drawn = await drawing.run((look) async {
+    final settled =
+        await pages?.call() ??
+        await settle(
+          renderer,
+          label,
+          pages: [for (final (page, _) in parts) page],
+          look: look,
+        );
+    look();
+    final drawn = <MonoBitmap>[];
+    for (final page in settled) {
+      drawn.add(await renderer.render(page.label));
+      look();
+    }
+    return drawn;
+  }, cancel: cancel);
+  onReady?.call();
+  final rounds = counts ? 1 : copies;
+  final job = drawn.length == 1 && !counts
+      ? PrintJob(
+          bitmap: drawn.single,
+          media: label.media,
+          copies: copies,
+          density: dark,
+          anyRoll: anyRoll,
+          label: label,
+        )
+      : PrintJob.series(
+          [for (var i = 0; i < rounds; i++) ...drawn],
+          media: label.media,
+          density: dark,
+          anyRoll: anyRoll,
+          label: label,
+          names: _tellApart([
+            for (var i = 0; i < rounds; i++)
+              for (final (_, name) in parts) name,
+          ]),
+        );
   return _send(service, store, job, label);
+}
+
+/// How the copies of [label] can count up, if they can. A list has its own
+/// words.
+JobNumbering? numbersOf(LabelDocument label) =>
+    label.series.others.isEmpty ? JobNumbering.of(label) : null;
+
+/// The labels that differ, with a name for each: the numbered ones, or else
+/// what one copy of [label] gives.
+List<(LabelDocument, String)> jobParts(
+  LabelDocument label, {
+  int copies = 1,
+  int? firstNumber,
+}) {
+  final numbers = firstNumber == null ? null : numbersOf(label);
+  if (numbers == null) {
+    return [
+      for (final page in label.pages)
+        (page, label.series.others.isEmpty ? _words(page) : page.words),
+    ];
+  }
+  return [
+    for (var i = 0; i < copies; i++)
+      for (final (page, name) in numbers.copy(firstNumber!, i))
+        (page, name ?? _words(page)),
+  ];
 }
 
 /// The first text of [label] on one line: what differs between two ends.

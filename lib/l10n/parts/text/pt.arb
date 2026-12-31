@@ -1,10 +1,21 @@
 {
-  "textSpacing": "Tamanho e espaço",
+  "textSpacing": "Espaço",
   "textFill": "O maior possível",
   "textSize": "Altura das letras",
   "textLetters": "Espaço entre letras",
   "textLines": "Espaço entre linhas",
   "textMm": "{value} mm",
   "textLess": "{what}: menos",
-  "textMore": "{what}: mais"
+  "textMore": "{what}: mais",
+  "textSizeTitle": "Tamanho do texto",
+  "textAuto": "Automático",
+  "textSame": "Mesmo tamanho em todas as etiquetas",
+  "textSameShort": "Igual em todas",
+  "textSameHint": "O maior que o texto mais longo permite",
+  "textFixed": "Tamanho fixo",
+  "textTooLarge": "O texto não cabe neste tamanho.",
+  "textTooLong": "Texto demais para esta etiqueta. Use menos palavras.",
+  "textMakeFit": "Ajustar",
+  "textSmaller": "Menor que as outras para caber",
+  "textTiny": "As letras ficam muito pequenas. Use menos palavras."
 }

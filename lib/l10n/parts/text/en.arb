@@ -1,11 +1,11 @@
 {
-  "textSpacing": "Size and spacing",
+  "textSpacing": "Spacing",
   "@textSpacing": {
-    "description": "Button: opens size and spacing"
+    "description": "Button and heading: space between letters and lines"
   },
   "textFill": "As large as fits",
   "@textFill": {
-    "description": "Switch: letters as large as the box allows"
+    "description": "Explains the automatic text size"
   },
   "textSize": "Letter height",
   "@textSize": {
@@ -45,5 +45,49 @@
         "type": "String"
       }
     }
+  },
+  "textSizeTitle": "Text size",
+  "@textSizeTitle": {
+    "description": "Heading and name for screen readers: how large the words on the label are"
+  },
+  "textAuto": "Automatic",
+  "@textAuto": {
+    "description": "Choice of text size: each label on its own, as large as fits"
+  },
+  "textSame": "Same size on all labels",
+  "@textSame": {
+    "description": "Choice of text size, one tap: every label of a list gets letters of the same size"
+  },
+  "textSameShort": "Same on all",
+  "@textSameShort": {
+    "description": "The same choice on a small key"
+  },
+  "textSameHint": "As large as the longest text allows",
+  "@textSameHint": {
+    "description": "Explains the choice: the longest text sets the size"
+  },
+  "textFixed": "Fixed size",
+  "@textFixed": {
+    "description": "Choice of text size: a height in millimetres"
+  },
+  "textTooLarge": "The text does not fit at this size.",
+  "@textTooLarge": {
+    "description": "Warning: at the fixed size the words do not fit"
+  },
+  "textTooLong": "Too much text for this label. Use fewer words.",
+  "@textTooLong": {
+    "description": "Warning: even the smallest letters do not fit"
+  },
+  "textMakeFit": "Make it fit",
+  "@textMakeFit": {
+    "description": "Button next to the warning: smaller letters on this label"
+  },
+  "textSmaller": "Smaller than the others, so that it fits",
+  "@textSmaller": {
+    "description": "Below a label whose letters were made smaller than on the others"
+  },
+  "textTiny": "The letters get very small. Use fewer words.",
+  "@textTiny": {
+    "description": "Note: the words fit, but only in letters that are hard to read"
   }
 }

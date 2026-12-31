@@ -468,6 +468,11 @@ class _Row extends StatelessWidget {
                       ),
                       if (title.isNotEmpty)
                         Text(size, style: context.text.bodySmall),
+                      if (label.series.others.isNotEmpty)
+                        Text(
+                          l10n.severalCount(label.count),
+                          style: context.text.bodySmall,
+                        ),
                       if (label.pinned)
                         Icon(
                           Icons.star_rounded,

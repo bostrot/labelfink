@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/core/render/in_sight.dart';
@@ -5,9 +7,12 @@ import 'package:labelfink/features/print/job_drawing.dart';
 import 'package:labelfink/printer/printer_service.dart';
 
 const _android = TargetPlatformVariant({TargetPlatform.android});
-const _ios = TargetPlatformVariant({TargetPlatform.iOS});
+const _both = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
 
-/// How long a job waits for an app that was left.
+/// What becomes of a job when somebody leaves before it is ready.
 void main() {
   var now = DateTime(2026);
   setUp(() => now = DateTime(2026));
@@ -54,7 +59,6 @@ void main() {
     now = now.add(time);
     become(tester, back);
     await tester.pump(const Duration(seconds: 2));
-    expect(drawing.isRunning, isFalse);
     if (end case PrintException(:final failure)) {
       expect(failure, PrintFailure.left);
       return false;
@@ -63,37 +67,19 @@ void main() {
   }
 
   for (final leftBefore in [false, true]) {
-    testWidgets(
-      'a minute at most, left before: $leftBefore',
-      variant: _android,
-      (tester) async {
-        Future<bool> after(Duration time) =>
-            draw(tester, time, leftBefore: leftBefore);
-        expect(await after(const Duration(seconds: 59)), isTrue);
-        expect(await after(const Duration(seconds: 60)), isFalse);
-        expect(await after(const Duration(hours: 5)), isFalse);
-      },
-    );
+    testWidgets('a minute at most, left before: $leftBefore', variant: _both, (
+      tester,
+    ) async {
+      Future<bool> after(Duration time) =>
+          draw(tester, time, leftBefore: leftBefore);
+      expect(await after(const Duration(seconds: 10)), isTrue);
+      expect(await after(const Duration(seconds: 59)), isTrue);
+      expect(await after(const Duration(seconds: 60)), isFalse);
+      expect(await after(const Duration(hours: 5)), isFalse);
+    });
   }
 
-  testWidgets('a split screen counts too', variant: _android, (tester) async {
-    for (final leftBefore in [false, true]) {
-      Future<bool> after(Duration time) => draw(
-        tester,
-        time,
-        leftBefore: leftBefore,
-        // In sight, but somebody uses the other half.
-        away: [AppLifecycleState.inactive],
-        back: [AppLifecycleState.resumed],
-      );
-      expect(await after(const Duration(seconds: 59)), isTrue);
-      expect(await after(const Duration(hours: 3)), isFalse);
-    }
-  });
-
-  testWidgets('counts from the first step out', variant: _android, (
-    tester,
-  ) async {
+  testWidgets('counts from the first step out', variant: _both, (tester) async {
     become(tester, [AppLifecycleState.resumed]);
     final drawing = JobDrawing(now: () => now);
     Object? end;
@@ -113,10 +99,77 @@ void main() {
     expect(end, isA<PrintException>());
   });
 
-  testWidgets('an iPhone does as before', variant: _ios, (tester) async {
-    expect(
-      await draw(tester, const Duration(hours: 5), leftBefore: true),
-      isTrue,
-    );
+  testWidgets('does not begin while the app is away', variant: _both, (
+    tester,
+  ) async {
+    become(tester, [AppLifecycleState.resumed]);
+    final drawing = JobDrawing(now: () => now);
+    var begun = false;
+    drawing
+        .run((_) => Future<void>.delayed(const Duration(seconds: 1)))
+        .then((_) => begun = true)
+        .ignore();
+    become(tester, gone);
+    await tester.pump(const Duration(seconds: 30));
+    expect((begun, drawing.isRunning), (false, true));
+    become(tester, returned);
+    await tester.pump();
+    expect((begun, drawing.isRunning), (true, false));
+  });
+
+  testWidgets('a split screen waits for a minute', variant: _android, (
+    tester,
+  ) async {
+    for (final leftBefore in [false, true]) {
+      Future<bool> after(Duration time) => draw(
+        tester,
+        time,
+        leftBefore: leftBefore,
+        // In sight, but somebody uses the other half.
+        away: [AppLifecycleState.inactive],
+        back: [AppLifecycleState.resumed],
+      );
+      expect(await after(const Duration(seconds: 59)), isTrue);
+      expect(await after(const Duration(hours: 3)), isFalse);
+    }
+  });
+
+  testWidgets('ends by itself after a minute, and at once with Cancel', (
+    tester,
+  ) async {
+    become(tester, [AppLifecycleState.resumed]);
+    final drawing = JobDrawing(now: () => now);
+    for (final leaves in [true, false]) {
+      final cancel = Completer<void>();
+      Object? end;
+      var steps = 0;
+      drawing
+          .run((look) async {
+            while (true) {
+              await Future<void>.delayed(const Duration(seconds: 1));
+              look();
+              steps++;
+            }
+          }, cancel: cancel.future)
+          .then<Object?>((_) => null, onError: (Object error) => end = error)
+          .ignore();
+      await tester.pump(const Duration(seconds: 1));
+      expect((end, steps), (null, 1));
+      if (leaves) {
+        become(tester, gone);
+        await tester.pump(const Duration(seconds: 59));
+        expect((end, drawing.wasLeft), (null, false));
+        await tester.pump(const Duration(seconds: 1));
+      } else {
+        cancel.complete();
+        await tester.pump();
+      }
+      expect(end, leaves ? isA<PrintException>() : isA<PrintCancelled>());
+      expect((drawing.wasLeft, drawing.isRunning), (leaves, false));
+      if (leaves) become(tester, returned);
+      final before = steps;
+      await tester.pump(const Duration(seconds: 5));
+      expect(steps, before);
+    }
   });
 }

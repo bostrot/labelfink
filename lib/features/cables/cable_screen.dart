@@ -10,6 +10,7 @@ import '../../core/catalog/motif.dart';
 import '../../core/model/cable_fold.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_element.dart';
+import '../../core/render/label_pages.dart';
 import '../../core/storage/label_check.dart';
 import '../../core/storage/label_store.dart';
 import '../../design/colors.dart';
@@ -20,6 +21,7 @@ import '../../design/reading_width.dart';
 import '../../l10n/l10n.dart';
 import '../editor/media_picker.dart';
 import '../editor/tools/motif/motif_tool.dart';
+import '../editor/tools/text/text_size.dart';
 import '../motifs/motif_browser.dart';
 import 'cable_design.dart';
 import 'cable_drawing.dart';
@@ -36,7 +38,7 @@ class CableScreen extends ConsumerStatefulWidget {
 }
 
 /// What is wrong with the label, if anything.
-enum _Trouble { none, noRoom, small, short }
+enum _Trouble { none, noRoom, tooLarge, small, short }
 
 class _CableScreenState extends ConsumerState<CableScreen> {
   late CableDesign _design =
@@ -112,7 +114,7 @@ class _CableScreenState extends ConsumerState<CableScreen> {
     // Both or none: what is printed is what the screen says.
     final label = design
         .draw(widget.label.id)
-        .copyWith(name: widget.label.name);
+        .copyWith(name: widget.label.name, series: _label.series);
     setState(() {
       _design = design;
       _label = label;
@@ -133,8 +135,15 @@ class _CableScreenState extends ConsumerState<CableScreen> {
       for (final end in _label.ends) {
         final text = end.elements.whereType<TextElement>().firstOrNull;
         if (text == null || text.text.trim().isEmpty) continue;
-        final size = await renderer.letterSize(text);
-        if (size < CableDesign.leastLetters) trouble = _Trouble.small;
+        final fit = (await renderer.fit(text, onCable: true))!;
+        // Somebody who chose small letters knows.
+        if (design.size == null && fit.size < CableDesign.leastLetters) {
+          trouble = _Trouble.small;
+        }
+      }
+      if (trouble != _Trouble.small &&
+          (await settle(renderer, _label)).any((page) => !page.fits)) {
+        trouble = _Trouble.tooLarge;
       }
       if (trouble == _Trouble.none && !design.fold.reachesRound(media)) {
         trouble = _Trouble.short;
@@ -144,6 +153,30 @@ class _CableScreenState extends ConsumerState<CableScreen> {
     setState(() => _trouble = trouble);
   }
 
+  /// Another size for the words.
+  void _resize(LabelDocument label) {
+    setState(() {
+      _label = label;
+      _design = CableDesign.of(label, mirrored: _design.mirrored) ?? _design;
+    });
+    unawaited(_check());
+  }
+
+  Future<void> _fit() async {
+    final label = _label;
+    final renderer = ref.read(rendererProvider);
+    final pages = await settle(renderer, label);
+    final next = await madeToFit(renderer, label, pages);
+    if (mounted && identical(label, _label)) _resize(next);
+  }
+
+  /// The same design for more cables.
+  void _several() {
+    FocusScope.of(context).unfocus();
+    _save();
+    context.pushReplacement(Routes.several, extra: _label);
+  }
+
   Future<void> _otherMotif() async {
     final motif = await MotifTool.pick(context);
     if (motif != null && mounted) {
@@ -151,10 +184,19 @@ class _CableScreenState extends ConsumerState<CableScreen> {
     }
   }
 
-  void _print() {
+  Future<void> _print() async {
     FocusScope.of(context).unfocus();
     _save();
-    context.push(Routes.print, extra: _label);
+    final before = _label;
+    await context.push(Routes.print, extra: before);
+    // The size of the words can be changed there too.
+    final now = _store.labels.value
+        .where((other) => other.id == before.id)
+        .firstOrNull;
+    if (!mounted || now == null || !identical(before, _label)) return;
+    if (labelContent(now) == labelContent(before)) return;
+    _saved = now;
+    _resize(now);
   }
 
   void _toEditor() {
@@ -184,6 +226,11 @@ class _CableScreenState extends ConsumerState<CableScreen> {
       appBar: AppBar(
         title: Text(l10n.cablesTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.severalTitle,
+            onPressed: empty ? null : _several,
+            icon: const Icon(Icons.format_list_bulleted_rounded),
+          ),
           IconButton(
             tooltip: l10n.homeDesign,
             onPressed: empty ? null : _toEditor,
@@ -255,6 +302,15 @@ class _CableScreenState extends ConsumerState<CableScreen> {
                 ),
                 const SizedBox(height: Gap.m),
                 _motifs(context),
+                SectionTitle(l10n.textSizeTitle),
+                Padding(
+                  padding: side,
+                  child: TextSizePicker(
+                    label: _label,
+                    elementId: 'text',
+                    onChanged: _resize,
+                  ),
+                ),
                 if (!tail) ...[
                   SectionTitle(l10n.cablesThickness),
                   _thickness(context),
@@ -328,6 +384,12 @@ class _CableScreenState extends ConsumerState<CableScreen> {
 
   Widget _warning(BuildContext context) {
     final l10n = context.l10n;
+    if (_trouble == _Trouble.tooLarge) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(Gap.screen, Gap.m, Gap.screen, 0),
+        child: TooLargeNote(canFit: _design.size != null, onFit: _fit),
+      );
+    }
     final flag = _fold.styleOn(_design.media) == CableStyle.flag;
     final (text, serious) = switch (_trouble) {
       _Trouble.noRoom => (

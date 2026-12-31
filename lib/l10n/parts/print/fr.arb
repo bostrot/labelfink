@@ -2,6 +2,8 @@
   "printTitle": "Imprimer",
   "printAction": "Imprimer",
   "printCount": "{count, plural, one{Imprimer {count} étiquette} other{Imprimer {count} étiquettes}}",
+  "printPreparing": "Préparation des étiquettes…",
+  "printCancel": "Annuler",
   "printRunning": "Impression…",
   "printCopies": "Copies",
   "printFewer": "Moins de copies",

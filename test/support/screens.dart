@@ -28,6 +28,7 @@ void testScreens(List<String> languages) {
         Routes.print,
         Routes.editor,
         Routes.cable,
+        Routes.several,
         Routes.licenses,
       ]) {
         final app = await harness.pump(

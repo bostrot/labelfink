@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../fonts/font_picker.dart';
 import '../editor_controller.dart';
 import 'text/spacing_sheet.dart';
+import 'text/text_size.dart';
 import 'tool_sheet.dart';
 
 /// Font, weight, size, spacing and alignment; shared by text and dates.
@@ -35,6 +36,8 @@ class StyleBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final font = ref.watch(fontCatalogProvider)[style.fontId];
+    final renderer = ref.watch(rendererProvider);
+    final label = controller.label;
     // Many fonts have one weight only.
     final canBeBold = font?.hasBold ?? true;
     return SingleChildScrollView(
@@ -59,8 +62,35 @@ class StyleBar extends ConsumerWidget {
                   onPick: (id) => context.pop(id),
                 ),
               );
-              if (id != null) onChanged(style.copyWith(fontId: id));
+              if (id == null) return;
+              final next = style.copyWith(fontId: id);
+              if (style.autoFit) return onChanged(next);
+              // As high in millimetres as before.
+              final (old, now) = await (
+                renderer.capital(style),
+                renderer.capital(next),
+              ).wait;
+              if (context.mounted) {
+                onChanged(next.fixedAt(style.size * old / now));
+              }
             },
+          ),
+          TextSizeKey(
+            style: style,
+            same: label.count > 1 && label.series.sameSize,
+            onTap: () => showToolSheet(
+              context,
+              controller,
+              title: l10n.textSizeTitle,
+              builder: (_) => ListenableBuilder(
+                listenable: controller,
+                builder: (_, _) => TextSizePicker(
+                  label: controller.label,
+                  elementId: controller.selectedId ?? '',
+                  onChanged: controller.change,
+                ),
+              ),
+            ),
           ),
           _icon(
             Icons.format_bold_rounded,
@@ -77,7 +107,7 @@ class StyleBar extends ConsumerWidget {
             () => onChanged(style.copyWith(invert: !style.invert)),
           ),
           _icon(
-            Icons.format_size_rounded,
+            Icons.format_line_spacing_rounded,
             l10n.textSpacing,
             false,
             () => showToolSheet(

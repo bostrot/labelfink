@@ -1,0 +1,10 @@
+{
+  "severalTitle": "عدة ملصقات",
+  "severalWords": "سطر لكل ملصق",
+  "severalWhich": "أي نص يتغيّر؟",
+  "severalCount": "{count, plural, zero{لا ملصقات} one{ملصق واحد} two{ملصقان} few{{count} ملصقات} many{{count} ملصقًا} other{{count} ملصق}}",
+  "severalNotFit": "{count, plural, zero{النص يتسع على كل الملصقات} one{النص لا يتسع على ملصق واحد} two{النص لا يتسع على ملصقين} few{النص لا يتسع على {count} ملصقات} many{النص لا يتسع على {count} ملصقًا} other{النص لا يتسع على {count} ملصق}}",
+  "severalMore": "{names} و{count} غيرها",
+  "severalMakeFit": "اضبط الحجم",
+  "severalMost": "{count} ملصق على الأكثر في المرة الواحدة"
+}

@@ -71,14 +71,28 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: Gap.m),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.screen),
-              child: KeyButton(
-                expand: true,
-                icon: Icons.cable_rounded,
-                label: l10n.homeCable,
-                onPressed: () => open(newCableLabel(l10n, currentMedia(ref))),
-              ),
+            _Side(
+              children: [
+                KeyButton(
+                  expand: true,
+                  icon: Icons.cable_rounded,
+                  label: l10n.homeCable,
+                  onPressed: () => open(newCableLabel(l10n, currentMedia(ref))),
+                ),
+                KeyButton(
+                  expand: true,
+                  icon: Icons.format_list_bulleted_rounded,
+                  label: l10n.severalTitle,
+                  onPressed: () => context.push(
+                    Routes.several,
+                    extra: LabelDocument.text(
+                      newLabelId(),
+                      '',
+                      media: currentMedia(ref),
+                    ),
+                  ),
+                ),
+              ],
             ),
             if (recent.isNotEmpty) ...[
               SectionTitle(
@@ -287,6 +301,28 @@ class _Keys extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Two keys of the same size side by side, or one below the other in large
+/// letters.
+class _Side extends StatelessWidget {
+  const _Side({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Gap.screen),
+    child: MediaQuery.textScalerOf(context).scale(10) > 13
+        ? Column(spacing: Gap.s, children: children)
+        : IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Gap.m,
+              children: [for (final child in children) Expanded(child: child)],
+            ),
+          ),
+  );
 }
 
 /// The slit the label comes out of.

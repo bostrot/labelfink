@@ -267,6 +267,26 @@ void main() {
       });
     }
 
+    testWidgets('says when it is too late', variant: _android, (tester) async {
+      final app = await startAndLeave(tester);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump(const Duration(seconds: 2));
+      expect(told('end', 'title'), ['Not printed yet', 'Not printed']);
+      now = now.add(const Duration(minutes: 2));
+      comeBack(tester);
+      expect(told('clear'), hasLength(1));
+      await app.until(tester, find.text('Not printed'));
+      await app.settle(tester, 80);
+      expect(app.printer.prints, isEmpty);
+      // It is said once.
+      calls.clear();
+      leave(tester);
+      await app.settle(tester, 30);
+      expect(told('end'), isEmpty);
+      comeBack(tester);
+      await app.close(tester);
+    });
+
     testWidgets('numbered labels do not come later', variant: _android, (
       tester,
     ) async {

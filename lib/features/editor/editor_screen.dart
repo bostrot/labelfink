@@ -8,6 +8,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/routes.dart';
 import '../../core/model/label_document.dart';
+import '../../core/model/label_element.dart';
+import '../../core/render/label_pages.dart';
+import '../../core/storage/label_check.dart';
 import '../../core/storage/label_store.dart';
 import '../../design/colors.dart';
 import '../../design/keys.dart';
@@ -19,6 +22,7 @@ import 'label_canvas.dart';
 import 'media_picker.dart';
 import 'tools/editor_tool.dart';
 import 'tools/image/image_tool.dart';
+import 'tools/text/text_size.dart';
 
 class EditorScreen extends ConsumerStatefulWidget {
   const EditorScreen({required this.label, this.picture, super.key});
@@ -120,7 +124,33 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Future<void> _print() async {
     FocusManager.instance.primaryFocus?.unfocus();
     await _save();
-    if (mounted) await context.push(Routes.print, extra: _controller.label);
+    if (!mounted) return;
+    final before = _controller.label;
+    await context.push(Routes.print, extra: before);
+    // The size of the words can be changed there too.
+    final now = _store.labels.value
+        .where((other) => other.id == before.id)
+        .firstOrNull;
+    if (!mounted || now == null || !identical(before, _controller.label)) {
+      return;
+    }
+    if (labelContent(now) == labelContent(before)) return;
+    _controller.change(now);
+  }
+
+  /// The same design with other words.
+  Future<void> _several() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _save();
+    if (!mounted) return;
+    final label = _controller.label;
+    final series = label.series;
+    context.pushReplacement(
+      Routes.several,
+      extra: series.others.isEmpty
+          ? label.copyWith(series: series.copyWith(on: _controller.selectedId))
+          : label,
+    );
   }
 
   @override
@@ -228,7 +258,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!typing) _Warning(controller: _controller),
+        _Warning(controller: _controller, typing: typing),
         if (selected == null)
           Flexible(
             flex: beside ? 1 : 0,
@@ -250,6 +280,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               controller: _controller,
               arranging: _arranging,
               onArrange: () => setState(() => _arranging = !_arranging),
+              onSeveral: _several,
             ),
           if (!typing || !beside) const SizedBox(height: Gap.m),
           Flexible(
@@ -301,16 +332,77 @@ class _Settled extends ChangeNotifier {
 }
 
 /// Says when something will not come out whole.
-class _Warning extends StatelessWidget {
-  const _Warning({required this.controller});
+class _Warning extends ConsumerStatefulWidget {
+  const _Warning({required this.controller, required this.typing});
 
   final EditorController controller;
 
+  /// Then only what typing can change.
+  final bool typing;
+
+  @override
+  ConsumerState<_Warning> createState() => _WarningState();
+}
+
+class _WarningState extends ConsumerState<_Warning> {
+  LabelDocument? _checked;
+
+  /// Set while some words do not fit into their box.
+  LabelPage? _tooLarge;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_check());
+  }
+
+  @override
+  void didUpdateWidget(_Warning old) {
+    super.didUpdateWidget(old);
+    unawaited(_check());
+  }
+
+  Future<void> _check() async {
+    final label = widget.controller.label;
+    if (identical(label, _checked)) return;
+    _checked = label;
+    final LabelPage page;
+    try {
+      page = (await settle(
+        ref.read(rendererProvider),
+        label,
+        look: () {
+          if (!mounted || !identical(label, _checked)) throw const OldWork();
+        },
+      )).first;
+    } on OldWork {
+      return;
+    }
+    if (!mounted || !identical(label, _checked)) return;
+    final next = page.fits ? null : page;
+    if (next != _tooLarge) setState(() => _tooLarge = next);
+  }
+
+  Future<void> _fit(LabelPage page) async {
+    final controller = widget.controller;
+    final label = controller.label;
+    final next = await madeToFit(ref.read(rendererProvider), label, [page]);
+    if (mounted && identical(label, controller.label)) controller.change(next);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
     final l10n = context.l10n;
     final colors = context.colors;
     final outside = controller.firstOutside;
+    if (_tooLarge case final page? when outside == null || widget.typing) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Gap.screen),
+        child: TooLargeNote(canFit: page.canFit, onFit: () => _fit(page)),
+      );
+    }
+    if (widget.typing) return const SizedBox.shrink();
     final selected = controller.selected;
     final near =
         outside == null &&
@@ -397,11 +489,13 @@ class _ElementBar extends StatelessWidget {
     required this.controller,
     required this.arranging,
     required this.onArrange,
+    required this.onSeveral,
   });
 
   final EditorController controller;
   final bool arranging;
   final VoidCallback onArrange;
+  final VoidCallback onSeveral;
 
   @override
   Widget build(BuildContext context) {
@@ -419,6 +513,15 @@ class _ElementBar extends StatelessWidget {
             onTap: onArrange,
           ),
           const SizedBox(width: Gap.s),
+          if (controller.selected is TextElement) ...[
+            ChoiceKey(
+              icon: Icons.format_list_bulleted_rounded,
+              label: l10n.severalTitle,
+              selected: controller.label.series.others.isNotEmpty,
+              onTap: onSeveral,
+            ),
+            const SizedBox(width: Gap.s),
+          ],
           for (final (icon, name, action) in [
             (
               Icons.copy_rounded,

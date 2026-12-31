@@ -1,0 +1,10 @@
+{
+  "severalTitle": "多张标签",
+  "severalWords": "每行一张标签",
+  "severalWhich": "哪段文字会变？",
+  "severalCount": "{count, plural, other{{count} 张标签}}",
+  "severalNotFit": "{count, plural, other{{count} 张标签放不下文字}}",
+  "severalMore": "{names} 等，另有 {count} 张",
+  "severalMakeFit": "调整到合适",
+  "severalMost": "一次最多 {count} 张标签"
+}

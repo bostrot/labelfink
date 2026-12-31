@@ -1,0 +1,10 @@
+{
+  "severalTitle": "Varias etiquetas",
+  "severalWords": "Una línea por etiqueta",
+  "severalWhich": "¿Qué texto cambia?",
+  "severalCount": "{count, plural, one{1 etiqueta} other{{count} etiquetas}}",
+  "severalNotFit": "{count, plural, one{El texto no cabe en 1 etiqueta} other{El texto no cabe en {count} etiquetas}}",
+  "severalMore": "{names} y {count} más",
+  "severalMakeFit": "Ajustar",
+  "severalMost": "Como máximo {count} etiquetas a la vez"
+}

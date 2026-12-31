@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/model/label_document.dart';
 import '../../core/model/label_element.dart';
 import '../../core/model/label_media.dart';
+import '../../core/model/label_series.dart';
 import '../cables/cable_design.dart';
 import 'geometry.dart';
 
@@ -149,13 +150,17 @@ class EditorController extends ChangeNotifier {
 
   /// Replaces the element with the same id. Between [beginGesture] and
   /// [endGesture] all updates become one step to undo.
-  void update(LabelElement element) {
-    final next = _label.copyWith(
+  void update(LabelElement element) => change(
+    _label.copyWith(
       elements: [
         for (final other in _label.elements)
           if (other.id == element.id) element else other,
       ],
-    );
+    ),
+  );
+
+  /// Replaces the label by one with the same elements, only different.
+  void change(LabelDocument next) {
     if (_before == null) {
       _step(next);
     } else {
@@ -171,6 +176,14 @@ class EditorController extends ChangeNotifier {
         for (final element in _label.elements)
           if (element.id != id) element,
       ],
+      // The words for more labels go on with the text that is left.
+      series: id == _label.series.on
+          ? LabelSeries(
+              others: _label.series.others,
+              sameSize: _label.series.sameSize,
+              smaller: _label.series.smaller,
+            )
+          : null,
     ),
     select: () => _selectedId == id ? null : _selectedId,
   );

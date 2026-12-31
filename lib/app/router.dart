@@ -18,6 +18,7 @@ import '../features/printer/printer_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/settings/licenses_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/several/several_screen.dart';
 import '../features/start/start_screen.dart';
 import '../features/templates/starter_templates.dart';
 import '../features/templates/templates_screen.dart';
@@ -72,6 +73,11 @@ GoRouter createRouter({required String initialLocation}) {
             ),
           },
         ),
+      ),
+      GoRoute(
+        path: Routes.several,
+        builder: (context, state) =>
+            SeveralScreen(label: label(context, state.extra)),
       ),
       GoRoute(
         path: Routes.print,

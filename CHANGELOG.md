@@ -5,6 +5,11 @@ is also the release note on GitHub.
 
 ## Unreleased
 
+- Several labels in one go: one line for each, all with the same design
+- Text size: automatic, the same on all labels of a list, or a fixed letter
+  height in millimetres
+- When text does not fit, the app says so before printing, with one tap to make
+  it fit
 - Labels for cables: as a flag or wrapped round, text typed once, the right
   empty middle for the thickness, one for each end
 - Cable labels with a tail (14 × 75 mm + 47 mm) are printed over their whole
