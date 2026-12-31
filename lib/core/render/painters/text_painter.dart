@@ -15,28 +15,18 @@ import 'text_dots.dart';
 class InkTextPainter implements ElementPainter<TextElement> {
   const InkTextPainter();
 
-  /// The largest font size there is. A text with this size is only limited by
-  /// its box.
-  static const double largestSize = 400;
+  /// The largest font size there is.
+  static const double largestSize = InkTextStyle.largestSize;
 
-  /// The font size [element] gets in its box.
-  static Future<double> letterSize(
-    TextElement element,
-    RenderContext context,
-  ) async {
-    final TextElement(:text, :style, :box) = element;
-    await context.fonts.ensureLoaded(style.fontId, text: text);
-    final inset = style.invert ? 2 * _invertInset : 0.0;
-    final space = ui.Size(
-      (box.width - inset).floorToDouble(),
-      (box.height - inset).floorToDouble(),
-    );
-    if (space.width < 1 || space.height < 1) return 0;
-    final rtl = isRtlText(text) ?? false;
-    final (block, _) = await _Setter(text, style, space, rtl, context).set();
-    block.dispose();
-    return block._size;
-  }
+  /// How [element] sits in its box.
+  static Future<TextFit> fit(TextElement element, RenderContext context) =>
+      _fitOf(
+        element.text,
+        element.style,
+        element.box,
+        context,
+        rtl: isRtlText(element.text) ?? false,
+      );
 
   @override
   Future<void> paint(
@@ -50,6 +40,7 @@ class InkTextPainter implements ElementPainter<TextElement> {
     element.box,
     context,
     rtl: isRtlText(element.text) ?? false,
+    base: element.base,
   );
 }
 
@@ -66,22 +57,36 @@ class InkDatePainter implements ElementPainter<DateElement> {
     return element.prefix.isEmpty ? whole : '${element.prefix} $whole';
   }
 
+  static Future<(String, bool)> _words(
+    DateElement element,
+    RenderContext context,
+  ) async {
+    await initializeDateFormatting(context.locale);
+    final text = format(element, context.today, context.locale);
+    // "25/12/2026" has no letter to tell the direction.
+    return (text, isRtlText(text) ?? context.locale == 'ar');
+  }
+
+  /// How [element] sits in its box.
+  static Future<TextFit> fit(DateElement element, RenderContext context) async {
+    final (text, rtl) = await _words(element, context);
+    return _fitOf(text, element.style, element.box, context, rtl: rtl);
+  }
+
   @override
   Future<void> paint(
     ui.Canvas canvas,
     DateElement element,
     RenderContext context,
   ) async {
-    await initializeDateFormatting(context.locale);
-    final text = format(element, context.today, context.locale);
+    final (text, rtl) = await _words(element, context);
     await _paintText(
       canvas,
       text,
       element.style,
       element.box,
       context,
-      // "25/12/2026" has no letter to tell the direction.
-      rtl: isRtlText(text) ?? context.locale == 'ar',
+      rtl: rtl,
     );
   }
 }
@@ -108,6 +113,69 @@ bool canSpaceLetters(String text) =>
 /// Room around the letters on a black field.
 const double _invertInset = 6;
 
+/// Where the letters may go.
+ui.Size _spaceIn(ElementBox box, InkTextStyle style) {
+  final inset = style.invert ? 2 * _invertInset : 0.0;
+  return ui.Size(
+    (box.width - inset).floorToDouble(),
+    (box.height - inset).floorToDouble(),
+  );
+}
+
+/// The same words in the same space give the same dots, wherever it is.
+Object _keyOf(
+  String text,
+  InkTextStyle style,
+  ui.Size space,
+  RenderContext context, {
+  required bool rtl,
+}) => (
+  text,
+  // As JSON: the style has no equality of its own.
+  style.toJson().toString(),
+  space,
+  rtl,
+  context.locale,
+  context.wholeWords,
+  context.fonts.fallbackFamilies.join(),
+);
+
+/// Every label of a long list is asked for again with every letter typed.
+final _fits = <Object, TextFit>{};
+
+Future<TextFit> _fitOf(
+  String text,
+  InkTextStyle style,
+  ElementBox box,
+  RenderContext context, {
+  required bool rtl,
+}) async {
+  final space = _spaceIn(box, style);
+  if (text.trim().isEmpty || space.width < 1 || space.height < 1) {
+    return TextFit(style.size, whole: text.trim().isEmpty);
+  }
+  final key = _keyOf(text, style, space, context, rtl: rtl);
+  if (_fits[key] case final known?) return known;
+  await context.fonts.ensureLoaded(style.fontId, text: text);
+  final setter = _Setter(text, style, space, rtl, context);
+  final fit = await setter.fit();
+  while (_fits.length >= 2000) {
+    _fits.remove(_fits.keys.first);
+  }
+  return _fits[key] = fit;
+}
+
+/// How high the capitals of a font are, for font size 1.
+Future<double> capitalOf(InkTextStyle style, RenderContext context) async {
+  await context.fonts.ensureLoaded(style.fontId, text: 'H');
+  final setter = _Setter('H', style, ui.Size.zero, false, context);
+  await setter._measure({'H'});
+  // In handwriting it goes below the line as well.
+  final reach = setter._reach('H');
+  final height = reach.up + reach.down;
+  return height > 0 ? height : 0.7;
+}
+
 Future<void> _paintText(
   ui.Canvas canvas,
   String text,
@@ -115,6 +183,7 @@ Future<void> _paintText(
   ElementBox box,
   RenderContext context, {
   required bool rtl,
+  double? base,
 }) async {
   if (text.trim().isEmpty) return;
   await context.fonts.ensureLoaded(style.fontId, text: text);
@@ -129,13 +198,17 @@ Future<void> _paintText(
     );
   }
   final inset = style.invert ? _invertInset : 0.0;
-  final space = ui.Size(
-    (box.width - 2 * inset).floorToDouble(),
-    (box.height - 2 * inset).floorToDouble(),
-  );
+  final space = _spaceIn(box, style);
   if (space.width < 1 || space.height < 1) return;
 
-  final setter = _Setter(text, style, space, rtl, context);
+  final setter = _Setter(
+    text,
+    style,
+    space,
+    rtl,
+    context,
+    ofList: base != null,
+  );
   final color = style.invert ? paperColor : inkColor;
   if (box.turns % 90 != 0) {
     // No whole dots to aim at when it stands at a slant.
@@ -143,24 +216,14 @@ Future<void> _paintText(
     canvas
       ..save()
       ..translate(inset, inset);
-    final place = setter.place(dots);
+    final place = setter.place(dots, base);
     block.paint(canvas, place.dx - dots.left, place.dy - dots.top, color);
     canvas.restore();
     block.dispose();
     return;
   }
 
-  // The same words in the same box give the same dots, wherever it is moved.
-  final key = (
-    text,
-    // As JSON: the style has no equality of its own.
-    style.toJson().toString(),
-    space,
-    rtl,
-    context.locale,
-    context.wholeWords,
-    context.fonts.fallbackFamilies.join(),
-  );
+  final key = (base != null, _keyOf(text, style, space, context, rtl: rtl));
   var done = _done.remove(key);
   if (done == null) {
     final (block, dots) = await setter.set();
@@ -175,7 +238,7 @@ Future<void> _paintText(
 
   canvas.drawImage(
     done.image,
-    _onWholeDots(setter.place(done.dots) + ui.Offset(inset, inset), box),
+    _onWholeDots(setter.place(done.dots, base) + ui.Offset(inset, inset), box),
     ui.Paint()..filterQuality = ui.FilterQuality.none,
   );
 }
@@ -208,11 +271,15 @@ ui.Offset _onWholeDots(ui.Offset point, ElementBox box) {
 
 /// The ink of a text and where it starts, seen from the corner of its block.
 class _Dots {
-  const _Dots(this.bitmap, this.left, this.top);
+  const _Dots(this.bitmap, this.left, this.top, this.base, this.lines);
 
   final MonoBitmap bitmap;
   final int left;
   final int top;
+
+  /// The base line of the first of [lines].
+  final int base;
+  final int lines;
 }
 
 /// How far the ink of a word reaches from the base line, for font size 1, and
@@ -230,13 +297,23 @@ class _Reach {
 /// says about its own height is of little use here: the Arabic one asks for
 /// twice the room its digits need.
 class _Setter {
-  _Setter(this.text, this.style, this.space, this.rtl, this.context);
+  _Setter(
+    this.text,
+    this.style,
+    this.space,
+    this.rtl,
+    this.context, {
+    this.ofList = false,
+  });
 
   final String text;
   final InkTextStyle style;
   final ui.Size space;
   final bool rtl;
   final RenderContext context;
+
+  /// On one of several labels, where a line may be a whole page.
+  final bool ofList;
 
   static const _smallest = 8;
 
@@ -291,6 +368,23 @@ class _Setter {
     color: color,
   );
 
+  Future<TextFit> fit() async {
+    final least = style.autoFit ? _smallest.toDouble() : style.size;
+    await _measure({..._words(text), 'H'});
+    if (_farTooLong(least)) return TextFit(least, whole: false, lines: 2);
+    final (block, dots) = await set();
+    block.dispose();
+    return TextFit(
+      block._size,
+      whole: holds(dots),
+      broken: block.broken,
+      lines: dots.lines,
+      up: dots.base - dots.top,
+      down: dots.top + dots.bitmap.height - dots.base,
+      space: space.height,
+    );
+  }
+
   Future<(_Block, _Dots)> set() async {
     final words = _words(text);
     await _measure({...words, 'H'});
@@ -303,7 +397,7 @@ class _Setter {
         math.max(_piece.side, reach.side),
       );
     }
-    var size = style.size.clamp(1, InkTextPainter.largestSize).toDouble();
+    var size = style.size.clamp(1, InkTextStyle.largestSize).toDouble();
     if (style.autoFit) {
       var (best, lines) = _largest(_limit(size, words), null);
       // One more line only for clearly larger letters: a single word below
@@ -320,14 +414,15 @@ class _Setter {
     while (true) {
       final block = _Block(this, size);
       final dots = await block.dots();
-      final fits =
-          dots.bitmap.width <= space.width &&
-          dots.bitmap.height <= space.height;
-      if (fits || !style.autoFit || size <= _smallest) return (block, dots);
+      final done = holds(dots) || !style.autoFit || size <= _smallest;
+      if (done) return (block, dots);
       block.dispose();
       size--;
     }
   }
+
+  bool holds(_Dots dots) =>
+      dots.bitmap.width <= space.width && dots.bitmap.height <= space.height;
 
   /// The largest size up to [high] that fits in [maxLines], and its lines.
   /// Whole sizes only: the same text always comes out the same.
@@ -347,7 +442,19 @@ class _Setter {
     return (low, lines);
   }
 
+  /// Sure before the letters are set, which takes long for a whole page: even
+  /// lines without any space between them would need more room.
+  bool _farTooLong(double size) {
+    if (style.letterSpacing < 0) return false;
+    final lines = space.height / (_reach('H').up * size) + 1;
+    return _length * size > lines * space.width;
+  }
+
+  late final double _length = _words(text)
+      .fold(0, (length, word) => length + _reach(word).width);
+
   bool _fits(double size, int? maxLines) {
+    if (_farTooLong(size)) return false;
     final block = _Block(this, size);
     final fits =
         block.height <= space.height &&
@@ -380,18 +487,20 @@ class _Setter {
     });
   }
 
-  /// Where the ink goes: along the box as chosen, and in its middle.
-  ui.Offset place(_Dots dots) {
+  /// Where the ink goes: along the box as chosen, and in its middle or, for a
+  /// single line, with its letters on [base], but never out of the box.
+  ui.Offset place(_Dots dots, double? base) {
     final free = space.width - dots.bitmap.width;
+    final spare = space.height - dots.bitmap.height;
+    final top = base == null || dots.lines != 1 || spare < 0
+        ? spare / 2
+        : (base - (dots.base - dots.top)).clamp(0.0, spare);
     final left = switch (style.align) {
       InkAlign.center => free / 2,
       InkAlign.start => rtl ? free : 0.0,
       InkAlign.end => rtl ? 0.0 : free,
     };
-    return ui.Offset(
-      left.roundToDouble(),
-      ((space.height - dots.bitmap.height) / 2).roundToDouble(),
-    );
+    return ui.Offset(left.roundToDouble(), top.roundToDouble());
   }
 
   _Reach _reach(String word) => _reaches[_key(word)] ?? _piece;
@@ -513,6 +622,16 @@ class _Block {
   List<_Reach> _lines = const [];
   List<double> _bases = const [];
 
+  /// Whether a line ends in the middle of a word.
+  bool broken = false;
+
+  /// Letters that stay together. Not in scripts that write without spaces.
+  static final _joint = RegExp(
+    r'(?![\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u2e80-\u9fff'
+    r'\uac00-\ud7af\uf900-\ufaff\uff00-\uffef])[\p{L}\p{M}\p{N}]',
+    unicode: true,
+  );
+
   TextPainter _layout(int pitch) =>
       TextPainter(
         text: TextSpan(
@@ -546,6 +665,7 @@ class _Block {
     final capital = _setter._reach('H').up;
     _bases = [for (final line in _painter.computeLineMetrics()) line.baseline];
     final lines = <_Reach>[];
+    broken = false;
     var from = 0;
     for (var i = 0; i < _bases.length; i++) {
       final range = _painter.getLineBoundary(TextPosition(offset: from));
@@ -562,6 +682,11 @@ class _Block {
       }
       lines.add(_Reach(up * _size, down * _size, 0, side * _size));
       from = end;
+      if (i < _bases.length - 1 && end > 0 && end < text.length) {
+        broken =
+            broken ||
+            _joint.hasMatch(text[end - 1]) && _joint.hasMatch(text[end]);
+      }
       if (from < text.length && text[from] == '\n') from++;
     }
     _lines = lines;
@@ -598,7 +723,7 @@ class _Block {
   /// The ink in printer dots, with every base line between two dots.
   Future<_Dots> dots() async {
     const scale = _Setter._scale;
-    if (_bases.isEmpty) return _Dots(MonoBitmap(0, 0), 0, 0);
+    if (_bases.isEmpty) return _Dots(MonoBitmap(0, 0), 0, 0, 0, 0);
     final shift = _bases.first.roundToDouble() - _bases.first;
     // Only the part that can hold ink: empty paper takes just as long.
     final spare = 3 + (_size / 40).ceil();
@@ -613,10 +738,15 @@ class _Block {
       y0 = math.min(y0, _bases[i] - line.up);
       y1 = math.max(y1, _bases[i] + line.down);
     }
+    // Of far too much text only the middle, which is all a label shows of it.
+    // That can move it by a dot, so labels of before stay out of this.
+    final hidden = (y1 - y0 - _setter.space.height) / 2;
+    final leaveOut = hidden > (_setter.ofList ? 1024 : 8192);
+    final far = leaveOut ? hidden - 1024 : 0;
     final startX = x0.floor() - spare;
-    final startY = y0.floor() - spare;
+    final startY = (y0 + far).floor() - spare;
     final width = x1.ceil() + spare - startX;
-    final height = y1.ceil() + spare - startY;
+    final height = (y1 - far).ceil() + spare - startY;
     final wide = width * scale;
     final cover = Uint8List(wide * height * scale);
     const tile = _Setter._largestPicture ~/ scale;
@@ -650,7 +780,13 @@ class _Block {
     }
     final all = dotsFromCover(cover, wide, scale);
     final (bitmap, left, top) = all.cropToInk();
-    return _Dots(bitmap, left + startX, top + startY);
+    return _Dots(
+      bitmap,
+      left + startX,
+      top + startY,
+      _bases.first.round(),
+      lineCount,
+    );
   }
 
   void dispose() => _painter.dispose();

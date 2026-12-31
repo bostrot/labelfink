@@ -42,6 +42,7 @@ bool _hasAll(LabelDocument label, List<String> words) {
     [
       label.name,
       ?label.cable?.otherEnd,
+      ...label.series.others,
       for (final element in label.elements)
         switch (element) {
           TextElement(:final text) => text,

@@ -51,6 +51,7 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
 
   /// Runs while the app is away and may have to say that a job waits.
   Timer? _waiting;
+  bool _saidWaits = false;
 
   @override
   void initState() {
@@ -97,30 +98,36 @@ class _JobNoticeState extends ConsumerState<JobNotice> {
     if (away == _away) return;
     _away = away;
     _waiting?.cancel();
+    _saidWaits = false;
     if (away) {
       // Not at once: the last label may just be done.
       _waiting = Timer.periodic(const Duration(seconds: 1), (_) => _wait());
     } else {
       // The app itself says how it ended.
+      ref.read(jobDrawingProvider).back();
       unawaited(_tell('clear'));
     }
   }
 
-  /// Somebody tapped Print and left before the labels were drawn. Out of sight
-  /// they cannot be, see [JobDrawing].
+  /// Somebody tapped Print and left before the labels were ready: they come
+  /// when the app is open again, but not for long, see [JobDrawing].
   void _wait() {
     // The one before is not over yet.
     if (_job != null) return;
-    _waiting?.cancel();
-    if (!ref.read(jobDrawingProvider).isRunning ||
+    final drawing = ref.read(jobDrawingProvider);
+    final waits = drawing.isRunning;
+    if (!waits) _waiting?.cancel();
+    if (!waits && !drawing.wasLeft ||
+        waits && _saidWaits ||
         isPractice(_service.state.value.printer)) {
       return;
     }
+    _saidWaits = waits;
     unawaited(
       _tell('end', {
         'channel': _l10n.noticeChannel,
-        'title': _l10n.noticeWaits,
-        'text': _l10n.noticeWaitsHint,
+        'title': waits ? _l10n.noticeWaits : _l10n.noticeLeft,
+        'text': waits ? _l10n.noticeWaitsHint : _l10n.noticeLeftHint,
       }),
     );
   }

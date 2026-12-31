@@ -1,0 +1,10 @@
+{
+  "severalTitle": "कई लेबल",
+  "severalWords": "हर लेबल के लिए एक पंक्ति",
+  "severalWhich": "कौन सा टेक्स्ट बदलता है?",
+  "severalCount": "{count, plural, one{{count} लेबल} other{{count} लेबल}}",
+  "severalNotFit": "{count, plural, one{{count} लेबल पर टेक्स्ट नहीं आता} other{{count} लेबल पर टेक्स्ट नहीं आता}}",
+  "severalMore": "{names} और {count} अन्य",
+  "severalMakeFit": "फ़िट करें",
+  "severalMost": "एक बार में ज़्यादा से ज़्यादा {count} लेबल"
+}

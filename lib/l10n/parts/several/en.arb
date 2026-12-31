@@ -1,0 +1,57 @@
+{
+  "severalTitle": "Several labels",
+  "@severalTitle": {
+    "description": "Title and button: many labels with the same design and other words"
+  },
+  "severalWords": "One line for each label",
+  "@severalWords": {
+    "description": "Text field: every line becomes a label"
+  },
+  "severalWhich": "Which text changes?",
+  "@severalWhich": {
+    "description": "Heading: which text of the design is another one on every label"
+  },
+  "severalCount": "{count, plural, one{1 label} other{{count} labels}}",
+  "@severalCount": {
+    "description": "How many labels a list has",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "severalNotFit": "{count, plural, one{The text does not fit on 1 label} other{The text does not fit on {count} labels}}",
+  "@severalNotFit": {
+    "description": "Warning before printing; the names of the labels are below",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "severalMore": "{names} and {count} more",
+  "@severalMore": {
+    "description": "The first names of a longer list",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "severalMakeFit": "Make them fit",
+  "@severalMakeFit": {
+    "description": "Button: smaller letters on the labels named above"
+  },
+  "severalMost": "At most {count} labels in one go",
+  "@severalMost": {
+    "description": "Below the text field when there are too many lines",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

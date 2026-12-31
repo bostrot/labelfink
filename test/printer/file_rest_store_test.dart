@@ -569,5 +569,9 @@ class _Counting implements LabelRenderer {
   }
 
   @override
-  Future<double> letterSize(TextElement element) => _real.letterSize(element);
+  Future<TextFit?> fit(LabelElement element, {bool onCable = false}) =>
+      _real.fit(element, onCable: onCable);
+
+  @override
+  Future<double> capital(InkTextStyle style) => _real.capital(style);
 }

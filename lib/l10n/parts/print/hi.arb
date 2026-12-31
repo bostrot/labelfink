@@ -2,6 +2,8 @@
   "printTitle": "छापें",
   "printAction": "छापें",
   "printCount": "{count, plural, one{{count} लेबल छापें} other{{count} लेबल छापें}}",
+  "printPreparing": "लेबल तैयार हो रहे हैं…",
+  "printCancel": "रद्द करें",
   "printRunning": "छप रहा है…",
   "printCopies": "प्रतियाँ",
   "printFewer": "प्रतियाँ घटाएँ",

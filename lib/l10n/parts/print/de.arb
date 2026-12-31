@@ -2,6 +2,8 @@
   "printTitle": "Drucken",
   "printAction": "Drucken",
   "printCount": "{count, plural, one{1 Etikett drucken} other{{count} Etiketten drucken}}",
+  "printPreparing": "Etiketten werden vorbereitet …",
+  "printCancel": "Abbrechen",
   "printRunning": "Druckt …",
   "printCopies": "Anzahl",
   "printFewer": "Ein Etikett weniger",

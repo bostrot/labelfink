@@ -1,9 +1,14 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/model/label_document.dart';
+import '../../core/model/label_series.dart';
+import '../../core/render/label_pages.dart';
 import '../../core/storage/label_check.dart';
 import '../../design/colors.dart';
 import '../../design/keys.dart';
@@ -15,10 +20,14 @@ import '../../printer/ios_device.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
 import '../editor/media_picker.dart';
+import '../editor/tools/text/text_size.dart';
+import '../several/several_screen.dart';
 
 import '../printer/connect_key.dart';
 import '../printer/printer_words.dart';
+import 'job_drawing.dart';
 import 'numbering.dart';
+import 'page_work.dart';
 import 'print_action.dart';
 
 class PrintScreen extends ConsumerStatefulWidget {
@@ -37,25 +46,31 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   int _copies = 1;
   late int _density = ref.read(settingsProvider).density;
 
-  late final JobNumbering? _numbering = JobNumbering.of(widget.label);
+  /// With the size of the words as chosen here.
+  late LabelDocument _label = widget.label;
+
+  late final JobNumbering? _numbering = numbersOf(widget.label);
   late final _first = TextEditingController(text: '${_numbering?.first ?? 1}');
   bool _numbered = false;
 
-  /// What the pictures show: the first copy, and the last one when it has
-  /// other numbers.
-  late List<LabelDocument> _shown = widget.label.ends;
-  List<LabelDocument> _last = const [];
+  /// The labels that differ, as they come out.
+  final _sizes = PageWork();
+  List<LabelPage> get _pages => _sizes.pages;
 
   /// How a job of this label ended, when nothing of it is left to print. A
   /// job with a rest stays with the printer, also after this screen is gone.
   PrintOutcome? _seen;
   bool _sending = false;
 
-  /// One label, or one for each end of a cable.
-  late final int _ends = widget.label.ends.length;
+  /// From the tap on Print until the first label is sent; completing it ends
+  /// that.
+  Completer<void>? _preparing;
+
+  /// One label, one for each end of a cable, or a whole list.
+  late final int _each = widget.label.count;
 
   /// The last tap on Print came to nothing, see [PrintFailure.left].
-  PrintException? _left;
+  PrintException? _wasLeft;
 
   /// On an iPhone a job this long does not end by itself in the time the app
   /// has left once it is out of sight.
@@ -68,6 +83,8 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     super.initState();
     // The roll may have been changed since the last look.
     final service = ref.read(printerServiceProvider)..refresh().ignore();
+    _sizes.addListener(() => setState(() {}));
+    _work();
     final state = service.state.value;
     _density = _restOf(state)?.job.density ?? _density;
     final last = state.last;
@@ -80,8 +97,8 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   bool _isMine(PrintOutcome outcome) {
     final label = outcome.job.label;
     return label != null &&
-        label.id == widget.label.id &&
-        labelContent(label) == labelContent(widget.label);
+        label.id == _label.id &&
+        labelContent(label) == labelContent(_label);
   }
 
   /// The one asked for, else the newest; when it is done or closed, the next
@@ -104,30 +121,115 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
 
   @override
   void dispose() {
+    _cancel();
+    _sizes.dispose();
     _first.dispose();
     super.dispose();
   }
 
-  void _number({bool? on, int? copies}) => setState(() {
-    _numbered = on ?? _numbered;
-    _copies = copies ?? _copies;
-    List<LabelDocument> copy(int index) => [
-      for (final (label, _) in _numbering!.copy(_firstNumber, index)) label,
-    ];
-    _shown = _numbered ? copy(0) : widget.label.ends;
-    _last = _numbered && _copies > 1 ? copy(_copies - 1) : const [];
-  });
+  void _number({bool? on}) {
+    setState(() => _numbered = on ?? _numbered);
+    _work();
+  }
 
-  Future<void> _print({required bool anyRoll}) => _run(
-    () => printLabel(
-      ref,
-      widget.label,
+  void _setCopies(int copies) {
+    setState(() => _copies = copies);
+    if (_numbered) _work();
+  }
+
+  List<LabelDocument> get _parts => [
+    for (final (page, _) in jobParts(
+      _label,
       copies: _copies,
-      density: _density,
       firstNumber: _numbered ? _firstNumber : null,
-      anyRoll: anyRoll,
-    ),
-  );
+    ))
+      page,
+  ];
+
+  /// Finds out how the words sit on every label.
+  void _work() =>
+      _sizes.start(ref.read(rendererProvider), _label, parts: _parts);
+
+  /// Another size for the words. Kept with the label when it is a saved one.
+  void _change(LabelDocument label) {
+    setState(() => _label = label);
+    _work();
+    final store = ref.read(labelStoreProvider);
+    final stored = store.labels.value
+        .where((other) => other.id == label.id)
+        .firstOrNull;
+    if (stored == null) return;
+    store
+        .save(
+          label.copyWith(printedAt: stored.printedAt, pinned: stored.pinned),
+        )
+        .ignore();
+  }
+
+  Future<void> _fit(List<LabelPage> pages) async {
+    final label = _label;
+    final next = await madeToFit(ref.read(rendererProvider), label, pages);
+    if (mounted && !_sending && identical(label, _label)) _change(next);
+  }
+
+  Future<void> _print({required bool anyRoll}) async {
+    if (_sending) return;
+    final working = _sizes.running;
+    final preparing = Completer<void>();
+    _preparing = preparing;
+    final messenger = ScaffoldMessenger.of(context);
+    final nothing = context.l10n.noticeLeft;
+    try {
+      await _run(
+        () => printLabel(
+          ref,
+          _label,
+          copies: _copies,
+          density: _density,
+          firstNumber: _numbered ? _firstNumber : null,
+          anyRoll: anyRoll,
+          pages: () async {
+            if (working == null) return _pages;
+            final pages = await working;
+            // Nothing gets cut off without a word before.
+            if (pages.any((page) => !page.fits)) {
+              if (!preparing.isCompleted) {
+                messenger.showSnackBar(SnackBar(content: Text(nothing)));
+              }
+              throw const PrintCancelled();
+            }
+            return pages;
+          },
+          cancel: preparing.future,
+          onReady: _started,
+        ),
+      );
+    } finally {
+      _started();
+    }
+  }
+
+  /// From here on only the printer can stop it.
+  void _started() {
+    if (_preparing == null) return;
+    _preparing = null;
+    if (mounted) setState(() {});
+  }
+
+  /// Nothing comes out any more, also not later.
+  void _cancel() {
+    if (_preparing case final preparing? when !preparing.isCompleted) {
+      preparing.complete();
+    }
+  }
+
+  /// Whoever goes back before the first label gets none, and is told.
+  void _left() {
+    if (_preparing == null) return;
+    _cancel();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.noticeLeft)));
+  }
 
   Future<void> _printRest(
     PrintOutcome last, {
@@ -153,7 +255,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     setState(() {
       _sending = true;
       _seen = null;
-      _left = null;
+      _wasLeft = null;
     });
     try {
       await job();
@@ -163,7 +265,9 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
       }
     } on PrintException catch (error) {
       debugPrint('$error');
-      if (error.failure == PrintFailure.left) _left = error;
+      if (error.failure == PrintFailure.left) _wasLeft = error;
+    } on PrintCancelled {
+      // As if nobody had tapped; what does not fit shows by itself.
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -177,7 +281,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     required bool wrongRoll,
   }) {
     final l10n = context.l10n;
-    if (!widget.label.hasRoom) {
+    if (!_label.hasRoom) {
       return (l10n.cablesNoRoom, l10n.cablesNoRoomHint);
     }
     if (problem case PrintException(
@@ -211,9 +315,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     final printer = ref.watch(printerProvider);
     final roll = printer.media;
     final wrongRoll =
-        printer.isConnected &&
-        roll != null &&
-        !rollFits(roll, widget.label.media);
+        printer.isConnected && roll != null && !rollFits(roll, _label.media);
     final busy = printer.printing || _sending;
     ref.listen(
       printerProvider.select((state) => state.last),
@@ -228,193 +330,302 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     final outcome = seen ?? rest;
     final trouble = busy
         ? null
-        : _trouble(printer, _left ?? outcome?.problem, wrongRoll: wrongRoll);
+        : _trouble(printer, _wasLeft ?? outcome?.problem, wrongRoll: wrongRoll);
     final practice = printer.isConnected && isPractice(printer.printer);
+    final misfits = [
+      if (!busy && _label.hasRoom)
+        for (final page in _pages)
+          if (!page.fits) page,
+    ];
+    final tiny = [
+      if (!busy && _label.hasRoom)
+        for (final page in _pages)
+          if (page.tiny) page,
+    ];
     // Certain what comes next: one key, no question.
     final next = rest == null || rest.doubt ? null : rest;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.printTitle)),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              // The number keys of an iPhone have none to close them.
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.symmetric(
-                horizontal: ReadingWidth.side(context),
-              ),
-              children: [
-                const SizedBox(height: Gap.xl),
-                for (final label in _shown)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Gap.screen,
-                      0,
-                      Gap.screen,
-                      Gap.s,
-                    ),
-                    child: LabelView(label: label),
-                  ),
-                if (_last.isNotEmpty) _lastCopy(context),
-                Text(
-                  mediaName(l10n, widget.label.media),
-                  textAlign: TextAlign.center,
-                  style: context.text.bodySmall,
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _left();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.printTitle)),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                // The number keys of an iPhone have none to close them.
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.symmetric(
+                  horizontal: ReadingWidth.side(context),
                 ),
-                const SizedBox(height: Gap.xl),
-                // One region, so a screen reader says every change of it.
-                Semantics(
-                  container: true,
-                  liveRegion: true,
-                  child: Column(
-                    children: [
-                      if (practice)
-                        _Notes(
-                          children: [
-                            SheetRow(
-                              icon: Icons.school_outlined,
-                              title: l10n.practiceName,
-                              subtitle: l10n.practiceNothing,
+                children: [
+                  ..._previews(context),
+                  if (_each > 1) WorkBar(isOn: _sizes.isSlow && !busy),
+                  Text(
+                    mediaName(l10n, _label.media),
+                    textAlign: TextAlign.center,
+                    style: context.text.bodySmall,
+                  ),
+                  if (misfits.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Gap.screen,
+                        Gap.m,
+                        Gap.screen,
+                        0,
+                      ),
+                      child: _pages.length > 1
+                          ? MisfitNote(
+                              pages: misfits,
+                              onFit: () => _fit(misfits),
+                            )
+                          : TooLargeNote(
+                              canFit: misfits.single.canFit,
+                              onFit: () => _fit(misfits),
                             ),
-                          ],
-                        ),
-                      if (busy)
-                        _Notes(
-                          children: [_ProgressRow(progress: printer.progress)],
-                        ),
-                      if (seen != null && seen.problem == null)
-                        _Notes(
-                          children: [
-                            if (seen.left == 0)
+                    ),
+                  if (tiny.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Gap.screen,
+                        Gap.m,
+                        Gap.screen,
+                        0,
+                      ),
+                      child: TinyNote(pages: tiny),
+                    ),
+                  const SizedBox(height: Gap.xl),
+                  // One region, so a screen reader says every change of it.
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Column(
+                      children: [
+                        if (practice)
+                          _Notes(
+                            children: [
                               SheetRow(
-                                icon: Icons.check_circle_rounded,
-                                color: colors.good,
-                                title: l10n.printDone,
-                                subtitle: l10n.printDoneHint,
-                              )
-                            else
+                                icon: Icons.school_outlined,
+                                title: l10n.practiceName,
+                                subtitle: l10n.practiceNothing,
+                              ),
+                            ],
+                          ),
+                        if (busy)
+                          _Notes(
+                            children: [
+                              if (_preparing != null)
+                                const _PreparingRow()
+                              else
+                                _ProgressRow(progress: printer.progress),
+                            ],
+                          ),
+                        if (seen != null && seen.problem == null)
+                          _Notes(
+                            children: [
+                              if (seen.left == 0)
+                                SheetRow(
+                                  icon: Icons.check_circle_rounded,
+                                  color: colors.good,
+                                  title: l10n.printDone,
+                                  subtitle: l10n.printDoneHint,
+                                )
+                              else
+                                SheetRow(
+                                  icon: Icons.stop_circle_outlined,
+                                  title: l10n.printStopped,
+                                  subtitle: l10n.printPartly(
+                                    seen.done,
+                                    seen.total,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        if (trouble != null)
+                          _Notes(
+                            children: [
                               SheetRow(
-                                icon: Icons.stop_circle_outlined,
-                                title: l10n.printStopped,
-                                subtitle: l10n.printPartly(
-                                  seen.done,
-                                  seen.total,
+                                icon: Icons.error_outline_rounded,
+                                color: colors.face,
+                                title: trouble.$1,
+                                subtitle: trouble.$2,
+                              ),
+                            ],
+                          )
+                        else if (!busy &&
+                            printer.isConnected &&
+                            batteryIsLow(printer.battery))
+                          _Notes(
+                            children: [
+                              SheetRow(
+                                icon: batteryIcon(printer.battery!),
+                                title: l10n.printerLowBattery,
+                                subtitle: l10n.printerLowBatteryHint,
+                              ),
+                            ],
+                          ),
+                        if (rest != null)
+                          _Notes(
+                            children: [
+                              SheetRow(
+                                icon: rest.problem == null
+                                    ? Icons.stop_circle_outlined
+                                    : Icons.fact_check_outlined,
+                                title: rest.problem == null
+                                    ? l10n.printStopped
+                                    : l10n.printPartly(rest.done, rest.total),
+                                subtitle: _restHint(rest),
+                                trailing: IconButton(
+                                  tooltip: l10n.restDismiss,
+                                  onPressed: () => ref
+                                      .read(printerServiceProvider)
+                                      .dropRest(rest),
+                                  icon: const Icon(Icons.close_rounded),
                                 ),
                               ),
-                          ],
-                        ),
-                      if (trouble != null)
-                        _Notes(
-                          children: [
-                            SheetRow(
-                              icon: Icons.error_outline_rounded,
-                              color: colors.face,
-                              title: trouble.$1,
-                              subtitle: trouble.$2,
-                            ),
-                          ],
-                        )
-                      else if (!busy &&
-                          printer.isConnected &&
-                          batteryIsLow(printer.battery))
-                        _Notes(
-                          children: [
-                            SheetRow(
-                              icon: batteryIcon(printer.battery!),
-                              title: l10n.printerLowBattery,
-                              subtitle: l10n.printerLowBatteryHint,
-                            ),
-                          ],
-                        ),
-                      if (rest != null)
-                        _Notes(
-                          children: [
-                            SheetRow(
-                              icon: rest.problem == null
-                                  ? Icons.stop_circle_outlined
-                                  : Icons.fact_check_outlined,
-                              title: rest.problem == null
-                                  ? l10n.printStopped
-                                  : l10n.printPartly(rest.done, rest.total),
-                              subtitle: _restHint(rest),
-                              trailing: IconButton(
-                                tooltip: l10n.restDismiss,
-                                onPressed: () => ref
-                                    .read(printerServiceProvider)
-                                    .dropRest(rest),
-                                icon: const Icon(Icons.close_rounded),
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-                if (rest != null && rest.doubt && printer.isConnected)
-                  _question(rest, wrongRoll: wrongRoll),
-                // Outside of the region above, or a screen reader would say it
-                // again with every label.
-                if (busy && onIos && (printer.progress?.total ?? 0) >= _long)
-                  _Notes(
-                    children: [
-                      SheetRow(
-                        icon: Icons.phone_iphone_rounded,
-                        title: l10n.restKeepOpen,
-                        subtitle: l10n.restKeepOpenHint,
-                      ),
-                    ],
-                  ),
-                if (!busy) _options(context),
-                const SizedBox(height: Gap.xl),
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            minimum: const EdgeInsets.all(Gap.screen),
-            child: ReadingWidth(
-              child: busy
-                  ? _stopKey(printer.progress)
-                  : printer.isConnected
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: Gap.s,
-                      children: [
-                        if (next != null)
-                          KeyButton(
-                            tone: KeyTone.main,
-                            expand: true,
-                            icon: Icons.playlist_play_rounded,
-                            label: l10n.restPrint(next.left),
-                            onPressed: () => _printRest(
-                              next,
-                              start: next.done,
-                              anyRoll: wrongRoll,
-                            ),
+                            ],
                           ),
-                        KeyButton(
-                          tone: rest != null ? KeyTone.plain : KeyTone.main,
-                          expand: true,
-                          icon: Icons.print_rounded,
-                          label: wrongRoll
-                              ? l10n.printAnyway
-                              : l10n.printCount(_copies * _ends),
-                          onPressed: widget.label.hasRoom
-                              ? () => _print(anyRoll: wrongRoll)
-                              : null,
+                      ],
+                    ),
+                  ),
+                  if (rest != null && rest.doubt && printer.isConnected)
+                    _question(rest, wrongRoll: wrongRoll),
+                  // Outside of the region above, or a screen reader would say it
+                  // again with every label.
+                  if (busy && onIos && (printer.progress?.total ?? 0) >= _long)
+                    _Notes(
+                      children: [
+                        SheetRow(
+                          icon: Icons.phone_iphone_rounded,
+                          title: l10n.restKeepOpen,
+                          subtitle: l10n.restKeepOpenHint,
                         ),
                       ],
-                    )
-                  : const ConnectKey(),
+                    ),
+                  if (!busy) _options(context),
+                  const SizedBox(height: Gap.xl),
+                ],
+              ),
             ),
-          ),
-        ],
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.all(Gap.screen),
+              child: ReadingWidth(
+                child: _preparing != null
+                    ? KeyButton(
+                        key: const ValueKey('print-cancel'),
+                        expand: true,
+                        icon: Icons.close_rounded,
+                        label: l10n.printCancel,
+                        onPressed: _cancel,
+                      )
+                    : busy
+                    ? _stopKey(printer.progress)
+                    : printer.isConnected
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: Gap.s,
+                        children: [
+                          if (next != null)
+                            KeyButton(
+                              tone: KeyTone.main,
+                              expand: true,
+                              icon: Icons.playlist_play_rounded,
+                              label: l10n.restPrint(next.left),
+                              onPressed: () => _printRest(
+                                next,
+                                start: next.done,
+                                anyRoll: wrongRoll,
+                              ),
+                            ),
+                          KeyButton(
+                            tone: rest != null ? KeyTone.plain : KeyTone.main,
+                            expand: true,
+                            icon: Icons.print_rounded,
+                            label: wrongRoll
+                                ? l10n.printAnyway
+                                : l10n.printCount(_copies * _each),
+                            onPressed: _label.hasRoom
+                                ? () => _print(anyRoll: wrongRoll)
+                                : null,
+                          ),
+                        ],
+                      )
+                    : const ConnectKey(),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
+  /// The label, both ends of a cable, or a list to leaf through.
+  List<Widget> _previews(BuildContext context) {
+    // New numbers show at once, unless the others decide how they look.
+    final known =
+        _sizes.running == null ||
+        needsOthers(_label) ||
+        _label.series.others.isNotEmpty;
+    final pages = known && _pages.isNotEmpty
+        ? _pages
+        : [
+            for (final page in _parts)
+              LabelPage(page.copyWith(series: LabelSeries(on: page.series.on))),
+          ];
+    if (_label.series.others.isEmpty) {
+      return [
+        for (final (i, page) in pages.take(_each).indexed)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              Gap.screen,
+              i == 0 ? Gap.xl : Gap.s,
+              Gap.screen,
+              Gap.s,
+            ),
+            child: LabelView(label: page.label),
+          ),
+        // With other numbers on it than the first copy.
+        if (pages.length > _each)
+          _lastCopy(pages.sublist(pages.length - _each)),
+      ];
+    }
+    final width = math.min(
+      MediaQuery.sizeOf(context).width * 0.62,
+      ReadingWidth.widest * 0.62,
+    );
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: Gap.xl),
+        child: SizedBox(
+          height: LabelView.heightFor(_label.media, width) + Gap.l,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(
+              Gap.screen,
+              0,
+              Gap.screen,
+              Gap.l,
+            ),
+            itemCount: pages.length,
+            separatorBuilder: (_, _) => const SizedBox(width: Gap.l),
+            itemBuilder: (_, index) => SizedBox(
+              width: width,
+              child: LabelView(
+                label: pages[index].label,
+                semanticLabel: pages[index].name,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
   /// Smaller, so that the choices below stay in sight.
-  Widget _lastCopy(BuildContext context) => Column(
+  Widget _lastCopy(List<LabelPage> last) => Column(
     children: [
       Icon(Icons.more_vert_rounded, color: context.colors.inkSoft),
       Padding(
@@ -426,11 +637,11 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: Gap.s,
           children: [
-            for (final label in _last)
+            for (final page in last)
               Flexible(
                 child: FractionallySizedBox(
-                  widthFactor: _last.length == 1 ? 0.5 : 1,
-                  child: LabelView(label: label),
+                  widthFactor: last.length == 1 ? 0.5 : 1,
+                  child: LabelView(label: page.label),
                 ),
               ),
           ],
@@ -526,18 +737,28 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   Widget _options(BuildContext context) {
     final l10n = context.l10n;
     final numbering = _numbering;
+    final series = _label.series;
+    final same = series.sameSize;
+    void setSame(bool on) =>
+        _change(_label.copyWith(series: series.copyWith(sameSize: on)));
     return Sheet(
       children: [
         // Each its own stop for screen readers.
         Semantics(
           container: true,
           child: SheetRow(
-            title: _ends > 1 ? l10n.printCables : l10n.printCopies,
+            title: _each > 1 && _label.series.others.isEmpty
+                ? l10n.printCables
+                : l10n.printCopies,
             trailing: CountStepper(
               value: _copies,
               lessLabel: l10n.printFewer,
               moreLabel: l10n.printMore,
-              onChanged: (value) => _number(copies: value),
+              // A list is long enough by itself.
+              max: _label.series.others.isEmpty
+                  ? 99
+                  : (LabelSeries.most ~/ _each).clamp(1, 99),
+              onChanged: _setCopies,
             ),
           ),
         ),
@@ -573,6 +794,15 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
               ),
             ),
         ],
+        if (sizesDiffer(_label, _parts))
+          MergeSemantics(
+            child: SheetRow(
+              title: l10n.textSame,
+              subtitle: same ? l10n.textSameHint : null,
+              onTap: () => setSame(!same),
+              trailing: Switch(value: same, onChanged: setSame),
+            ),
+          ),
         Semantics(
           container: true,
           child: Padding(
@@ -604,6 +834,23 @@ class _Notes extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: Gap.l),
     child: Sheet(children: children),
+  );
+}
+
+class _PreparingRow extends StatelessWidget {
+  const _PreparingRow();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      SheetRow(icon: Icons.print_rounded, title: context.l10n.printPreparing),
+      ExcludeSemantics(
+        child: LinearProgressIndicator(
+          color: context.colors.teal,
+          backgroundColor: context.colors.line,
+        ),
+      ),
+    ],
   );
 }
 

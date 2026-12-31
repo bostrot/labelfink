@@ -16,6 +16,14 @@
       }
     }
   },
+  "printPreparing": "Getting the labels ready …",
+  "@printPreparing": {
+    "description": "After Print was tapped, until the first label begins"
+  },
+  "printCancel": "Cancel",
+  "@printCancel": {
+    "description": "Button below it: print nothing"
+  },
   "printRunning": "Printing …",
   "@printRunning": {
     "description": "While printing"

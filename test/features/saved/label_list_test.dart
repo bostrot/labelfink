@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labelfink/core/model/cable_fold.dart';
 import 'package:labelfink/core/model/label_document.dart';
 import 'package:labelfink/core/model/label_element.dart';
+import 'package:labelfink/core/model/label_series.dart';
 import 'package:labelfink/core/storage/settings_store.dart';
 import 'package:labelfink/features/cables/cable_design.dart';
 import 'package:labelfink/features/saved/label_files.dart';
@@ -58,6 +59,16 @@ void main() {
     final all = [...labels, cable];
     expect(ids(findLabels(all, query: 'buro')), ['f']);
     expect(ids(findLabels(all, query: 'port')), ['f']);
+  });
+
+  test('search finds both ends and every line of a list of cables', () {
+    final list = const CableDesign(
+      text: 'TV',
+      fold: CableFold(otherEnd: 'Cabinet'),
+    ).draw('x').copyWith(series: const LabelSeries(others: ['Router', 'Lamp']));
+    for (final words in ['tv', 'cabinet', 'router', 'lamp', 'lamp cabinet']) {
+      expect(ids(findLabels([...labels, list], query: words)), ['x']);
+    }
   });
 
   test('search finds codes and other scripts', () {

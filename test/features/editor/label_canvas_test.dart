@@ -27,7 +27,11 @@ class _Counting implements LabelRenderer {
   int running = 0;
 
   @override
-  Future<double> letterSize(TextElement element) => _real.letterSize(element);
+  Future<TextFit?> fit(LabelElement element, {bool onCable = false}) =>
+      _real.fit(element, onCable: onCable);
+
+  @override
+  Future<double> capital(InkTextStyle style) => _real.capital(style);
 
   @override
   Future<MonoBitmap> render(LabelDocument label, {DateTime? today}) async {

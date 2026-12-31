@@ -1,10 +1,21 @@
 {
-  "textSpacing": "आकार और दूरी",
+  "textSpacing": "दूरी",
   "textFill": "जितना बड़ा आ सके",
   "textSize": "अक्षर की ऊँचाई",
   "textLetters": "अक्षरों के बीच दूरी",
   "textLines": "पंक्तियों के बीच दूरी",
   "textMm": "{value} मिमी",
   "textLess": "{what}: कम",
-  "textMore": "{what}: ज़्यादा"
+  "textMore": "{what}: ज़्यादा",
+  "textSizeTitle": "टेक्स्ट का आकार",
+  "textAuto": "अपने-आप",
+  "textSame": "सभी लेबल पर एक ही आकार",
+  "textSameShort": "सब पर एक जैसा",
+  "textSameHint": "जितना बड़ा सबसे लंबा टेक्स्ट आ सके",
+  "textFixed": "तय आकार",
+  "textTooLarge": "इस आकार में टेक्स्ट नहीं आता।",
+  "textTooLong": "इस लेबल के लिए टेक्स्ट बहुत लंबा है। कम शब्द लिखें।",
+  "textMakeFit": "फ़िट करें",
+  "textSmaller": "बाकी से छोटा, ताकि आ जाए",
+  "textTiny": "अक्षर बहुत छोटे हो जाएँगे। कम शब्द लिखें।"
 }

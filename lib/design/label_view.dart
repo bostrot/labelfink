@@ -14,6 +14,8 @@ import '../core/model/cable_fold.dart';
 import '../core/model/label_document.dart';
 import '../core/model/label_element.dart';
 import '../core/model/label_media.dart';
+import '../core/model/label_series.dart';
+import '../core/render/label_pages.dart';
 import '../core/render/label_renderer.dart';
 import 'colors.dart';
 
@@ -56,6 +58,9 @@ class _LabelViewState extends ConsumerState<LabelView> {
   bool _working = false;
   LabelDocument? _next;
 
+  /// How a list set its texts the last time, by id.
+  final _known = <String, TextElement>{};
+
   @override
   void initState() {
     super.initState();
@@ -84,6 +89,79 @@ class _LabelViewState extends ConsumerState<LabelView> {
     while (_next != null && mounted) {
       final label = _next!;
       _next = null;
+      if (!needsOthers(label)) {
+        await _draw(label);
+      } else if (widget.inHand != null) {
+        // The others would take too long for every step of a finger.
+        await _draw(_alone(label));
+      } else {
+        await _drawOfMany(label);
+      }
+    }
+    _working = false;
+    if (mounted) return;
+    _hand?.dispose();
+    _hand = null;
+  }
+
+  /// The first label of a list. The size of its words depends on all of them,
+  /// which can take a while: until then it shows on its own.
+  Future<void> _drawOfMany(LabelDocument label) async {
+    final work = settle(
+      ref.read(rendererProvider),
+      label,
+      look: () {
+        if (!mounted || _next != null) throw const OldWork();
+      },
+    ).then<LabelDocument?>((pages) => pages.first.label);
+    final late = Completer<LabelDocument?>();
+    final patience = Timer(
+      const Duration(milliseconds: 300),
+      () => late.complete(null),
+    );
+    try {
+      var settled = await Future.any([work, late.future]);
+      if (settled == null) {
+        await _draw(_alone(label));
+        settled = await work;
+      }
+      _known.clear();
+      for (final element in settled!.elements) {
+        if (element is TextElement && !element.style.autoFit) {
+          _known[element.id] = element;
+        }
+      }
+      await _draw(settled);
+    } on OldWork {
+      // The newer one is next.
+    } finally {
+      patience.cancel();
+      work.ignore();
+    }
+  }
+
+  /// [label] without the others, in the sizes of before when there are any.
+  LabelDocument _alone(LabelDocument label) => label.copyWith(
+    series: LabelSeries(on: label.series.on),
+    elements: [
+      for (final element in label.elements)
+        if ((element, _known[element.id]) case (
+          final TextElement text,
+          final known?,
+        ))
+          text.copyWith(
+            style: text.style.autoFit
+                ? text.style.fixedAt(known.style.size)
+                : null,
+            base: text.box.height == known.box.height ? known.base : null,
+          )
+        else
+          element,
+    ],
+  );
+
+  Future<void> _draw(LabelDocument label) async {
+    if (mounted) {
       final renderer = ref.read(rendererProvider);
       // On a cable label the copies move the other way: draw all of it.
       final index = label.cable != null
@@ -107,14 +185,13 @@ class _LabelViewState extends ConsumerState<LabelView> {
         _free(layers);
         _hand?.dispose();
         _hand = null;
-        break;
+        return;
       }
       setState(() {
         _free(_layers);
         _layers = layers;
       });
     }
-    _working = false;
   }
 
   /// How wide the empty middle is on screen; null when nothing is folded.

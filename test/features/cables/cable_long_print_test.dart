@@ -57,7 +57,7 @@ void main() {
     for (var i = 1; i < cables; i++) {
       await tap(tester, app, find.byTooltip('More copies'), 1);
     }
-    if (numbered) await tap(tester, app, find.byType(Switch));
+    if (numbered) await tap(tester, app, find.byType(Switch).first);
     return app;
   }
 

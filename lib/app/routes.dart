@@ -16,6 +16,10 @@ abstract final class Routes {
   /// label opens.
   static const cable = '/cable';
 
+  /// Many labels with one design. Pass a [LabelDocument] as `extra`; without
+  /// one an empty list opens.
+  static const several = '/several';
+
   /// Pass a [LabelDocument] as `extra`, or a [PrintOutcome] to go on with it.
   static const print = '/print';
 

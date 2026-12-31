@@ -115,6 +115,43 @@ codes, dates and numbers follow on every part, in the editor too.
   Words never break inside; they get smaller, then they are cut.
 - Usual thicknesses: phone charger 4 mm, network 6 mm, power cord 7 mm.
 
+## Text size
+
+A text is as large as its box allows ("Automatic"), or has a fixed size. The
+size is shown as the height of the letter H on paper: fonts draw their letters
+differently at the same font size. Another font keeps the height.
+
+`LabelSeries` on a label makes it several: the words for the others, and
+whether all get the same size. The label itself holds the first words, so older
+versions, small pictures and the editor show a normal label.
+
+- A new list begins with "Same size on all labels". A list made before keeps
+  what was chosen.
+- "Same size on all labels" takes the size that the longest text gets by itself
+  and gives it to all. So the longest one looks as before. It also works for
+  numbered labels and for the two ends of a cable.
+- With the same or a fixed size, texts of one line stand on one base line on
+  all labels of a list: the highest and the deepest letters of all of them
+  together are in the middle of the box (`TextElement.base`). When that does not
+  fit, the same size gets a little smaller. Automatic sizes, single labels and
+  texts of several lines stay in the middle of their box by their ink.
+- Capitals of 1.4 mm are the limit (`leastLetterMm`), the height at which the
+  cable screen warns too. A text that needs smaller ones does not set the size
+  for the others: it is named, and "Make it fit" gives small letters to that
+  label only. The app then says that they are hard to read. The key is only
+  there when it helps; otherwise the app asks for fewer words.
+- `settle()` works this out for the preview, the print screen and the printer,
+  so they cannot differ. Nothing is stored but the choice: another word gives
+  another size.
+- A fixed size breaks lines between words. When that is not enough, the label
+  says so, in a list by name, and before printing. "Make it fit" makes the
+  letters of that label smaller, never those of the others.
+- At most 200 labels in one go. Working out that many takes seconds, longer on
+  a slow phone. A change ends the calculation before it (`PageWork`), a bar
+  shows that it runs, and with more than 20 labels it waits while somebody
+  scrolls or types (`Quiet`). Small pictures and a text under the finger show
+  the label on its own until the size is there.
+
 ## Motifs and fonts
 
 1,362 motifs and 40 fonts are in.
@@ -198,10 +235,14 @@ A label takes about 5 seconds, so 99 take eight minutes.
 - No picture is drawn on Android while the app is not in front (`inSight()`).
   Flutter 3.50 on OpenGL ES ended the app, and the job with it, when a preview
   was on its way as the window went. The service does not help against that.
-  Tap Print and leave before the labels are drawn, and a notification says that
+  Tap Print and leave before the labels are ready, and a notification says that
   nothing is printed yet (`JobDrawing`). Back within a minute, the job starts;
-  later it does not, and the app says so: nobody expects labels hours later.
-  The minute counts in a split screen too, while the other half is in use.
+  later it does not, and the notification and the app say so: nobody expects
+  labels hours later. The minute counts in a split screen too, while the other
+  half is in use, and on an iPhone. Cancel, or going back to the screen before,
+  ends the job at once.
+- The screen stays on from the tap on Print, not only from the first label: a
+  phone that locks by itself would count as left.
 - The count in the notification may be 15 seconds old. Android builds the Stop
   button anew with every update, and a tap at that moment is lost.
 - The app has one window only (`singleTask`). A second one would be a second

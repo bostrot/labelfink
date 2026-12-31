@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'cable_fold.dart';
 import 'label_element.dart';
 import 'label_media.dart';
+import 'label_series.dart';
 
 /// One label: the paper it is made for and what is on it, back to front.
 @immutable
@@ -13,6 +14,7 @@ class LabelDocument {
     this.media = LabelMedia.standard,
     this.elements = const [],
     this.cable,
+    this.series = const LabelSeries(),
     this.updatedAt,
     this.printedAt,
     this.pinned = false,
@@ -52,6 +54,9 @@ class LabelDocument {
   /// Set for a label on a cable: the elements then fill only its first part,
   /// and the printer gets them again on the others.
   final CableFold? cable;
+
+  /// More labels with other words, and how large the words are.
+  final LabelSeries series;
   final DateTime? updatedAt;
   final DateTime? printedAt;
   final bool pinned;
@@ -71,6 +76,40 @@ class LabelDocument {
 
   /// False when the cable is so thick that nothing would come out.
   bool get hasRoom => cable?.hasRoom(media) ?? true;
+
+  /// The text that changes from label to label: the one chosen, or else the
+  /// last one, which is what people change first on a template.
+  TextElement? get seriesText {
+    final texts = elements.whereType<TextElement>();
+    if (series.on == null) return texts.lastOrNull;
+    return texts.where((element) => element.id == series.on).firstOrNull;
+  }
+
+  /// The words that change, on one line.
+  String get words =>
+      (seriesText?.text.trim() ?? title).replaceAll(RegExp(r'\s+'), ' ');
+
+  /// How many labels one copy gives.
+  int get count =>
+      (seriesText == null ? 1 : 1 + series.others.length) *
+      (cable?.otherEnd == null ? 1 : 2);
+
+  /// Every label that comes out: one for each word, and of a cable label one
+  /// for each end.
+  List<LabelDocument> get pages {
+    final text = seriesText;
+    return [
+      ...ends,
+      if (text != null)
+        for (final words in series.others)
+          ...copyWith(
+            elements: [
+              for (final element in elements)
+                identical(element, text) ? text.copyWith(text: words) : element,
+            ],
+          ).ends,
+    ];
+  }
 
   /// The label for each end of a cable, or only this one.
   List<LabelDocument> get ends {
@@ -98,6 +137,7 @@ class LabelDocument {
     LabelMedia? media,
     List<LabelElement>? elements,
     CableFold? Function()? cable,
+    LabelSeries? series,
     DateTime? updatedAt,
     DateTime? printedAt,
     bool? pinned,
@@ -107,6 +147,7 @@ class LabelDocument {
     media: media ?? this.media,
     elements: elements ?? this.elements,
     cable: cable == null ? this.cable : cable(),
+    series: series ?? this.series,
     updatedAt: updatedAt ?? this.updatedAt,
     printedAt: printedAt ?? this.printedAt,
     pinned: pinned ?? this.pinned,
@@ -119,6 +160,7 @@ class LabelDocument {
     'media': media.toJson(),
     'elements': [for (final element in elements) element.toJson()],
     'cable': ?cable?.toJson(),
+    if (!series.isPlain) 'series': series.toJson(),
     if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     if (printedAt != null) 'printedAt': printedAt!.toIso8601String(),
     if (pinned) 'pinned': true,
@@ -137,6 +179,12 @@ class LabelDocument {
         cable.cast<String, Object?>(),
       ),
       _ => null,
+    },
+    series: switch (json['series']) {
+      final Map<Object?, Object?> series => LabelSeries.fromJson(
+        series.cast<String, Object?>(),
+      ),
+      _ => const LabelSeries(),
     },
     updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),
     printedAt: DateTime.tryParse(json['printedAt'] as String? ?? ''),

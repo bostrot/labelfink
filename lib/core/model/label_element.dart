@@ -187,6 +187,7 @@ class InkTextStyle {
     this.lineHeight = 1.05,
     this.letterSpacing = 0,
     this.invert = false,
+    this.largest,
   });
 
   static const defaultFontId = 'rubik';
@@ -206,6 +207,36 @@ class InkTextStyle {
 
   /// White letters on a black field.
   final bool invert;
+
+  /// While the size is fixed, the [size] it had when it was not: going back
+  /// gives the same picture as before.
+  final double? largest;
+
+  /// Letters of exactly this size, whatever the words are.
+  InkTextStyle fixedAt(double size) =>
+      _sized(size, autoFit: false, largest: autoFit ? this.size : largest);
+
+  /// As large as the box allows, but not larger than [atMost].
+  InkTextStyle fitted({double? atMost}) => autoFit && atMost == null
+      ? this
+      : _sized(atMost ?? largest ?? largestSize, autoFit: true);
+
+  /// Larger than any label. A text with this size is only limited by its box.
+  static const double largestSize = 400;
+
+  InkTextStyle _sized(double size, {required bool autoFit, double? largest}) =>
+      InkTextStyle(
+        fontId: fontId,
+        size: size,
+        autoFit: autoFit,
+        bold: bold,
+        italic: italic,
+        align: align,
+        lineHeight: lineHeight,
+        letterSpacing: letterSpacing,
+        invert: invert,
+        largest: largest,
+      );
 
   InkTextStyle copyWith({
     String? fontId,
@@ -227,6 +258,7 @@ class InkTextStyle {
     lineHeight: lineHeight ?? this.lineHeight,
     letterSpacing: letterSpacing ?? this.letterSpacing,
     invert: invert ?? this.invert,
+    largest: largest,
   );
 
   Map<String, Object?> toJson() => {
@@ -239,6 +271,7 @@ class InkTextStyle {
     'lineHeight': lineHeight,
     if (letterSpacing != 0) 'letterSpacing': letterSpacing,
     if (invert) 'invertText': true,
+    'largest': ?largest,
   };
 
   factory InkTextStyle.fromJson(Map<String, Object?> json) => InkTextStyle(
@@ -251,6 +284,7 @@ class InkTextStyle {
     lineHeight: (json['lineHeight'] as num?)?.toDouble() ?? 1.05,
     letterSpacing: (json['letterSpacing'] as num?)?.toDouble() ?? 0,
     invert: json['invertText'] as bool? ?? false,
+    largest: (json['largest'] as num?)?.toDouble(),
   );
 }
 
@@ -260,31 +294,43 @@ class TextElement extends LabelElement {
     required super.box,
     required this.text,
     this.style = const InkTextStyle(),
+    this.base,
   });
 
   final String text;
   final InkTextStyle style;
 
+  /// How far below the top the letters of a single line stand, in dots. Null:
+  /// their ink is in the middle. Only on the finished labels of a list, where
+  /// it is the same on all of them; saved labels do not have it.
+  final double? base;
+
   @override
   String get type => 'text';
 
-  TextElement copyWith({String? text, InkTextStyle? style}) => TextElement(
-    id: id,
-    box: box,
-    text: text ?? this.text,
-    style: style ?? this.style,
-  );
+  TextElement copyWith({String? text, InkTextStyle? style, double? base}) =>
+      TextElement(
+        id: id,
+        box: box,
+        text: text ?? this.text,
+        style: style ?? this.style,
+        base: base ?? this.base,
+      );
 
   @override
   TextElement withBox(ElementBox box) =>
-      TextElement(id: id, box: box, text: text, style: style);
+      TextElement(id: id, box: box, text: text, style: style, base: base);
 
   @override
   TextElement withId(String id) =>
-      TextElement(id: id, box: box, text: text, style: style);
+      TextElement(id: id, box: box, text: text, style: style, base: base);
 
   @override
-  Map<String, Object?> properties() => {'text': text, ...style.toJson()};
+  Map<String, Object?> properties() => {
+    'text': text,
+    ...style.toJson(),
+    'base': ?base,
+  };
 }
 
 class MotifElement extends LabelElement {

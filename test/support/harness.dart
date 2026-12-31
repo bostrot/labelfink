@@ -65,6 +65,7 @@ class Harness {
     DateTime Function()? now,
     Size size = const Size(412, 892),
     double pixels = 2,
+    LabelRenderer Function(LabelRenderer real)? renderer,
     Widget Function(Widget app)? wrap,
   }) async {
     tester.view.devicePixelRatio = pixels;
@@ -93,6 +94,17 @@ class Harness {
         // clock of the test that made them.
         fontCatalogProvider.overrideWithValue(watched),
         restStoreProvider.overrideWithValue(rests),
+        if (renderer != null)
+          rendererProvider.overrideWith(
+            (ref) => renderer(
+              InkLabelRenderer(
+                fonts: watched,
+                motifs: motifs,
+                readImage: store.readImage,
+                locale: language,
+              ),
+            ),
+          ),
         jobDrawingProvider.overrideWithValue(JobDrawing(now: now)),
         printerTransportProvider.overrideWithValue(fake),
       ],

@@ -1,10 +1,21 @@
 {
-  "textSpacing": "الحجم والمسافات",
+  "textSpacing": "المسافات",
   "textFill": "أكبر حجم ممكن",
   "textSize": "ارتفاع الحروف",
   "textLetters": "المسافة بين الحروف",
   "textLines": "المسافة بين السطور",
   "textMm": "{value} مم",
   "textLess": "{what}: أقل",
-  "textMore": "{what}: أكثر"
+  "textMore": "{what}: أكثر",
+  "textSizeTitle": "حجم النص",
+  "textAuto": "تلقائي",
+  "textSame": "الحجم نفسه على كل الملصقات",
+  "textSameShort": "نفسه على الكل",
+  "textSameHint": "أكبر حجم يسمح به أطول نص",
+  "textFixed": "حجم ثابت",
+  "textTooLarge": "النص لا يتسع بهذا الحجم.",
+  "textTooLong": "النص أطول من أن يتسع له الملصق. استخدم كلمات أقل.",
+  "textMakeFit": "اضبط الحجم",
+  "textSmaller": "أصغر من البقية ليتسع النص",
+  "textTiny": "ستصبح الحروف صغيرة جدًا. استخدم كلمات أقل."
 }

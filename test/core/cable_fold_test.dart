@@ -216,9 +216,10 @@ void main() {
 
   test('long text gets too small, short text does not', () async {
     final renderer = harness.renderer();
-    Future<double> size(String text) => renderer.letterSize(
-      CableDesign(text: text).draw('a').elements.last as TextElement,
-    );
+    Future<double> size(String text) async => (await renderer.fit(
+      CableDesign(text: text).draw('a').elements.last,
+      onCable: true,
+    ))!.size;
     expect(await size('Port 1'), greaterThan(CableDesign.leastLetters));
     expect(
       await size('Living room television and the old video recorder below'),

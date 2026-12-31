@@ -380,9 +380,10 @@ void main() {
     Routes.home,
     then: (tester, app) async {
       await openCable(tester, app);
-      await down(tester, app, 'Wrap round');
-      await tap(tester, app, find.text('Wrap round'));
       await tap(tester, app, find.text('No picture'));
+      await down(tester, app, 'Turn the back');
+      await tap(tester, app, find.text('Wrap round'));
+      await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
     },
   );
   picture(
@@ -471,4 +472,60 @@ void main() {
       }
     });
   }, skip: _out.isEmpty);
+
+  final words = find.byKey(const ValueKey('several-words'));
+  const spices =
+      'Salt\nPepper\nPaprika\nBay leaves\nCinnamon\nNutmeg\n'
+      'Smoked paprika powder\nChilli';
+  Future<void> list(WidgetTester tester, TestApp app, String text) async {
+    await tester.enterText(words, text);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await app.settle(tester, 30);
+  }
+
+  picture('70_several_empty', Routes.several);
+  picture(
+    '71_several_automatic',
+    Routes.several,
+    then: (tester, app) async {
+      await list(tester, app, spices);
+      await tap(tester, app, find.text('Automatic'));
+    },
+  );
+  picture(
+    '72_several_same_size',
+    Routes.several,
+    then: (tester, app) => list(tester, app, spices),
+  );
+  picture(
+    '73_several_fixed',
+    Routes.several,
+    then: (tester, app) async {
+      await list(tester, app, spices);
+      await tap(tester, app, find.text('Fixed size'));
+      for (var i = 0; i < 8; i++) {
+        await tap(tester, app, find.byTooltip('Letter height: more'));
+      }
+    },
+  );
+  picture(
+    '74_print_several',
+    Routes.several,
+    then: (tester, app) async {
+      await list(tester, app, spices);
+      await tap(tester, app, find.text('Print 8 labels'));
+    },
+  );
+  picture(
+    '75_editor_fixed',
+    Routes.home,
+    then: (tester, app) async {
+      await tap(tester, app, find.text('Chilli flakes'));
+      await tap(tester, app, find.text('Automatic'));
+      await tap(tester, app, find.text('Fixed size'));
+      for (var i = 0; i < 4; i++) {
+        await tap(tester, app, find.byTooltip('Letter height: more'));
+      }
+    },
+  );
 }

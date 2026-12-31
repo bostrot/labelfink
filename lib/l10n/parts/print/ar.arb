@@ -2,6 +2,8 @@
   "printTitle": "طباعة",
   "printAction": "اطبع",
   "printCount": "{count, plural, one{اطبع ملصقًا واحدًا} two{اطبع ملصقين} few{اطبع {count} ملصقات} many{اطبع {count} ملصقًا} other{اطبع {count} ملصق}}",
+  "printPreparing": "جارٍ تجهيز الملصقات…",
+  "printCancel": "إلغاء",
   "printRunning": "جارٍ الطباعة…",
   "printCopies": "النسخ",
   "printFewer": "تقليل النسخ",

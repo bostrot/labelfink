@@ -1,0 +1,10 @@
+{
+  "severalTitle": "Mehrere Etiketten",
+  "severalWords": "Eine Zeile pro Etikett",
+  "severalWhich": "Welcher Text ändert sich?",
+  "severalCount": "{count, plural, one{1 Etikett} other{{count} Etiketten}}",
+  "severalNotFit": "{count, plural, one{Auf 1 Etikett passt der Text nicht} other{Auf {count} Etiketten passt der Text nicht}}",
+  "severalMore": "{names} und {count} weitere",
+  "severalMakeFit": "Passend machen",
+  "severalMost": "Höchstens {count} Etiketten auf einmal"
+}

@@ -6,6 +6,7 @@ import '../catalog/font_catalog.dart';
 import '../catalog/motif_catalog.dart';
 import '../model/label_document.dart';
 import '../model/label_element.dart';
+import 'label_pages.dart';
 import 'mono_bitmap.dart';
 import 'painters/code_painter.dart';
 import 'painters/frame_painter.dart';
@@ -19,8 +20,43 @@ abstract interface class LabelRenderer {
   /// The result is [LabelMedia.dotsX] by [LabelMedia.dotsY] dots.
   Future<MonoBitmap> render(LabelDocument label, {DateTime? today});
 
-  /// The font size in dots a text gets in its box on a cable label.
-  Future<double> letterSize(TextElement element);
+  /// How a text or a date sits in its box; null for everything else. On a
+  /// cable label words never break.
+  Future<TextFit?> fit(LabelElement element, {bool onCable = false});
+
+  /// How high the capitals are, for font size 1.
+  Future<double> capital(InkTextStyle style);
+}
+
+/// How words sit in their box.
+class TextFit {
+  const TextFit(
+    this.size, {
+    required this.whole,
+    this.broken = false,
+    this.lines = 0,
+    this.up = 0,
+    this.down = 0,
+    this.space = 0,
+  });
+
+  /// The font size in dots they get.
+  final double size;
+
+  /// Nothing sticks out of the box.
+  final bool whole;
+
+  /// A word goes on in the next line.
+  final bool broken;
+  final int lines;
+
+  /// How far the ink reaches above and below the base line of the first line,
+  /// in dots.
+  final int up;
+  final int down;
+
+  /// The height there is for it.
+  final double space;
 }
 
 /// What the painters may use.
@@ -82,11 +118,25 @@ class InkLabelRenderer implements LabelRenderer {
       );
 
   @override
-  Future<double> letterSize(TextElement element) =>
-      InkTextPainter.letterSize(element, _context(null, wholeWords: true));
+  Future<TextFit?> fit(LabelElement element, {bool onCable = false}) async {
+    final context = _context(null, wholeWords: onCable);
+    return switch (element) {
+      TextElement() => InkTextPainter.fit(element, context),
+      DateElement() => InkDatePainter.fit(element, context),
+      _ => null,
+    };
+  }
+
+  @override
+  Future<double> capital(InkTextStyle style) =>
+      capitalOf(style, _context(null, wholeWords: false));
 
   @override
   Future<MonoBitmap> render(LabelDocument label, {DateTime? today}) async {
+    if (needsOthers(label)) {
+      final page = (await settle(this, label)).first;
+      return render(page.label, today: today);
+    }
     final width = label.media.dotsX;
     final height = label.media.dotsY;
     final context = _context(today, wholeWords: label.cable != null);
