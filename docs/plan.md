@@ -149,7 +149,9 @@ versions, small pictures and the editor show a normal label.
 - At most 200 labels in one go. Working out that many takes seconds, longer on
   a slow phone. A change ends the calculation before it (`PageWork`), a bar
   shows that it runs, and with more than 20 labels it waits while somebody
-  scrolls or types (`Quiet`). Small pictures and a text under the finger show
+  scrolls or types (`Quiet`). The bar takes two steps a second (`WaitBar`): on
+  an emulator a bar in motion made the drawing ten times slower. All words are
+  measured in a few pictures (`prepare`), and no text is set twice. Small pictures and a text under the finger show
   the label on its own until the size is there.
 
 ## Motifs and fonts

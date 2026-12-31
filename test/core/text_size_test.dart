@@ -8,6 +8,7 @@ import 'package:labelfink/core/model/label_element.dart';
 import 'package:labelfink/core/model/label_media.dart';
 import 'package:labelfink/core/model/label_series.dart';
 import 'package:labelfink/core/render/label_pages.dart';
+import 'package:labelfink/core/render/painters/text_painter.dart';
 import 'package:labelfink/core/render/label_renderer.dart';
 import 'package:labelfink/core/render/mono_bitmap.dart';
 import 'package:labelfink/core/render/quiet.dart';
@@ -345,7 +346,7 @@ void main() {
       final work = settle(slow, list(many), look: () => throw const OldWork());
       slow.go();
       await expectLater(work, throwsA(isA<OldWork>()));
-      expect(slow.asked, 1);
+      expect(slow.asked, lessThan(2));
     });
 
     test('waits while somebody uses the screen', () async {
@@ -366,6 +367,20 @@ void main() {
         if (waits) expect(slow.asked, lessThan(5));
         await work;
       }
+    });
+
+    test('needs few pictures, and no text is set twice', () async {
+      // Words no other test uses: what is known already costs nothing.
+      final label = list([for (var i = 0; i < 60; i++) 'Quince ${7000 + i}']);
+      picturesMade = 0;
+      final pages = await settle(renderer, label);
+      // Two sizes of every text, and all words together in a few.
+      expect(picturesMade, lessThan(2 * 60 + 15));
+      picturesMade = 0;
+      for (final page in pages) {
+        await renderer.render(page.label);
+      }
+      expect(picturesMade, 0);
     });
 
     test('a page of text in one line takes no time', () async {

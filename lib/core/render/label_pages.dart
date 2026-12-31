@@ -151,6 +151,12 @@ Future<List<LabelPage>> settle(
     return fit;
   }
 
+  if (all.length > 1) {
+    await renderer.prepare([
+      for (final page in all) ...page.elements.whereType<TextElement>(),
+    ], onCable: onCable);
+    look?.call();
+  }
   final sizes = <int, double>{};
   final least = <int, double>{};
   final tooLong = <int, Set<String>>{};

@@ -31,6 +31,10 @@ class _Counting implements LabelRenderer {
       _real.fit(element, onCable: onCable);
 
   @override
+  Future<void> prepare(Iterable<TextElement> texts, {bool onCable = false}) =>
+      _real.prepare(texts, onCable: onCable);
+
+  @override
   Future<double> capital(InkTextStyle style) => _real.capital(style);
 
   @override
