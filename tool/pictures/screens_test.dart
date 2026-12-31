@@ -274,7 +274,7 @@ void main() {
     await open(tester, app);
     await tap(tester, app, find.text('Print'));
     await tap(tester, app, find.byTooltip('More copies'));
-    await tester.ensureVisible(find.text('Number the labels'));
+    await tester.ensureVisible(find.byType(Switch));
     await tap(tester, app, find.byType(Switch));
   }
 
@@ -329,11 +329,124 @@ void main() {
     },
   );
 
+  final type = find.byKey(const ValueKey('cable-text'));
+  Future<void> down(WidgetTester tester, TestApp app, String text) async {
+    await tester.scrollUntilVisible(
+      find.text(text),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text(text));
+    await tester.pump();
+  }
+
+  Future<void> openCable(WidgetTester tester, TestApp app) =>
+      tap(tester, app, find.text('Cable label'));
+
+  picture(
+    '60_cable',
+    Routes.home,
+    then: (tester, app) async {
+      await openCable(tester, app);
+      await tester.enterText(type, 'Router\nPort 1');
+    },
+  );
+  picture(
+    '61_cable_drawing',
+    Routes.home,
+    then: (tester, app) async {
+      await openCable(tester, app);
+      await down(tester, app, 'Turn the back');
+    },
+  );
+  picture(
+    '62_cable_both_ends',
+    Routes.home,
+    then: (tester, app) async {
+      await openCable(tester, app);
+      await down(tester, app, 'Turn the back');
+      await tap(tester, app, find.text('Turn the back'));
+      await tap(tester, app, find.text('One for each end'));
+      await tester.enterText(
+        find.byKey(const ValueKey('cable-other')),
+        'Desk\nPort 1',
+      );
+      await app.settle(tester);
+      await down(tester, app, 'Turn the back');
+    },
+  );
+  picture(
+    '63_cable_wrap',
+    Routes.home,
+    then: (tester, app) async {
+      await openCable(tester, app);
+      await down(tester, app, 'Wrap round');
+      await tap(tester, app, find.text('Wrap round'));
+      await tap(tester, app, find.text('No picture'));
+    },
+  );
+  picture(
+    '64_cable_no_room',
+    Routes.home,
+    then: (tester, app) async {
+      await openCable(tester, app);
+      for (var i = 0; i < 4; i++) {
+        await tap(tester, app, find.byTooltip('Thicker'));
+      }
+    },
+  );
+  picture(
+    '65_cable_print',
+    Routes.home,
+    then: (tester, app) async {
+      await openCable(tester, app);
+      await down(tester, app, 'One for each end');
+      await tap(tester, app, find.text('One for each end'));
+      final other = find.byKey(const ValueKey('cable-other'));
+      await tester.ensureVisible(other);
+      await tester.enterText(other, 'Panel 13');
+      await app.settle(tester);
+      await tap(tester, app, find.byKey(const ValueKey('cable-print')));
+      await tap(tester, app, find.byTooltip('More copies'));
+      await tap(tester, app, find.byType(Switch));
+    },
+  );
+  picture(
+    '66_cable_editor',
+    Routes.home,
+    then: (tester, app) async {
+      await openCable(tester, app);
+      await tap(tester, app, find.byTooltip('Design'));
+    },
+  );
+  picture(
+    '67_cable_templates',
+    Routes.home,
+    then: (tester, app) async {
+      await tap(tester, app, find.text('Show all').last);
+      await tap(tester, app, find.text('Cables').first);
+    },
+  );
+  picture(
+    '68_cable_tail',
+    Routes.home,
+    // The tag of the one roll of cable labels, see docs/protocol.md.
+    printer: () =>
+        FakeTransport()
+          ..tag = [1, 0x22, 0x47, 0, 3, 1, 5, 0x12, 21, 75, 15, 14],
+    then: (tester, app) => openCable(tester, app),
+  );
+
   testWidgets('labels as printed', (tester) async {
     await tester.runAsync(() async {
       final labels = [
         ..._labels(),
         ...starterTemplates(lookupAppL10n(const Locale('en'))),
+        for (final template in labelTemplates(
+          lookupAppL10n(const Locale('en')),
+        ))
+          if (template.draw(LabelMedia.standard).cable != null)
+            template.draw(LabelMedia.standard),
         LabelDocument.text('ar', 'ملح البحر', media: LabelMedia.standard),
         LabelDocument.text('hi', 'समुद्री नमक'),
         LabelDocument.text('zh', '海盐'),

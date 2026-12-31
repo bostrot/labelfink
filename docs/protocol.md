@@ -164,8 +164,16 @@ still keeps 1 mm away from the ends because it looks better.
 ## Labels
 
 Known rolls: 14 × 40 (the usual one), 12 × 40, 14 × 30, 14 × 50, 14 × 75,
-15 × 30, 15 × 40 mm with gaps; 12 mm continuous; cable flags 14 × 75 mm with a
-47 mm tail. The gap is 5 mm on every gapped roll anyone measured.
+15 × 30, 15 × 40 mm with gaps; 12 mm continuous. The gap is 5 mm on every
+gapped roll anyone measured.
+
+One roll has labels for cables, "14x75+47mm" [one, from the vendor's public
+list of rolls, in logon]. 14 × 75 mm can be printed on; the tail of 47 mm comes
+on top, 122 mm in all, and the fold is in the middle of the 75. That is how the
+picture in the list has it, drawn to scale. Its tag,
+`0122470003010512154B0F0E`, says "14 × 75 mm with a gap" and nothing about a
+cable, so the app knows it by its number (bytes 3 and 4: `22 47`). On which side
+the tail leaves the printer is [open].
 
 ### Roll recognition
 
@@ -249,8 +257,8 @@ At most three new labels with the finished app, at the normal darkness:
    black. Do both codes scan? Can the text be read, is the white still open?
 2. **Photo** (14 × 40 mm): one face or landscape over the whole label. Are the
    greys apart, or is it all too dark?
-3. **Cable label**, only with a roll of cable labels: is the tail on the side
-   the app shows? Without such a roll this stays open.
+3. **Cable label**, only with a roll of cable labels: does the print start at
+   the edge of the label, and is the tail behind it? Without such a roll this stays open.
 
 Without a label: open the lid and look at the printer in the app; it should say
 so within half a minute. Take the roll out, close the lid, look again. When a

@@ -5,6 +5,10 @@ is also the release note on GitHub.
 
 ## Unreleased
 
+- Labels for cables: as a flag or wrapped round, text typed once, the right
+  empty middle for the thickness, one for each end
+- Cable labels with a tail (14 × 75 mm + 47 mm) are printed over their whole
+  length
 - The screen stays on while labels print
 - When a job ends early, the app offers to print the rest, with the right next
   number

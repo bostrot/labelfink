@@ -284,7 +284,7 @@ void main() {
       expect(editor.label, same(before));
     });
 
-    test('nothing lands on the tail of a cable label', () {
+    test('a cable label is printed up to its tail', () {
       editor
         ..add(text('a', const ElementBox(8, 4, 304, 88)))
         ..add(frame('b'))
@@ -292,7 +292,8 @@ void main() {
       for (final element in editor.label.elements) {
         expect(editor.fit(element), Fit.inside);
       }
-      expect(editor.centeredBox(500, 40).x, 0);
+      // 75 mm; the tail comes on top.
+      expect(editor.centeredBox(700, 40).width, 599);
     });
   });
 }

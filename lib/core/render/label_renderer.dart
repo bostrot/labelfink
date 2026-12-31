@@ -18,6 +18,9 @@ import 'painters/text_painter.dart';
 abstract interface class LabelRenderer {
   /// The result is [LabelMedia.dotsX] by [LabelMedia.dotsY] dots.
   Future<MonoBitmap> render(LabelDocument label, {DateTime? today});
+
+  /// The font size in dots a text gets in its box on a cable label.
+  Future<double> letterSize(TextElement element);
 }
 
 /// What the painters may use.
@@ -28,6 +31,7 @@ class RenderContext {
     required this.readImage,
     required this.today,
     required this.locale,
+    this.wholeWords = false,
   });
 
   final FontCatalog fonts;
@@ -35,6 +39,10 @@ class RenderContext {
   final Future<Uint8List?> Function(String imageId) readImage;
   final DateTime today;
   final String locale;
+
+  /// Never breaks inside a word: it gets smaller, and is cut off when that is
+  /// not enough. For the narrow parts of a cable label.
+  final bool wholeWords;
 }
 
 const ui.Color inkColor = ui.Color(0xff000000);
@@ -63,17 +71,25 @@ class InkLabelRenderer implements LabelRenderer {
   /// A dot is black when at least this much of it is covered.
   static const double inkThreshold = 0.45;
 
+  RenderContext _context(DateTime? today, {required bool wholeWords}) =>
+      RenderContext(
+        fonts: fonts,
+        motifs: motifs,
+        readImage: readImage,
+        today: today ?? DateTime.now(),
+        locale: locale,
+        wholeWords: wholeWords,
+      );
+
+  @override
+  Future<double> letterSize(TextElement element) =>
+      InkTextPainter.letterSize(element, _context(null, wholeWords: true));
+
   @override
   Future<MonoBitmap> render(LabelDocument label, {DateTime? today}) async {
     final width = label.media.dotsX;
     final height = label.media.dotsY;
-    final context = RenderContext(
-      fonts: fonts,
-      motifs: motifs,
-      readImage: readImage,
-      today: today ?? DateTime.now(),
-      locale: locale,
-    );
+    final context = _context(today, wholeWords: label.cable != null);
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder)..drawColor(paperColor, ui.BlendMode.src);
     for (final element in label.elements) {
@@ -103,6 +119,6 @@ class InkLabelRenderer implements LabelRenderer {
     for (var i = 0; i < width * height; i++) {
       if (data!.getUint8(i * 4) < limit) bitmap.dots[i] = 1;
     }
-    return bitmap;
+    return label.cable?.arrange(bitmap, label.media) ?? bitmap;
   }
 }

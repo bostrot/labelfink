@@ -29,7 +29,7 @@
 - **What you see is what you get**: the preview shows the exact dots.
 - **Design**: text, motifs, photos, QR codes and barcodes, frames, dates.
 - **More than 1,300 motifs and 40 fonts**, found in your language.
-- **61 templates** for the kitchen, cables, moving, the office, children, the
+- **67 templates** for the kitchen, cables, moving, the office, children, the
   garden and medicine.
 - **Your labels**: search, favorites, sharing, and everything in one file as a
   backup.

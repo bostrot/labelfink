@@ -13,6 +13,7 @@ import '../../design/reading_width.dart';
 import '../../l10n/l10n.dart';
 import '../../printer/practice_printer.dart';
 import '../../printer/printer_service.dart';
+import '../cables/open_label.dart';
 import '../editor/media_picker.dart';
 import '../print/print_action.dart';
 import '../printer/printer_words.dart';
@@ -28,7 +29,7 @@ class HomeScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final printer = ref.watch(printerProvider);
     final recent = ref.watch(labelsProvider).take(8).toList();
-    void open(LabelDocument label) => context.push(Routes.editor, extra: label);
+    void open(LabelDocument label) => openLabel(context, label);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -67,6 +68,16 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => open(
                   LabelDocument(id: newLabelId(), media: currentMedia(ref)),
                 ),
+              ),
+            ),
+            const SizedBox(height: Gap.m),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.screen),
+              child: KeyButton(
+                expand: true,
+                icon: Icons.cable_rounded,
+                label: l10n.homeCable,
+                onPressed: () => open(newCableLabel(l10n, currentMedia(ref))),
               ),
             ),
             if (recent.isNotEmpty) ...[

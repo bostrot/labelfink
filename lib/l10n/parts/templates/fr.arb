@@ -16,7 +16,7 @@
   "templatesNoneText": "Essayez un autre mot ou tous les groupes.",
   "templatesAll": "Tous",
   "templatesGroupKitchen": "Cuisine",
-  "templatesGroupCables": "Câbles et tech",
+  "templatesGroupCables": "Câbles",
   "templatesGroupMoving": "Déménagement",
   "templatesGroupOffice": "Bureau",
   "templatesGroupChildren": "Enfants",
@@ -97,5 +97,14 @@
   "templatesUseBy": "À utiliser avant",
   "templatesAllergy": "Allergie",
   "templatesKeepAway": "Loin des enfants",
-  "templatesWithFood": "Pendant le repas"
+  "templatesWithFood": "Pendant le repas",
+  "templatesFlagNetwork": "Câble réseau",
+  "templatesFlagPower": "Cordon secteur",
+  "templatesFlagPowerText": "TV",
+  "templatesFlagCharger": "Câble de charge",
+  "templatesFlagChargerText": "Mobile",
+  "templatesFlagMonitor": "Câble d’écran",
+  "templatesFlagEnds": "De et vers",
+  "templatesFlagEndsText": "Bureau",
+  "templatesWrapNetwork": "Enroulée"
 }

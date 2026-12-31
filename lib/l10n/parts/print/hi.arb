@@ -22,5 +22,6 @@
   "printAnyway": "फिर भी छापें",
   "printNumber": "लेबल पर नंबर डालें",
   "printNumberFrom": "पहला नंबर",
-  "printNumberRange": "“{first}” से “{last}” तक"
+  "printNumberRange": "“{first}” से “{last}” तक",
+  "printCables": "केबल, हर एक पर 2 लेबल"
 }

@@ -16,7 +16,7 @@
   "templatesNoneText": "Tente outra palavra ou todos os grupos.",
   "templatesAll": "Todos",
   "templatesGroupKitchen": "Cozinha",
-  "templatesGroupCables": "Cabos e técnica",
+  "templatesGroupCables": "Cabos",
   "templatesGroupMoving": "Mudança",
   "templatesGroupOffice": "Escritório",
   "templatesGroupChildren": "Crianças",
@@ -97,5 +97,14 @@
   "templatesUseBy": "Usar até",
   "templatesAllergy": "Alergia",
   "templatesKeepAway": "Longe de crianças",
-  "templatesWithFood": "Com comida"
+  "templatesWithFood": "Com comida",
+  "templatesFlagNetwork": "Cabo de rede",
+  "templatesFlagPower": "Cabo de energia",
+  "templatesFlagPowerText": "TV",
+  "templatesFlagCharger": "Cabo de carga",
+  "templatesFlagChargerText": "Celular",
+  "templatesFlagMonitor": "Cabo de monitor",
+  "templatesFlagEnds": "De e para",
+  "templatesFlagEndsText": "Mesa",
+  "templatesWrapNetwork": "Enrolada"
 }

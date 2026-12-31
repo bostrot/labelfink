@@ -35,7 +35,10 @@ class CodeTool extends EditorTool {
   static ElementBox boxFor(EditorController controller, CodeKind kind) {
     final area = controller.area;
     return CodePainter.isFlat(kind)
-        ? controller.centeredBox(safeArea(controller.label.media).width, 72)
+        ? controller.centeredBox(
+            safeArea(controller.label.media, controller.label.cable).width,
+            72,
+          )
         : controller.centeredBox(area.height, area.height);
   }
 

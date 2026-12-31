@@ -91,6 +91,30 @@ Font of the interface: Rubik; Arabic, Hindi and Chinese use the phone's font.
 
 Pictures: `flutter test tool/pictures --dart-define=OUT=<folder>`.
 
+## Cables
+
+`CableFold` on a label says how it goes on a cable. What is on the label is
+stored and edited once; the renderer copies it, dot by dot. So text, motifs,
+codes, dates and numbers follow on every part, in the editor too.
+
+- **Flag:** folded round the cable. The empty middle is the circumference plus
+  2 mm. Both halves are the same way up: like the two covers of a book they can
+  be read from both sides. "Turn the back" is for a flag that gets tipped over.
+- **Wrap:** all the way round. The words run along the cable and come back every
+  third of the way round, but never closer than 5 mm.
+- **With a tail:** the tail goes round the cable, so the middle is only a fold.
+- **One for each end:** each copy is a pair, in one job, so leaving the app and
+  printing the rest work as for any long job. Questions name a label by its
+  text; when two have the same text, only counting tells them apart.
+- **Numbers on a pair:** each end counts from its own number, `Port 1` and
+  `Panel 13`, then `Port 2` and `Panel 14`. An end without a number stays as it
+  is. The print screen shows the first copy and the last one.
+- The fold line is on the screen, never in print.
+- Less than 5 mm for a half: the app says so and does not print, whatever way
+  leads there (`PrintFailure.noRoom`). Letters below 2 mm type size: it says so.
+  Words never break inside; they get smaller, then they are cut.
+- Usual thicknesses: phone charger 4 mm, network 6 mm, power cord 7 mm.
+
 ## Motifs and fonts
 
 1,362 motifs and 40 fonts are in.

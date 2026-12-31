@@ -12,6 +12,10 @@ abstract final class Routes {
   /// label with it; without one a new label opens.
   static const editor = '/editor';
 
+  /// Pass a [LabelDocument] made by `CableDesign`; without one a new cable
+  /// label opens.
+  static const cable = '/cable';
+
   /// Pass a [LabelDocument] as `extra`, or a [PrintOutcome] to go on with it.
   static const print = '/print';
 

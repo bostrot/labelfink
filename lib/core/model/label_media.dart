@@ -48,7 +48,8 @@ class LabelMedia {
   final MediaKind kind;
   final MediaColor color;
 
-  /// Length of the unprinted tail of a cable label.
+  /// Length of the tail of a cable label. It comes on top of [lengthMm],
+  /// nothing is printed on it.
   final double tailMm;
 
   /// Printable size in dots, in reading direction.

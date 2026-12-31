@@ -16,7 +16,7 @@
   "templatesNoneText": "कोई और शब्द या सभी समूह आज़माएँ।",
   "templatesAll": "सभी",
   "templatesGroupKitchen": "रसोई",
-  "templatesGroupCables": "केबल और तकनीक",
+  "templatesGroupCables": "केबल",
   "templatesGroupMoving": "घर बदलना",
   "templatesGroupOffice": "दफ़्तर",
   "templatesGroupChildren": "बच्चे",
@@ -97,5 +97,14 @@
   "templatesUseBy": "इस तारीख़ तक",
   "templatesAllergy": "एलर्जी",
   "templatesKeepAway": "बच्चों से दूर रखें",
-  "templatesWithFood": "खाने के साथ"
+  "templatesWithFood": "खाने के साथ",
+  "templatesFlagNetwork": "नेटवर्क केबल",
+  "templatesFlagPower": "बिजली का तार",
+  "templatesFlagPowerText": "टीवी",
+  "templatesFlagCharger": "चार्जिंग केबल",
+  "templatesFlagChargerText": "फ़ोन",
+  "templatesFlagMonitor": "मॉनिटर केबल",
+  "templatesFlagEnds": "से और तक",
+  "templatesFlagEndsText": "डेस्क",
+  "templatesWrapNetwork": "चारों ओर लिपटा"
 }

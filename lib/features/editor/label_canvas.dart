@@ -305,7 +305,7 @@ class _LabelCanvasState extends ConsumerState<LabelCanvas> {
     _lines = SnapLines(_editor.label.media, [
       for (final element in _editor.label.elements)
         if (element.id != _held!.id) element.box,
-    ]);
+    ], _editor.label.cable);
     setState(() {});
   }
 

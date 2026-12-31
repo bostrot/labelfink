@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/model/label_document.dart';
 import '../design/colors.dart';
+import '../features/cables/cable_screen.dart';
 import '../features/editor/editor_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/home/new_label.dart';
@@ -18,6 +19,7 @@ import '../features/saved/saved_screen.dart';
 import '../features/settings/licenses_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/start/start_screen.dart';
+import '../features/templates/starter_templates.dart';
 import '../features/templates/templates_screen.dart';
 import '../l10n/l10n.dart';
 import '../printer/printer_service.dart';
@@ -56,6 +58,18 @@ GoRouter createRouter({required String initialLocation}) {
           picture: switch (state.extra) {
             final Uint8List picture => picture,
             _ => null,
+          },
+        ),
+      ),
+      GoRoute(
+        path: Routes.cable,
+        builder: (context, state) => CableScreen(
+          label: switch (state.extra) {
+            final LabelDocument label => label,
+            _ => newCableLabel(
+              context.l10n,
+              ProviderScope.containerOf(context).read(currentMediaProvider),
+            ),
           },
         ),
       ),

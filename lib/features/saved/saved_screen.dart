@@ -17,6 +17,7 @@ import '../../design/keys.dart';
 import '../../design/label_view.dart';
 import '../../design/pieces.dart';
 import '../../l10n/l10n.dart';
+import '../cables/open_label.dart';
 import '../editor/media_picker.dart';
 import '../home/new_label.dart';
 import 'file_arrived.dart';
@@ -92,8 +93,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
-  void _open(LabelDocument label) =>
-      unawaited(context.push(Routes.editor, extra: label));
+  void _open(LabelDocument label) => unawaited(openLabel(context, label));
 
   void _act(_Action action, LabelDocument label) {
     switch (action) {

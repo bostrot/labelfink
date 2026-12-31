@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'cable_fold.dart';
 import 'label_element.dart';
 import 'label_media.dart';
 
@@ -11,6 +12,7 @@ class LabelDocument {
     this.name = '',
     this.media = LabelMedia.standard,
     this.elements = const [],
+    this.cable,
     this.updatedAt,
     this.printedAt,
     this.pinned = false,
@@ -46,6 +48,10 @@ class LabelDocument {
   final String name;
   final LabelMedia media;
   final List<LabelElement> elements;
+
+  /// Set for a label on a cable: the elements then fill only its first part,
+  /// and the printer gets them again on the others.
+  final CableFold? cable;
   final DateTime? updatedAt;
   final DateTime? printedAt;
   final bool pinned;
@@ -63,11 +69,35 @@ class LabelDocument {
     return '';
   }
 
+  /// False when the cable is so thick that nothing would come out.
+  bool get hasRoom => cable?.hasRoom(media) ?? true;
+
+  /// The label for each end of a cable, or only this one.
+  List<LabelDocument> get ends {
+    final other = cable?.otherEnd;
+    if (other == null) return [this];
+    if (other.trim().isEmpty) return [this, this];
+    final first = elements
+        .whereType<TextElement>()
+        .where((element) => element.text.trim().isNotEmpty)
+        .firstOrNull;
+    return [
+      this,
+      copyWith(
+        elements: [
+          for (final element in elements)
+            identical(element, first) ? first!.copyWith(text: other) : element,
+        ],
+      ),
+    ];
+  }
+
   LabelDocument copyWith({
     String? id,
     String? name,
     LabelMedia? media,
     List<LabelElement>? elements,
+    CableFold? Function()? cable,
     DateTime? updatedAt,
     DateTime? printedAt,
     bool? pinned,
@@ -76,6 +106,7 @@ class LabelDocument {
     name: name ?? this.name,
     media: media ?? this.media,
     elements: elements ?? this.elements,
+    cable: cable == null ? this.cable : cable(),
     updatedAt: updatedAt ?? this.updatedAt,
     printedAt: printedAt ?? this.printedAt,
     pinned: pinned ?? this.pinned,
@@ -87,6 +118,7 @@ class LabelDocument {
     'name': name,
     'media': media.toJson(),
     'elements': [for (final element in elements) element.toJson()],
+    'cable': ?cable?.toJson(),
     if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     if (printedAt != null) 'printedAt': printedAt!.toIso8601String(),
     if (pinned) 'pinned': true,
@@ -100,6 +132,12 @@ class LabelDocument {
       for (final item in json['elements'] as List? ?? const [])
         ?LabelElement.fromJson((item as Map).cast<String, Object?>()),
     ],
+    cable: switch (json['cable']) {
+      final Map<Object?, Object?> cable => CableFold.fromJson(
+        cable.cast<String, Object?>(),
+      ),
+      _ => null,
+    },
     updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),
     printedAt: DateTime.tryParse(json['printedAt'] as String? ?? ''),
     pinned: json['pinned'] as bool? ?? false,

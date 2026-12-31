@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:labelfink/core/model/cable_fold.dart';
 import 'package:labelfink/core/model/label_document.dart';
 import 'package:labelfink/core/model/label_element.dart';
 import 'package:labelfink/core/storage/settings_store.dart';
+import 'package:labelfink/features/cables/cable_design.dart';
 import 'package:labelfink/features/saved/label_files.dart';
 import 'package:labelfink/features/saved/label_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +48,16 @@ void main() {
     expect(ids(findLabels(labels, query: 'öl')), ['c']);
     expect(ids(findLabels(labels, query: 'pie zebra')), isEmpty);
     expect(findLabels(labels, query: '  '), hasLength(5));
+  });
+
+  test('search finds the text of the other end of a cable', () {
+    final cable = const CableDesign(
+      text: 'Port 1',
+      fold: CableFold(otherEnd: 'Büro'),
+    ).draw('f');
+    final all = [...labels, cable];
+    expect(ids(findLabels(all, query: 'buro')), ['f']);
+    expect(ids(findLabels(all, query: 'port')), ['f']);
   });
 
   test('search finds codes and other scripts', () {

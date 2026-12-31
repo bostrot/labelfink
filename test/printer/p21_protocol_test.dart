@@ -21,6 +21,17 @@ void main() {
     expect(roll.media, LabelMedia.standard);
   });
 
+  test('the roll of cable labels is known by its number', () {
+    final data = hex('000c0122470003010512154b0f0e');
+    final crc = P21Protocol.crc16(data);
+    final roll = P21Protocol.parseRoll(
+      Uint8List.fromList([...data, crc >> 8, crc & 0xff]),
+    )!.media!;
+    expect(roll.kind, MediaKind.cable);
+    expect((roll.widthMm, roll.lengthMm, roll.tailMm), (14, 75, 47));
+    expect(LabelMedia.presets.last.fits(roll), isTrue);
+  });
+
   test('busy with the same roll', () {
     final roll = P21Protocol.parseRoll(
       hex('200c011203000301121215280f0e0d22'),

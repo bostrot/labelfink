@@ -67,7 +67,7 @@
   "@templatesGroupKitchen": {
     "description": "Group of templates"
   },
-  "templatesGroupCables": "Cables & tech",
+  "templatesGroupCables": "Cables",
   "@templatesGroupCables": {
     "description": "Group of templates"
   },
@@ -394,5 +394,41 @@
   "templatesWithFood": "With food",
   "@templatesWithFood": {
     "description": "Template name; also printed on the label, keep it short"
+  },
+  "templatesFlagNetwork": "Network cable",
+  "@templatesFlagNetwork": {
+    "description": "Template name"
+  },
+  "templatesFlagPower": "Power cord",
+  "@templatesFlagPower": {
+    "description": "Template name"
+  },
+  "templatesFlagPowerText": "TV",
+  "@templatesFlagPowerText": {
+    "description": "On the label, one short word: what the cord belongs to"
+  },
+  "templatesFlagCharger": "Charging cable",
+  "@templatesFlagCharger": {
+    "description": "Template name"
+  },
+  "templatesFlagChargerText": "Phone",
+  "@templatesFlagChargerText": {
+    "description": "On the label, one short word: phone"
+  },
+  "templatesFlagMonitor": "Monitor cable",
+  "@templatesFlagMonitor": {
+    "description": "Template name"
+  },
+  "templatesFlagEnds": "From and to",
+  "@templatesFlagEnds": {
+    "description": "Template name: one label for each end of a cable"
+  },
+  "templatesFlagEndsText": "Desk",
+  "@templatesFlagEndsText": {
+    "description": "On the label at the other end: desk, one short word"
+  },
+  "templatesWrapNetwork": "Wrapped round",
+  "@templatesWrapNetwork": {
+    "description": "Template name: goes all the way round the cable"
   }
 }

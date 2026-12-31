@@ -16,7 +16,7 @@
   "templatesNoneText": "جرّب كلمة أخرى أو كل المجموعات.",
   "templatesAll": "الكل",
   "templatesGroupKitchen": "المطبخ",
-  "templatesGroupCables": "كابلات وتقنية",
+  "templatesGroupCables": "كابلات",
   "templatesGroupMoving": "الانتقال",
   "templatesGroupOffice": "المكتب",
   "templatesGroupChildren": "الأطفال",
@@ -97,5 +97,14 @@
   "templatesUseBy": "صالح حتى",
   "templatesAllergy": "حساسية",
   "templatesKeepAway": "بعيداً عن الأطفال",
-  "templatesWithFood": "مع الطعام"
+  "templatesWithFood": "مع الطعام",
+  "templatesFlagNetwork": "كابل شبكة",
+  "templatesFlagPower": "سلك كهرباء",
+  "templatesFlagPowerText": "تلفاز",
+  "templatesFlagCharger": "كابل شحن",
+  "templatesFlagChargerText": "هاتف",
+  "templatesFlagMonitor": "كابل شاشة",
+  "templatesFlagEnds": "من وإلى",
+  "templatesFlagEndsText": "مكتب",
+  "templatesWrapNetwork": "ملفوف"
 }

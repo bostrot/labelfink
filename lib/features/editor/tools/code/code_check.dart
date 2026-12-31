@@ -42,8 +42,8 @@ bool _isLargeEnough(CodeElement code) {
 
 /// The largest box on this label, if the code can be read in it.
 ElementBox? readableBox(CodeElement code, LabelDocument label) {
-  final area = printableArea(label.media);
-  final safe = safeArea(label.media);
+  final area = printableArea(label.media, label.cable);
+  final safe = safeArea(label.media, label.cable);
   final lying = code.box.turns % 180 == 0;
   final long = lying ? safe.width : area.height;
   final short = lying ? area.height : safe.width;

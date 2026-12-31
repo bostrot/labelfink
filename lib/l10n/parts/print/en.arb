@@ -128,5 +128,9 @@
         "type": "String"
       }
     }
+  },
+  "printCables": "Cables, 2 labels each",
+  "@printCables": {
+    "description": "How many cables; each gets a label at both ends"
   }
 }
