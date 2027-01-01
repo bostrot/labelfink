@@ -77,6 +77,9 @@ translations and reports from other printers help most; see
 [CONTRIBUTING.md](CONTRIBUTING.md). Security problems:
 [SECURITY.md](SECURITY.md).
 
+## Chat
+Questions or ideas? Join the Matrix room for all bostrot projects: [#bostrot:matrix.aachen.dev](https://matrix.to/#/#bostrot:matrix.aachen.dev). Please report bugs as issues.
+
 ## Thanks
 
 To everybody who worked out how the P21 talks and wrote it down; they are named
